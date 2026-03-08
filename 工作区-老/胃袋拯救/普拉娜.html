@@ -1,0 +1,1326 @@
+```html
+<html>
+<head>
+<style>
+@font-face {
+  font-family: 'Custom Font';
+  src: url('https://files.catbox.moe/k7q8m6.ttf') format('truetype');
+}
+        
+        body {
+            margin: 0;
+            padding: 20px;
+            background-color: #f0f0f0;
+            font-family: 'Custom Font', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .main-container {
+            background-color: #EBF4FD;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+            max-width: 1200px;
+            margin: 0 auto;
+            z-index: 1000;
+        }
+        
+        .header {
+            background-color: #F19DAA;
+            padding: 5px;
+            text-align: center;
+            border-radius: 10px 10px 0 0;
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+        }
+        
+        .logo {
+            max-width: 100%;
+            width: 120px;
+            margin: 0 auto;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .logo:active {
+            transform: scale(0.9);
+        }
+        
+        .content {
+            padding-top: 60px;
+            padding-bottom: 20px;
+        }
+        
+.message-bubble {
+  position: relative;
+  background-color: #4F5A6C;
+  color: white;
+  padding: 8px;
+  border-radius: 10px;
+  display: inline-block;
+  max-width: 100%;
+  word-wrap: break-word;
+  margin-bottom: 3px;
+}
+
+                .narrator-message {
+            font-size: 13px;
+            line-height: 1.4;
+            word-wrap: break-word;
+        }
+        
+        .menu-button {
+            background-color: #FFFFFF;
+            border: 2px solid #E9ECEF;
+            border-radius: 8px;
+            padding: 12px;
+  cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            width: 50px;
+            height: 50px;
+            margin: 15px auto 15px auto;
+            transition: all 0.3s ease;
+            box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .menu-button:hover {
+            background-color: #F8F9FA;
+            border-color: #007BFF;
+            box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.15);
+            transform: translateY(-1px);
+        }
+        
+        .menu-button:active {
+            transform: translateY(0px) scale(0.95);
+            box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .menu-line {
+            width: 20px;
+            height: 2px;
+            background-color: #666666;
+            margin: 2px 0;
+            transition: all 0.3s ease;
+        }
+        
+        .menu-button:hover .menu-line {
+            background-color: #007BFF;
+        }
+        
+        .status-bar {
+            position: fixed;
+  left: 50%;
+            bottom: 20px;
+  transform: translateX(-50%);
+            background-color: #EBF4FD;
+            border: 2px solid #000000;
+  border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0px 0px 20px rgba(0, 0, 0, 0.3);
+            z-index: 1001;
+            min-width: 300px;
+            max-width: 90%;
+            display: none;
+        }
+        
+        .status-bar.show {
+            display: block;
+        }
+        
+        .status-bar-header {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333333;
+            margin-bottom: 15px;
+  text-align: center;
+            border-bottom: 1px solid #D0D7DE;
+            padding-bottom: 10px;
+        }
+        
+        .status-bar-content {
+            color: #333333;
+  line-height: 1.6;
+}
+
+        .status-boxes {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            align-items: center;
+        }
+        
+        .status-box {
+            width: 80%;
+            aspect-ratio: 1;
+            background-color: #7B221F;
+            border: 2px solid #D0D7DE;
+            border-radius: 8px;
+            box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            color: #666666;
+            overflow: hidden;
+        }
+        
+        .status-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+            display: none;
+        }
+        
+        .overlay.show {
+            display: block;
+}
+
+@media screen and (max-width: 600px) {
+  .logo {
+    width: 100px;
+  }
+            
+            .status-bar {
+                min-width: 280px;
+                max-width: 90%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <div class="header">
+            <img src="https://files.catbox.moe/iwfus6.png" alt="Logo" class="logo">
+        </div>
+        <div class="content" id="content">
+            正文
+        </div>
+        
+        <!-- 三横线菜单按钮 -->
+        <button class="menu-button" onclick="toggleMenu()">
+            <div class="menu-line"></div>
+            <div class="menu-line"></div>
+            <div class="menu-line"></div>
+        </button>
+    </div>
+
+    <!-- 遮罩层 -->
+    <div class="overlay" id="overlay" onclick="closeStatusBar()"></div>
+    
+    <!-- 状态栏弹出界面 -->
+    <div class="status-bar" id="statusBar">
+        <div class="status-bar-header">状态栏</div>
+        <div class="status-bar-content">
+            <div id="statusData" style="display: flex; justify-content: space-between; margin-bottom: 15px; font-size: 12px; color: #333;">
+                <div id="statusColumn1" style="flex: 1; padding-right: 10px;">
+                    <!-- 左列数据 -->
+                </div>
+                <div id="statusColumn2" style="flex: 1; padding-left: 10px;">
+                    <!-- 右列数据 -->
+                </div>
+            </div>
+            <div class="status-boxes">
+                <div class="status-box" id="statusBox1">
+                </div>
+            </div>
+            <div id="spermInfo" style="margin-top: 15px; text-align: center; font-size: 14px; color: #333; font-weight: bold;">
+                子宫精液量: <span id="spermAmount">0</span>ml
+            </div>
+            <p style="margin-top: 10px;">点击遮罩层或按ESC键关闭</p>
+        </div>
+    </div>
+
+    <script>
+        // 普拉娜的表情映射
+        const pranaEmotions = {
+            '平静': 'epj1rl.png',
+            '期待': 'qi5txm.png',
+            '挑眉': 'iyhelx.png',
+            '微笑': 'm3elzh.png',
+            '汗颜': '0rqtct.png',
+            '严肃': 'e8ak18.png',
+            '犹豫': '39wg1u.png',
+            '惊讶': 'jnnhni.png',
+            '训斥': '8wqmme.png',
+            '不乐': 'zx34s4.png',
+            '羞涩': 'u5hgyp.png',
+            '害羞': 'atnoj2.png',
+            '开心': '9g0cd7.png',
+            '高兴': 'megz3u.png',
+            '幸福': '57cnv6.png',
+            '生气': 'ts6one.png',
+            '恐吓': '1sprgm.png',
+            '脸红': 'xi761w.png',
+            '向正看': '572vfi.png',
+            '向左看': 'j0mvpd.png',
+            '向右看': 'ur3dfi.png',
+            '闭上眼睛': '1nq53g.png',
+            '难以启齿': 'l6acgy.png',
+            '睁大眼睛': 'iepoiv.png'
+        };
+
+        // 默认表情URL
+        const defaultEmotionUrl = `https://files.catbox.moe/${pranaEmotions['平静']}`;
+
+        // 显示表情的函数
+        function showEmotion(emotionName) {
+            const emotionFile = pranaEmotions[emotionName];
+            if (emotionFile) {
+                const imageUrl = `https://files.catbox.moe/${emotionFile}`;
+                console.log(`显示表情: ${emotionName} - ${imageUrl}`);
+                return imageUrl;
+            } else {
+                console.warn(`未找到表情: ${emotionName}，使用默认表情: 平静`);
+                // 如果找不到指定表情，使用"平静"作为默认表情
+                const defaultEmotionFile = pranaEmotions['平静'];
+                if (defaultEmotionFile) {
+                    return `https://files.catbox.moe/${defaultEmotionFile}`;
+                } else {
+                    // 如果连"平静"表情都没有，返回空字符串
+                    console.error('默认表情"平静"也未找到');
+                    return '';
+                }
+            }
+        }
+
+        // 解析对话格式的函数
+        function parseDialogue(input) {
+            // 匹配格式：<CharacterStatus>状态数据</CharacterStatus>
+            const statusMatch = input.match(/<CharacterStatus>\s*([^<]+)\s*<\/CharacterStatus>/);
+            
+            if (statusMatch) {
+                return {
+                    type: 'characterStatus',
+                    statusData: statusMatch[1].trim()
+                };
+            }
+            
+            // 匹配格式：<名字|表情|对话内容>
+            const dialogueMatch = input.match(/<([^|]+)\|([^|]+)\|([^>]+)>/);
+            
+            if (dialogueMatch) {
+                return {
+                    type: 'dialogue',
+                    name: dialogueMatch[1].trim(),
+                    emotion: dialogueMatch[2].trim(),
+                    content: dialogueMatch[3].trim()
+                };
+            }
+            
+            // 匹配格式：<{{user}}|对话内容>
+            const userMatch = input.match(/<\{\{user\}\}\|([^>]+)>/);
+            
+            if (userMatch) {
+                return {
+                    type: 'dialogue',
+                    name: '{{user}}',
+                    emotion: '无',
+                    content: userMatch[1].trim()
+                };
+            }
+            
+            // 匹配格式：<表情|表情名>
+            const emotionMatch = input.match(/<表情\|([^>]+)>/);
+            
+            if (emotionMatch) {
+                return {
+                    type: 'emotion',
+                    emotion: emotionMatch[1].trim()
+                };
+            }
+            
+            // 匹配格式：<旁白|内容>
+            const narratorMatch = input.match(/<旁白\|([^>]+)>/);
+            
+            if (narratorMatch) {
+                return {
+                    type: 'narrator',
+                    content: narratorMatch[1].trim()
+                };
+            }
+            
+            // 匹配格式：<角色名|对话内容> (两段式，适用于其他角色)
+            const twoPartMatch = input.match(/<([^|]+)\|([^>]+)>/);
+            
+            if (twoPartMatch) {
+                return {
+                    type: 'dialogue',
+                    name: twoPartMatch[1].trim(),
+                    emotion: '无',
+                    content: twoPartMatch[2].trim()
+                };
+            }
+            
+            // 如果不匹配格式，返回默认值
+            return {
+                type: 'dialogue',
+                name: '普拉娜',
+                emotion: '平静',
+                content: input.trim()
+            };
+        }
+
+        // 创建表情显示的函数
+        function createEmotionDisplay(emotion) {
+            const avatarUrl = showEmotion(emotion);
+            
+            return `
+                <div style="margin-left: 60px; margin-bottom: 15px; margin-top: 15px;">
+                    <img src="${avatarUrl}" alt="${emotion}" style="width: 50%; max-width: 10em; min-width: 50px; min-height: 50px; aspect-ratio: 1; border-radius: 15px; object-fit: cover; box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.2);" onerror="this.src='${defaultEmotionUrl}';">
+                </div>
+            `;
+        }
+
+        // 创建旁白显示的函数
+        function createNarratorDisplay(content) {
+            const formattedContent = content
+                .replace(/\n/g, '<br>')
+                .replace(/ /g, '&nbsp;');
+            
+            return `
+                <div style="display: flex; justify-content: center; margin-bottom: 15px; margin-top: 15px;">
+                    <div style="background-color: #DCE6E8; color: #465157; padding: 6px 10px; border-radius: 10px; width: 80%; text-align: center;">
+                        <div class="narrator-message">
+                            ${formattedContent}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // 创建单个对话气泡的函数
+        function createDialogueBubble(dialogue, showAvatar = true, showName = true) {
+            // 将换行符转换为HTML的<br>标签，并保持空格
+            const formattedContent = dialogue.content
+                .replace(/\n/g, '<br>')
+                .replace(/ /g, '&nbsp;');
+            
+            // 检查是否为用户消息
+            const isUser = dialogue.name === '{{user}}';
+            // 检查是否为普拉娜
+            const isPrana = dialogue.name === '普拉娜';
+            
+            if (isUser) {
+                // 用户消息：右对齐，蓝色背景
+                return `
+                    <div style="display: flex; justify-content: flex-end; margin-bottom: 15px; margin-top: 15px;">
+                        <div style="display: flex; flex-direction: column; max-width: calc(100% - 70px); align-items: flex-end;">
+                            ${showName ? `<div style="font-size: 12px; color: #666666; margin-bottom: 5px; font-weight: bold;">
+                                {{user}}
+                            </div>` : ''}
+                            <div style="display: inline-block; background-color: #5C88C1; color: white; padding: 5px; border-radius: 10px; box-shadow: 0px 2px 8px rgba(0, 0, 0, 0.1); line-height: 1.6; font-size: 14px; word-wrap: break-word; margin: 0; vertical-align: top;">
+                                ${formattedContent}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // 如果是其他角色（不是用户也不是普拉娜），空出头像位置
+            if (!isPrana) {
+                return `
+                    <div style="display: flex; align-items: flex-start; gap: 10px; margin-bottom: 15px; margin-top: 15px;">
+                        <div style="flex-shrink: 0; width: 50px; height: 50px;">
+                            <!-- 空出头像位置 -->
+                        </div>
+                        <div style="display: flex; flex-direction: column; max-width: calc(100% - 80px);">
+                            ${showName ? `<div style="font-size: 12px; color: #666666; margin-bottom: 5px; font-weight: bold;">
+                                ${dialogue.name}
+                            </div>` : ''}
+                            <div style="background-color: #FFFFFF; color: #333333; padding: 5px; border-radius: 10px; box-shadow: 0px 2px 8px rgba(0, 0, 0, 0.1); line-height: 1.6; font-size: 14px; word-wrap: break-word;">
+                                ${formattedContent}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // 获取头像URL（普拉娜消息）
+            const avatarUrl = showEmotion(dialogue.emotion);
+            
+            // 根据是否显示头像来决定布局
+            if (showAvatar) {
+                return `
+                    <div style="display: flex; align-items: flex-start; gap: 10px; margin-bottom: 15px; margin-top: 15px;">
+                        <div style="flex-shrink: 0;">
+                            <img src="${avatarUrl}" alt="${dialogue.emotion}" style="width: 50px; height: 50px; min-width: 50px; min-height: 50px; border-radius: 50%; object-fit: cover; box-shadow: 0px 2px 6px rgba(0, 0, 0, 0.15);" onerror="this.src='${defaultEmotionUrl}';">
+                        </div>
+                        <div style="display: flex; flex-direction: column; max-width: calc(100% - 80px);">
+                            ${showName ? `<div style="font-size: 12px; color: #666666; margin-bottom: 5px; font-weight: bold;">
+                                ${dialogue.name}
+                            </div>` : ''}
+                            <div style="background-color: #FFFFFF; color: #333333; padding: 5px; border-radius: 10px; box-shadow: 0px 2px 8px rgba(0, 0, 0, 0.1); line-height: 1.6; font-size: 14px; word-wrap: break-word;">
+                                ${formattedContent}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                // 不显示头像时，只显示对话框，并添加左边距对齐
+                return `
+                    <div style="margin-left: 60px; margin-right: 20px; margin-bottom: 15px; margin-top: 5px;">
+                        <div style="background-color: #FFFFFF; color: #333333; padding: 5px; border-radius: 10px; box-shadow: 0px 2px 8px rgba(0, 0, 0, 0.1); line-height: 1.6; font-size: 14px; word-wrap: break-word;">
+                            ${formattedContent}
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // 菜单按钮点击函数
+        function toggleMenu() {
+            console.log('菜单按钮被点击');
+            showStatusBar();
+        }
+        
+        // 显示状态栏
+        function showStatusBar() {
+            const statusBar = document.getElementById('statusBar');
+            const overlay = document.getElementById('overlay');
+            
+            // 更新状态框内容
+            updateStatusBoxes();
+            
+            statusBar.classList.add('show');
+            overlay.classList.add('show');
+        }
+        
+        // 读取宏变量的函数
+        function getMessageVariable(variablePath) {
+            // 构造宏调用格式
+            const macroCall = `{{get_message_variable::${variablePath}}}`;
+            
+            // 尝试从全局变量中读取（如果已经被解析）
+            try {
+                // 解析变量路径，例如 "stat_data.普拉娜.生殖系统.排卵"
+                const path = variablePath.split('.');
+                let value = window;
+                
+                for (const key of path) {
+                    if (value && typeof value === 'object' && key in value) {
+                        value = value[key];
+                    } else {
+                        return null;
+                    }
+                }
+                
+                return value;
+            } catch (error) {
+                console.warn(`无法读取变量: ${variablePath}`, error);
+                return null;
+            }
+        }
+        
+        // 解析CharacterStatus并更新数据
+        function parseCharacterStatus(statusString) {
+            // 格式: 值1|值2|值3|...|值31
+            const values = statusString.split('|');
+            
+            if (values.length >= 31) {
+                // 更新全局数据结构
+                window.stat_data = {
+                    世界: {
+                        日期: values[0]
+                    },
+                    普拉娜: {
+                        次数: {
+                            性经验数: parseInt(values[1]) || 0,
+                            性交次数: parseInt(values[2]) || 0,
+                            和奸经验: parseInt(values[3]) || 0,
+                            强奸经验: parseInt(values[4]) || 0,
+                            卖春经验: parseInt(values[5]) || 0,
+                            口交次数: parseInt(values[6]) || 0,
+                            小穴次数: parseInt(values[7]) || 0,
+                            后庭次数: parseInt(values[8]) || 0,
+                            中出次数: parseInt(values[9]) || 0,
+                            绝顶次数: parseInt(values[10]) || 0,
+                            妊娠次数: parseInt(values[11]) || 0,
+                            出产次数: parseInt(values[12]) || 0,
+                            出产仔数: parseInt(values[13]) || 0
+                        },
+                        性履历: {
+                            前穴处女: values[14],
+                            菊穴处女: values[15],
+                            初吻对象: values[16],
+                            第一次接吻: values[17],
+                            第一次口交: values[18],
+                            第一次性交: values[19],
+                            第一次肛交: values[20],
+                            第一次妊娠: values[21],
+                            第一次出产: values[22]
+                        },
+                        生殖系统: {
+                            排卵: values[23] === 'true',
+                            排卵数量: parseInt(values[24]) || 0,
+                            子宫精液量: parseInt(values[25]) || 0,
+                            子宫状态: parseInt(values[26]) || 0,
+                            子宫精液来源: values[27],
+                            妊娠: values[28] === 'true',
+                            妊娠天数: parseInt(values[29]) || 0,
+                            父亲: values[30] ? values[30].replace(/\[|\]/g, '').split(',').filter(s => s.trim()) : []
+                        }
+                    }
+                };
+                
+                console.log('CharacterStatus解析完成:', window.stat_data);
+                return true;
+            }
+            return false;
+        }
+
+        // 更新状态框内容
+        function updateStatusBoxes() {
+            const statusBox1 = document.getElementById('statusBox1');
+            const spermAmountSpan = document.getElementById('spermAmount');
+            const statusColumn1 = document.getElementById('statusColumn1');
+            const statusColumn2 = document.getElementById('statusColumn2');
+            
+            // 获取所有状态数据
+            const pregnancy = getMessageVariable('stat_data.普拉娜.生殖系统.妊娠');
+            const spermAmount = getMessageVariable('stat_data.普拉娜.生殖系统.子宫精液量') || 0;
+            const pregnancyDays = getMessageVariable('stat_data.普拉娜.生殖系统.妊娠天数') || 0;
+            const ovulation = getMessageVariable('stat_data.普拉娜.生殖系统.排卵');
+            const ovulationCount = getMessageVariable('stat_data.普拉娜.生殖系统.排卵数量') || 0;
+            const uterusState = getMessageVariable('stat_data.普拉娜.生殖系统.子宫状态') || 0;
+            const spermSource = getMessageVariable('stat_data.普拉娜.生殖系统.子宫精液来源') || '';
+            const father = getMessageVariable('stat_data.普拉娜.生殖系统.父亲') || [];
+            
+            const sexExp = getMessageVariable('stat_data.普拉娜.次数.性经验数') || 0;
+            const sexCount = getMessageVariable('stat_data.普拉娜.次数.性交次数') || 0;
+            const rapeExp = getMessageVariable('stat_data.普拉娜.次数.强奸经验') || 0;
+            const oralCount = getMessageVariable('stat_data.普拉娜.次数.口交次数') || 0;
+            const vaginalCount = getMessageVariable('stat_data.普拉娜.次数.小穴次数') || 0;
+            const analCount = getMessageVariable('stat_data.普拉娜.次数.后庭次数') || 0;
+            const creampieCount = getMessageVariable('stat_data.普拉娜.次数.中出次数') || 0;
+            const orgasmCount = getMessageVariable('stat_data.普拉娜.次数.绝顶次数') || 0;
+            const pregnancyCount = getMessageVariable('stat_data.普拉娜.次数.妊娠次数') || 0;
+            const birthCount = getMessageVariable('stat_data.普拉娜.次数.出产次数') || 0;
+            const childrenCount = getMessageVariable('stat_data.普拉娜.次数.出产仔数') || 0;
+            
+            const vaginalVirgin = getMessageVariable('stat_data.普拉娜.性履历.前穴处女') || 'yes';
+            const analVirgin = getMessageVariable('stat_data.普拉娜.性履历.菊穴处女') || 'yes';
+            const kissVirgin = getMessageVariable('stat_data.普拉娜.性履历.初吻对象') || 'yes';
+            const firstKiss = getMessageVariable('stat_data.普拉娜.性履历.第一次接吻') || '';
+            const firstOral = getMessageVariable('stat_data.普拉娜.性履历.第一次口交') || '';
+            const firstSex = getMessageVariable('stat_data.普拉娜.性履历.第一次性交') || '';
+            const firstAnal = getMessageVariable('stat_data.普拉娜.性履历.第一次肛交') || '';
+            
+            // 更新精液量显示
+            if (spermAmountSpan) {
+                spermAmountSpan.textContent = spermAmount;
+            }
+            
+            // 更新状态数据两列显示
+            if (statusColumn1) {
+                let column1Html = `
+                    <div>性经验数: ${sexExp}</div>
+                    <div>性交次数: ${sexCount}</div>
+                    <div>强奸经验: ${rapeExp}</div>
+                    <div>口交次数: ${oralCount}</div>
+                    <div>小穴次数: ${vaginalCount}</div>
+                    <div>后庭次数: ${analCount}</div>
+                    <div>中出次数: ${creampieCount}</div>
+                    <div>绝顶次数: ${orgasmCount}</div>
+                    <div>妊娠次数: ${pregnancyCount}</div>
+                    <div>出产次数: ${birthCount}</div>
+                `;
+                
+                statusColumn1.innerHTML = column1Html;
+            }
+            
+            if (statusColumn2) {
+                let column2Html = `
+                    <div>出产仔数: ${childrenCount}</div>
+                `;
+                
+                // 条件显示处女状态
+                if (vaginalVirgin === 'yes') {
+                    column2Html += `<div>前穴处女: 处女</div>`;
+                }
+                if (analVirgin === 'yes') {
+                    column2Html += `<div>菊穴处女: 处女</div>`;
+                }
+                if (kissVirgin === 'yes') {
+                    column2Html += `<div>初吻对象: 无</div>`;
+                }
+                
+                // 条件显示第一次经历
+                if (kissVirgin === 'no' && firstKiss) {
+                    column2Html += `<div>第一次接吻: ${firstKiss}</div>`;
+                }
+                if (firstOral) {
+                    column2Html += `<div>第一次口交: ${firstOral}</div>`;
+                }
+                if (vaginalVirgin === 'no' && firstSex) {
+                    column2Html += `<div>第一次性交: ${firstSex}</div>`;
+                }
+                if (analVirgin === 'no' && firstAnal) {
+                    column2Html += `<div>第一次肛交: ${firstAnal}</div>`;
+                }
+                
+                column2Html += `
+                    <div>排卵: ${ovulation ? '是' : '否'}</div>
+                    <div>排卵数量: ${ovulationCount}</div>
+                    <div>子宫状态: ${uterusState}</div>
+                    <div>子宫精液来源: ${spermSource || '无'}</div>
+                    <div>妊娠: ${pregnancy ? '是' : '否'}</div>
+                    <div>妊娠天数: ${pregnancyDays}</div>
+                    <div>胎儿父亲: ${Array.isArray(father) && father.length > 0 ? father.join(',') : '无'}</div>
+                `;
+                
+                statusColumn2.innerHTML = column2Html;
+            }
+            
+            if (statusBox1) {
+                
+                if (pregnancy === false || pregnancy === null || pregnancy === undefined) {
+                    // 没有怀孕时显示子宫图片，并根据精液量覆盖精液图
+                    let baseImageHtml = '<img src="https://files.catbox.moe/ukbrl4.png" alt="未妊娠状态" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;">';
+                    let cumOverlayHtml = '';
+                    
+                    if (spermAmount > 0) {
+                        // 计算精液图片索引 (0-17)，500以上使用最后一张
+                        const cumIndex = Math.min(17, Math.floor(spermAmount / (500 / 18)));
+                        const cumImages = [
+                            'https://files.catbox.moe/ew1n3w.png',  // 0
+                            'https://files.catbox.moe/i4vcj8.png',  // 1
+                            'https://files.catbox.moe/2epqfg.png',  // 2
+                            'https://files.catbox.moe/jtn5as.png',  // 3
+                            'https://files.catbox.moe/1orxj6.png',  // 4
+                            'https://files.catbox.moe/c6kjfv.png',  // 5
+                            'https://files.catbox.moe/hbcwqs.png',  // 6
+                            'https://files.catbox.moe/kze6uf.png',  // 7
+                            'https://files.catbox.moe/noa2ca.png',  // 8
+                            'https://files.catbox.moe/eeaz9g.png',  // 9
+                            'https://files.catbox.moe/qixo9v.png',  // 10
+                            'https://files.catbox.moe/2bs0rt.png',  // 11
+                            'https://files.catbox.moe/6bbj3u.png',  // 12
+                            'https://files.catbox.moe/n841xm.png',  // 13
+                            'https://files.catbox.moe/d8y0d2.png',  // 14
+                            'https://files.catbox.moe/v58687.png',  // 15
+                            'https://files.catbox.moe/0cmod3.png',  // 16
+                            'https://files.catbox.moe/foc6i4.png'   // 17
+                        ];
+                        
+                        cumOverlayHtml = `<img src="${cumImages[cumIndex]}" alt="精液量${spermAmount}" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;">`;
+                    }
+                    
+                    statusBox1.innerHTML = `<div style="position: relative; width: 100%; height: 100%;">${baseImageHtml}${cumOverlayHtml}</div>`;
+                } else {
+                    // 怀孕时根据父亲种族和妊娠天数显示胎儿发育图片
+                    const father = getMessageVariable('stat_data.普拉娜.生殖系统.父亲');
+                    const pregnancyDays = getMessageVariable('stat_data.普拉娜.生殖系统.妊娠天数') || 0;
+                    
+                    // 检查父亲种族（数组的第二个元素）
+                    if (Array.isArray(father) && father.length >= 2) {
+                        const fatherSpecies = father[1];
+                        let gestationDays, fetusSources, speciesName;
+                        
+                        switch (fatherSpecies) {
+                            case '人':
+                                // 人类胎儿，妊娠周期280天
+                                gestationDays = 280;
+                                speciesName = '人类';
+                                fetusSources = [
+                                    'https://files.catbox.moe/9xnou7.png',  // 阶段0
+                                    'https://files.catbox.moe/84ob5t.png',  // 阶段1
+                                    'https://files.catbox.moe/85sjvf.png',  // 阶段2
+                                    'https://files.catbox.moe/0hw194.png',  // 阶段3
+                                    'https://files.catbox.moe/rbx4b5.png',  // 阶段4
+                                    'https://files.catbox.moe/odtfv5.png'   // 阶段5
+                                ];
+                                break;
+                            
+                            case '鸟':
+                            case '鸟类':
+                                // 鸟类胎儿，妊娠周期约21天
+                                gestationDays = 21;
+                                speciesName = '鸟类';
+                                fetusSources = [
+                                    'https://files.catbox.moe/c1j7ci.png',  // 阶段0
+                                    'https://files.catbox.moe/n860iw.png',  // 阶段1
+                                    'https://files.catbox.moe/d59obv.png',  // 阶段2
+                                    'https://files.catbox.moe/kea5lp.png',  // 阶段3
+                                    'https://files.catbox.moe/yvgbha.png',  // 阶段4
+                                    'https://files.catbox.moe/h69gf6.png'   // 阶段5
+                                ];
+                                break;
+                            
+                            case '野猪':
+                                // 野猪胎儿，妊娠周期114天
+                                gestationDays = 114;
+                                speciesName = '野猪';
+                                fetusSources = [
+                                    'https://files.catbox.moe/ezxenv.png',  // 阶段0
+                                    'https://files.catbox.moe/t2y601.png',  // 阶段1
+                                    'https://files.catbox.moe/zvkvm1.png',  // 阶段2
+                                    'https://files.catbox.moe/jr8x7i.png',  // 阶段3
+                                    'https://files.catbox.moe/zof72z.png',  // 阶段4
+                                    'https://files.catbox.moe/gp72lp.png'   // 阶段5
+                                ];
+                                break;
+                            
+                            case '猪':
+                            case '猪种':
+                            case '家猪':
+                                // 家猪胎儿，妊娠周期114天
+                                gestationDays = 114;
+                                speciesName = '家猪';
+                                fetusSources = [
+                                    'https://files.catbox.moe/qxdsmh.png',  // 阶段0
+                                    'https://files.catbox.moe/hm95jm.png',  // 阶段1
+                                    'https://files.catbox.moe/zwc0rx.png',  // 阶段2
+                                    'https://files.catbox.moe/t3dcv6.png',  // 阶段3
+                                    'https://files.catbox.moe/3e5ekn.png',  // 阶段4
+                                    'https://files.catbox.moe/ng1tew.png'   // 阶段5
+                                ];
+                                break;
+                            
+                            case '牛':
+                            case '牛种':
+                                // 牛类胎儿，妊娠周期280天
+                                gestationDays = 280;
+                                speciesName = '牛类';
+                                fetusSources = [
+                                    'https://files.catbox.moe/btyfms.png',  // 阶段0
+                                    'https://files.catbox.moe/2ne9sr.png',  // 阶段1
+                                    'https://files.catbox.moe/e6n6or.png',  // 阶段2
+                                    'https://files.catbox.moe/v67t33.png',  // 阶段3
+                                    'https://files.catbox.moe/hkmt95.png',  // 阶段4
+                                    'https://files.catbox.moe/eokfs0.png'   // 阶段5
+                                ];
+                                break;
+                            
+                            case '狗':
+                            case '犬':
+                            case '犬种':
+                                // 犬类胎儿，妊娠周期63天
+                                gestationDays = 63;
+                                speciesName = '犬类';
+                                fetusSources = [
+                                    'https://files.catbox.moe/03rrnx.png',  // 阶段0
+                                    'https://files.catbox.moe/e4af60.png',  // 阶段1
+                                    'https://files.catbox.moe/26ocjg.png',  // 阶段2
+                                    'https://files.catbox.moe/bf26ce.png',  // 阶段3
+                                    'https://files.catbox.moe/78wk9t.png',  // 阶段4
+                                    'https://files.catbox.moe/3gxsxw.png'   // 阶段5
+                                ];
+                                break;
+                            
+                            case '鹿':
+                            case '鹿种':
+                                // 鹿类胎儿，妊娠周期200天
+                                gestationDays = 200;
+                                speciesName = '鹿类';
+                                fetusSources = [
+                                    'https://files.catbox.moe/ezxenv.png',  // 阶段0
+                                    'https://files.catbox.moe/t2y601.png',  // 阶段1
+                                    'https://files.catbox.moe/csmyvh.png',  // 阶段2
+                                    'https://files.catbox.moe/f6hfxt.png',  // 阶段3
+                                    'https://files.catbox.moe/m2ze6n.png',  // 阶段4
+                                    'https://files.catbox.moe/31vakb.png'   // 阶段5
+                                ];
+                                break;
+                            
+                            case '象':
+                            case '大象':
+                            case '象种':
+                                // 象类胎儿，妊娠周期660天
+                                gestationDays = 660;
+                                speciesName = '象类';
+                                fetusSources = [
+                                    'https://files.catbox.moe/btyfms.png',  // 阶段0
+                                    'https://files.catbox.moe/pdqnfd.png',  // 阶段1
+                                    'https://files.catbox.moe/fqd8vu.png',  // 阶段2
+                                    'https://files.catbox.moe/eqev7y.png',  // 阶段3
+                                    'https://files.catbox.moe/m54yde.png',  // 阶段4
+                                    'https://files.catbox.moe/bfpfzq.png'   // 阶段5
+                                ];
+                                break;
+                            
+                            case '猫':
+                            case '猫科':
+                            case '猫种':
+                                // 猫科胎儿，妊娠周期65天
+                                gestationDays = 65;
+                                speciesName = '猫科';
+                                fetusSources = [
+                                    'https://files.catbox.moe/btyfms.png',  // 阶段0
+                                    'https://files.catbox.moe/2ne9sr.png',  // 阶段1
+                                    'https://files.catbox.moe/rf979l.png',  // 阶段2
+                                    'https://files.catbox.moe/4ey8t5.png',  // 阶段3
+                                    'https://files.catbox.moe/icxdg9.png',  // 阶段4
+                                    'https://files.catbox.moe/mvgzoc.png'   // 阶段5
+                                ];
+                                break;
+                            
+                            case '真菌':
+                            case '菌类':
+                            case '蘑菇':
+                                // 真菌胎儿，妊娠周期30天
+                                gestationDays = 30;
+                                speciesName = '真菌';
+                                fetusSources = [
+                                    'https://files.catbox.moe/j53qcv.png',  // 阶段0
+                                    'https://files.catbox.moe/za8z5p.png',  // 阶段1
+                                    'https://files.catbox.moe/jzl2wm.png',  // 阶段2
+                                    'https://files.catbox.moe/tce6nl.png',  // 阶段3
+                                    'https://files.catbox.moe/0ysqkr.png',  // 阶段4
+                                    'https://files.catbox.moe/eugxbj.png'   // 阶段5
+                                ];
+                                break;
+                            
+                            case '人型生物':
+                            case '兽人':
+                            case '半兽人':
+                                // 人型生物胎儿，妊娠周期260天
+                                gestationDays = 260;
+                                speciesName = '人型生物';
+                                fetusSources = [
+                                    'https://files.catbox.moe/g6pi1a.png',  // 阶段0
+                                    'https://files.catbox.moe/wfqtga.png',  // 阶段1
+                                    'https://files.catbox.moe/79e9nr.png',  // 阶段2
+                                    'https://files.catbox.moe/z8g2qk.png',  // 阶段3
+                                    'https://files.catbox.moe/zxf1c9.png',  // 阶段4
+                                    'https://files.catbox.moe/z3ro9f.png'   // 阶段5
+                                ];
+                                break;
+                            
+                            case '虫':
+                            case '昆虫':
+                            case '虫类':
+                                // 昆虫胎儿，妊娠周期14天
+                                gestationDays = 14;
+                                speciesName = '昆虫';
+                                fetusSources = [
+                                    'https://files.catbox.moe/cpkphz.png',  // 阶段0
+                                    'https://files.catbox.moe/0yk01o.png',  // 阶段1
+                                    'https://files.catbox.moe/andjc6.png',  // 阶段2
+                                    'https://files.catbox.moe/7kkvye.png',  // 阶段3
+                                    'https://files.catbox.moe/1dojt5.png',  // 阶段4
+                                    'https://files.catbox.moe/6fgvmr.png'   // 阶段5
+                                ];
+                                break;
+                            
+                            case '兔':
+                            case '兔子':
+                            case '兔类':
+                                // 兔类胎儿，妊娠周期31天
+                                gestationDays = 31;
+                                speciesName = '兔类';
+                                fetusSources = [
+                                    'https://files.catbox.moe/73t6f6.png',  // 阶段0
+                                    'https://files.catbox.moe/hcwrkk.png',  // 阶段1
+                                    'https://files.catbox.moe/d1xxeu.png',  // 阶段2
+                                    'https://files.catbox.moe/o78s6v.png',  // 阶段3
+                                    'https://files.catbox.moe/lekeq6.png',  // 阶段4
+                                    'https://files.catbox.moe/rv48q5.png'   // 阶段5
+                                ];
+                                break;
+                            
+                            case '机械':
+                            case '机器人':
+                            case 'AI':
+                                // 机械胎儿，妊娠周期100天
+                                gestationDays = 100;
+                                speciesName = '机械';
+                                fetusSources = [
+                                    'https://files.catbox.moe/vcu3uy.png',  // 阶段0
+                                    'https://files.catbox.moe/krwqfj.png',  // 阶段1
+                                    'https://files.catbox.moe/jlv09n.png',  // 阶段2
+                                    'https://files.catbox.moe/gsom5i.png',  // 阶段3
+                                    'https://files.catbox.moe/3xys66.png',  // 阶段4
+                                    'https://files.catbox.moe/54vyyr.png'   // 阶段5
+                                ];
+                                break;
+                            
+                            case '树懒':
+                            case '巨树懒':
+                            case '懒猴':
+                                // 树懒胎儿，妊娠周期180天
+                                gestationDays = 180;
+                                speciesName = '树懒';
+                                fetusSources = [
+                                    'https://files.catbox.moe/sghe0g.png',  // 阶段0
+                                    'https://files.catbox.moe/ujz5qq.png',  // 阶段1
+                                    'https://files.catbox.moe/xxtb1t.png',  // 阶段2
+                                    'https://files.catbox.moe/p85vvx.png',  // 阶段3
+                                    'https://files.catbox.moe/3w1muw.png',  // 阶段4
+                                    'https://files.catbox.moe/db2lb4.png'   // 阶段5
+                                ];
+                                break;
+                            
+                            case '野牛':
+                            case '美洲野牛':
+                            case '水牛':
+                                // 野牛胎儿，妊娠周期285天
+                                gestationDays = 285;
+                                speciesName = '野牛';
+                                fetusSources = [
+                                    'https://files.catbox.moe/ezxenv.png',  // 阶段0
+                                    'https://files.catbox.moe/t2y601.png',  // 阶段1
+                                    'https://files.catbox.moe/lipq8h.png',  // 阶段2
+                                    'https://files.catbox.moe/qujg7n.png',  // 阶段3
+                                    'https://files.catbox.moe/w8rz72.png',  // 阶段4
+                                    'https://files.catbox.moe/pihbon.png'   // 阶段5
+                                ];
+                                break;
+                            
+                            case '种子植物':
+                            case '植物':
+                            case '花':
+                                // 种子植物胎儿，妊娠周期45天
+                                gestationDays = 45;
+                                speciesName = '种子植物';
+                                fetusSources = [
+                                    'https://files.catbox.moe/lwm96a.png',  // 阶段0
+                                    'https://files.catbox.moe/qkx625.png',  // 阶段1
+                                    'https://files.catbox.moe/v2qq2x.png',  // 阶段2
+                                    'https://files.catbox.moe/wigxl1.png',  // 阶段3
+                                    'https://files.catbox.moe/2ts7es.png',  // 阶段4
+                                    'https://files.catbox.moe/obdeiq.png'   // 阶段5
+                                ];
+                                break;
+                            
+                            case '发芽植物':
+                            case '幼苗':
+                            case '芽菜':
+                                // 发芽植物胎儿，妊娠周期45天
+                                gestationDays = 45;
+                                speciesName = '发芽植物';
+                                fetusSources = [
+                                    'https://files.catbox.moe/fso0o6.png',  // 阶段0
+                                    'https://files.catbox.moe/vwzdzm.png',  // 阶段1
+                                    'https://files.catbox.moe/mzrhah.png',  // 阶段2
+                                    'https://files.catbox.moe/yhklvc.png',  // 阶段3
+                                    'https://files.catbox.moe/6ruqwt.png',  // 阶段4
+                                    'https://files.catbox.moe/nc438b.png'   // 阶段5
+                                ];
+                                break;
+                            
+                            case '灵长类':
+                            case '猴子':
+                            case '猿':
+                                // 灵长类胎儿，妊娠周期230天
+                                gestationDays = 230;
+                                speciesName = '灵长类';
+                                fetusSources = [
+                                    'https://files.catbox.moe/mwwsnl.png',  // 阶段0
+                                    'https://files.catbox.moe/ocrzi9.png',  // 阶段1
+                                    'https://files.catbox.moe/hsijsj.png',  // 阶段2
+                                    'https://files.catbox.moe/fskmvu.png',  // 阶段3
+                                    'https://files.catbox.moe/b39xhi.png',  // 阶段4
+                                    'https://files.catbox.moe/l6c2nr.png'   // 阶段5
+                                ];
+                                break;
+                            
+                            case '爬行类':
+                            case '蜥蜴':
+                            case '蛇类':
+                                // 爬行类胎儿，妊娠周期60天
+                                gestationDays = 60;
+                                speciesName = '爬行类';
+                                fetusSources = [
+                                    'https://files.catbox.moe/420soj.png',  // 阶段0
+                                    'https://files.catbox.moe/rgnebf.png',  // 阶段1
+                                    'https://files.catbox.moe/husufb.png',  // 阶段2
+                                    'https://files.catbox.moe/xnxy6o.png',  // 阶段3
+                                    'https://files.catbox.moe/ujksl7.png',  // 阶段4
+                                    'https://files.catbox.moe/5zrmsp.png'   // 阶段5
+                                ];
+                                break;
+                            
+                            case '河马':
+                            case '犀牛':
+                            case '厚皮动物':
+                                // 河马胎儿，妊娠周期240天
+                                gestationDays = 240;
+                                speciesName = '河马';
+                                fetusSources = [
+                                    'https://files.catbox.moe/ezxenv.png',  // 阶段0
+                                    'https://files.catbox.moe/t2y601.png',  // 阶段1
+                                    'https://files.catbox.moe/s6fq9d.png',  // 阶段2
+                                    'https://files.catbox.moe/acb4su.png',  // 阶段3
+                                    'https://files.catbox.moe/ddd1hb.png',  // 阶段4
+                                    'https://files.catbox.moe/rikmnh.png'   // 阶段5
+                                ];
+                                break;
+                            
+                            case '啮齿类':
+                            case '老鼠':
+                            case '鼠':
+                                // 啮齿类胎儿，妊娠周期22天
+                                gestationDays = 22;
+                                speciesName = '啮齿类';
+                                fetusSources = [
+                                    'https://files.catbox.moe/ud9fr9.png',  // 阶段0
+                                    'https://files.catbox.moe/sz37ou.png',  // 阶段1
+                                    'https://files.catbox.moe/zvdxtd.png',  // 阶段2
+                                    'https://files.catbox.moe/3bjdzd.png',  // 阶段3
+                                    'https://files.catbox.moe/utkyka.png',  // 阶段4
+                                    'https://files.catbox.moe/jl92qt.png'   // 阶段5
+                                ];
+                                break;
+                            
+                            case '蛇':
+                            case '巨蟒':
+                            case '毒蛇':
+                                // 蛇类胎儿，妊娠周期70天
+                                gestationDays = 70;
+                                speciesName = '蛇类';
+                                fetusSources = [
+                                    'https://files.catbox.moe/oyx0gq.png',  // 阶段0
+                                    'https://files.catbox.moe/glqbp6.png',  // 阶段1
+                                    'https://files.catbox.moe/9baifr.png',  // 阶段2
+                                    'https://files.catbox.moe/0w9e0h.png',  // 阶段3
+                                    'https://files.catbox.moe/qll0p0.png',  // 阶段4
+                                    'https://files.catbox.moe/zcvwue.png'   // 阶段5
+                                ];
+                                break;
+                            
+                            case '熊':
+                            case '熊类':
+                            case '棕熊':
+                                // 熊类胎儿，妊娠周期220天
+                                gestationDays = 220;
+                                speciesName = '熊类';
+                                fetusSources = [
+                                    'https://files.catbox.moe/4bb08l.png',  // 阶段0
+                                    'https://files.catbox.moe/jpnkyb.png',  // 阶段1
+                                    'https://files.catbox.moe/denbhz.png',  // 阶段2
+                                    'https://files.catbox.moe/vh1886.png',  // 阶段3
+                                    'https://files.catbox.moe/jhefs9.png',  // 阶段4
+                                    'https://files.catbox.moe/humgd8.png'   // 阶段5
+                                ];
+                                break;
+                            
+                            default:
+                                // 其他种族或未知种族，使用熊类作为默认显示
+                                gestationDays = 220;
+                                speciesName = '未知种族';
+                                fetusSources = [
+                                    'https://files.catbox.moe/4bb08l.png',  // 阶段0
+                                    'https://files.catbox.moe/jpnkyb.png',  // 阶段1
+                                    'https://files.catbox.moe/denbhz.png',  // 阶段2
+                                    'https://files.catbox.moe/vh1886.png',  // 阶段3
+                                    'https://files.catbox.moe/jhefs9.png',  // 阶段4
+                                    'https://files.catbox.moe/humgd8.png'   // 阶段5
+                                ];
+                                break;
+                        }
+                        
+                        // 计算发育阶段（0-5）
+                        const stage = Math.min(5, Math.floor(pregnancyDays / (gestationDays / 6)));
+                        
+                        // 妊娠早期（阶段0和1）且有精液时，显示精液覆盖
+                        if ((stage === 0 || stage === 1) && spermAmount > 0) {
+                            const cumIndex = Math.min(17, Math.floor(spermAmount / (500 / 18)));
+                            const cumImages = [
+                                'https://files.catbox.moe/ew1n3w.png',  // 0
+                                'https://files.catbox.moe/i4vcj8.png',  // 1
+                                'https://files.catbox.moe/2epqfg.png',  // 2
+                                'https://files.catbox.moe/jtn5as.png',  // 3
+                                'https://files.catbox.moe/1orxj6.png',  // 4
+                                'https://files.catbox.moe/c6kjfv.png',  // 5
+                                'https://files.catbox.moe/hbcwqs.png',  // 6
+                                'https://files.catbox.moe/kze6uf.png',  // 7
+                                'https://files.catbox.moe/noa2ca.png',  // 8
+                                'https://files.catbox.moe/eeaz9g.png',  // 9
+                                'https://files.catbox.moe/qixo9v.png',  // 10
+                                'https://files.catbox.moe/2bs0rt.png',  // 11
+                                'https://files.catbox.moe/6bbj3u.png',  // 12
+                                'https://files.catbox.moe/n841xm.png',  // 13
+                                'https://files.catbox.moe/d8y0d2.png',  // 14
+                                'https://files.catbox.moe/v58687.png',  // 15
+                                'https://files.catbox.moe/0cmod3.png',  // 16
+                                'https://files.catbox.moe/foc6i4.png'   // 17
+                            ];
+                            
+                            const baseImageHtml = `<img src="${fetusSources[stage]}" alt="${speciesName}胎儿发育阶段${stage}" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;">`;
+                            const cumOverlayHtml = `<img src="${cumImages[cumIndex]}" alt="精液量${spermAmount}" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;">`;
+                            
+                            statusBox1.innerHTML = `<div style="position: relative; width: 100%; height: 100%;">${baseImageHtml}${cumOverlayHtml}</div>`;
+                        } else {
+                            // 其他阶段或无精液，只显示胎儿发育图片
+                            statusBox1.innerHTML = `<img src="${fetusSources[stage]}" alt="${speciesName}胎儿发育阶段${stage}">`;
+                        }
+                    } else {
+                        // 父亲信息格式错误，显示空白
+                        statusBox1.innerHTML = '';
+                    }
+                }
+            }
+        }
+        
+        // 关闭状态栏
+        function closeStatusBar() {
+            const statusBar = document.getElementById('statusBar');
+            const overlay = document.getElementById('overlay');
+            
+            statusBar.classList.remove('show');
+            overlay.classList.remove('show');
+        }
+
+        // 定义全局的updateContent函数，支持多段对话
+        window.updateContent = function(input) {
+            const contentElement = document.getElementById('content');
+            if (contentElement) {
+                // 先解析并移除所有CharacterStatus块（不在对话区域显示）
+                const statusBlockRegex = /<CharacterStatus>[\s\S]*?<\/CharacterStatus>/g;
+                const foundBlocks = input.match(statusBlockRegex);
+                if (foundBlocks) {
+                    foundBlocks.forEach(block => {
+                        const inner = block.replace(/<CharacterStatus>|<\/CharacterStatus>/g, '').trim();
+                        const innerLines = inner.split('\n').map(s => s.trim()).filter(Boolean);
+                        const statusLine = innerLines.find(s => s.includes('|')) || innerLines[0] || '';
+                        if (statusLine) {
+                            parseCharacterStatus(statusLine);
+                        }
+                    });
+                    // 从原始输入中移除所有状态块
+                    input = input.replace(statusBlockRegex, '');
+                }
+
+                // 按行分割输入内容
+                const lines = input.trim().split('\n');
+                let allDialogues = '';
+                let lastDialogue = null;
+                
+                // 处理每一行
+                lines.forEach(line => {
+                    line = line.trim();
+                    if (line) {
+                        // 解析每行的内容格式
+                        const parsed = parseDialogue(line);
+                        
+                                        if (parsed.type === 'characterStatus') {
+                    // 如果是状态更新，解析并更新数据
+                    parseCharacterStatus(parsed.statusData);
+                    // 状态更新不显示内容，不影响对话记录
+                } else if (parsed.type === 'emotion') {
+                    // 如果是表情显示，创建表情显示
+                    allDialogues += createEmotionDisplay(parsed.emotion);
+                    // 表情显示不影响对话记录
+                } else if (parsed.type === 'narrator') {
+                    // 如果是旁白，创建旁白显示
+                    allDialogues += createNarratorDisplay(parsed.content);
+                    // 旁白影响对话记录，重置lastDialogue
+                    lastDialogue = null;
+                } else {
+                            // 如果是对话，按原逻辑处理
+                            const dialogue = parsed;
+                            
+                            // 判断是否需要显示头像和名字
+                            let showAvatar = true;
+                            let showName = true;
+                            
+                            if (lastDialogue && lastDialogue.type === 'dialogue') {
+                                // 如果名字和表情都相同，则不显示头像和名字
+                                if (lastDialogue.name === dialogue.name && lastDialogue.emotion === dialogue.emotion) {
+                                    showAvatar = false;
+                                    showName = false;
+                                }
+                                // 如果只有名字相同但表情不同，显示头像但不显示名字
+                                else if (lastDialogue.name === dialogue.name && lastDialogue.emotion !== dialogue.emotion) {
+                                    showAvatar = true;
+                                    showName = false;
+                                }
+                            }
+                            
+                            // 创建对话气泡并添加到总内容中
+                            allDialogues += createDialogueBubble(dialogue, showAvatar, showName);
+                            
+                            // 更新上一个对话记录
+                            lastDialogue = dialogue;
+                        }
+                    }
+                });
+                
+                contentElement.innerHTML = allDialogues;
+            }
+        };
+
+        // 初始化测试数据（可选，用于测试）
+        function initTestData() {
+            // 创建测试数据结构
+            window.stat_data = {
+                世界: {
+                    日期: "2024-01-15"
+                },
+                普拉娜: {
+                    次数: {
+                        性经验数: 0,
+                        性交次数: 0,
+                        和奸经验: 0,
+                        强奸经验: 0,
+                        卖春经验: 0,
+                        口交次数: 0,
+                        小穴次数: 0,
+                        后庭次数: 0,
+                        中出次数: 0,
+                        绝顶次数: 0,
+                        妊娠次数: 0,
+                        出产次数: 0,
+                        出产仔数: 0
+                    },
+                    性履历: {
+                        前穴处女: "yes",
+                        菊穴处女: "yes", 
+                        初吻对象: "yes",
+                        第一次接吻: "",
+                        第一次口交: "",
+                        第一次性交: "",
+                        第一次肛交: "",
+                        第一次妊娠: "",
+                        第一次出产: ""
+                    },
+                    生殖系统: {
+                        排卵: false,  // 可以改为 true 来测试不同状态
+                        排卵数量: 0,
+                        子宫精液量: 0,  // 可以改为非0值来测试
+                        子宫状态: 0,
+                        子宫精液来源: "",
+                        妊娠: false,   // 可以改为 true 来测试
+                        妊娠天数: 0,
+                        父亲: []
+                    }
+                }
+            };
+        }
+
+        // 页面加载完成后显示示例内容
+        document.addEventListener('DOMContentLoaded', function() {
+            // 初始化测试数据
+            initTestData();
+            
+            window.updateContent(`
+$1
+            `);
+            
+            // 添加ESC键关闭状态栏功能
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    closeStatusBar();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
+```

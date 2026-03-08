@@ -1,0 +1,2747 @@
+```
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title></title>
+  <style>
+    :root {
+        --gold-1: #7a5a12;
+        --gold-2: #a67c1b;
+        --gold-3: #d4af37;
+        --gold-4: #f6e27a;
+        --gold-5: #fff2b2;
+      }
+
+      html, body { height: auto; min-height: 100%; }
+
+    body {
+      margin: 0;
+        padding: 0; /* 贴边以填满可用宽高 */
+        font-size: 0; /* 隐藏文件开头反引号的可视占位，避免顶端出现一行空白或被裁切感 */
+        line-height: 0;
+        background: radial-gradient(1200px 800px at 50% 0%, #14120d, #0b0a08 60%, #060605);
+        overflow-x: hidden; /* 禁止横向滚动条 */
+        overflow-y: auto;   /* 仅允许纵向滚动 */
+      }
+
+      .frame {
+        --frame-pad: 20px;
+      position: relative;
+      width: 100%;
+        height: 100%; /* 填满父容器高度，面板不足时触发内部滚动 */
+        min-height: 600px; /* 至少 600px，不依赖父容器固定高度 */
+        box-sizing: border-box; /* 含边框与内边距，避免横向溢出 */
+        padding: var(--frame-pad); /* 内衬，避免羊皮纸紧贴金边 */
+        border: 10px solid transparent;
+        /* 双背景：内层为暗色，仅在 padding 区出现；外层为金色渐变，仅在边框区出现 */
+        background-image:
+          linear-gradient(#121212, #121212),
+          linear-gradient(145deg, var(--gold-1), var(--gold-3) 22%, var(--gold-5) 40%, var(--gold-2) 62%, var(--gold-4) 80%, var(--gold-1));
+        background-origin: padding-box, border-box;
+        background-clip: padding-box, border-box;
+        box-shadow:
+          0 10px 30px rgba(0, 0, 0, 0.5),
+          inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+        overflow-x: hidden; /* 禁止横向滚动条 */
+        overflow-y: auto;   /* 仅允许纵向滚动 */
+        perspective: 1400px;
+        perspective-origin: left center;
+      }
+
+      /* 角部简洁装饰（L 形） */
+    .corner {
+      position: absolute;
+        width: 22px;
+        height: 22px;
+      pointer-events: none;
+        background-repeat: no-repeat;
+        background-size: 100% 3px, 3px 100%;
+        filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.4));
+      }
+
+      .corner.tl {
+        top: 6px;
+        left: 6px;
+        background-image:
+          linear-gradient(to right, var(--gold-4), var(--gold-2)),
+          linear-gradient(to bottom, var(--gold-4), var(--gold-2));
+        background-position: top left, top left;
+      }
+
+      .corner.tr {
+        top: 6px;
+        right: 6px;
+        background-image:
+          linear-gradient(to left, var(--gold-4), var(--gold-2)),
+          linear-gradient(to bottom, var(--gold-4), var(--gold-2));
+        background-position: top right, top right;
+      }
+
+      .corner.bl {
+        bottom: 6px;
+        left: 6px;
+        background-image:
+          linear-gradient(to right, var(--gold-4), var(--gold-2)),
+          linear-gradient(to top, var(--gold-4), var(--gold-2));
+        background-position: bottom left, bottom left;
+      }
+
+      .corner.br {
+        bottom: 6px;
+        right: 6px;
+        background-image:
+          linear-gradient(to left, var(--gold-4), var(--gold-2)),
+          linear-gradient(to top, var(--gold-4), var(--gold-2));
+        background-position: bottom right, bottom right;
+      }
+
+    .parchment {
+        --divider-h: 12px;
+        --divider-dark-gap: 10px; /* 分割线上下的黑色区域高度 */
+        --parch-b: 1px;
+        width: 100%;
+        min-height: 600px; /* 保持羊皮纸区域最小 600px */
+        aspect-ratio: 2 / 3; /* 高度 = 宽度 * 1.5 */
+        box-sizing: border-box; /* 100% 宽度包含边框，避免横向溢出 */
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        align-items: center;
+        position: relative; /* 为全局背景与覆盖层提供定位上下文 */
+        background-color: #f4e8c1; /* 羊皮纸底色 */
+        background-image:
+          url('https://files.catbox.moe/v8hr1y.png'),
+          radial-gradient(1000px 600px at 20% 10%, rgba(160, 120, 60, 0.15), transparent 60%),
+          radial-gradient(800px 500px at 80% 80%, rgba(120, 90, 40, 0.12), transparent 60%),
+          radial-gradient(400px 300px at 50% 50%, rgba(255, 255, 255, 0.3), transparent 60%),
+          repeating-linear-gradient(0deg, rgba(110, 82, 40, 0.04), rgba(110, 82, 40, 0.04) 2px, rgba(255, 255, 255, 0.04) 2px, rgba(255, 255, 255, 0.04) 4px);
+        background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, repeat;
+        background-position: center center, 20% 10%, 80% 80%, 50% 50%, 0 0;
+        background-size: cover, 1000px 600px, 800px 500px, 400px 300px, auto;
+      box-shadow:
+          inset 0 0 60px rgba(0, 0, 0, 0.18),
+          inset 0 0 8px rgba(110, 82, 40, 0.35),
+          0 1px 0 rgba(255, 255, 255, 0.2);
+        border: var(--parch-b) solid rgba(110, 82, 40, 0.25);
+        padding: 40px 30px;
+      }
+
+             /* 标题样式 */
+       .title {
+         font-family: "STKaiti", "KaiTi", "Kaiti SC", "Songti SC", "Noto Serif SC", "Source Han Serif SC", "SimSun", Georgia, serif;
+         font-size: 56px;
+         font-weight: 900;
+         background: linear-gradient(145deg, var(--gold-1), var(--gold-3) 22%, var(--gold-5) 40%, var(--gold-2) 62%, var(--gold-4) 80%, var(--gold-1));
+         -webkit-background-clip: text;
+         background-clip: text;
+         -webkit-text-fill-color: transparent;
+         -webkit-text-stroke: 1px #000000;
+         text-shadow: 
+           0 0 8px rgba(212, 175, 55, 0.6),
+           0 0 16px rgba(212, 175, 55, 0.4),
+           0 0 24px rgba(212, 175, 55, 0.2),
+           0 2px 4px rgba(0, 0, 0, 0.8),
+           1px 1px 0 rgba(255, 255, 255, 0.3),
+           -1px -1px 0 rgba(0, 0, 0, 0.5);
+         letter-spacing: 4px;
+         margin-top: 50px;
+         text-align: center;
+         z-index: 10;
+         position: relative;
+         line-height: 1.2;
+         white-space: pre-line;
+       }
+
+             /* 开始按钮样式 */
+       .start-button {
+         font-family: "STKaiti", "KaiTi", "Kaiti SC", "Songti SC", "Noto Serif SC", "Source Han Serif SC", "SimSun", Georgia, serif;
+         font-size: 28px;
+         font-weight: 900;
+         color: #000000;
+         -webkit-text-stroke: 1px var(--gold-3);
+         text-shadow: 
+           0 0 8px rgba(212, 175, 55, 0.9),
+           0 0 16px rgba(212, 175, 55, 0.7),
+           0 0 24px rgba(212, 175, 55, 0.5),
+           0 2px 4px rgba(0, 0, 0, 0.8);
+         background: #000000;
+         border: 4px solid transparent;
+         background-image:
+           linear-gradient(#000000, #000000),
+           linear-gradient(145deg, var(--gold-1), var(--gold-3) 22%, var(--gold-5) 40%, var(--gold-2) 62%, var(--gold-4) 80%, var(--gold-1));
+         background-origin: padding-box, border-box;
+         background-clip: padding-box, border-box;
+         padding: 18px 45px;
+         cursor: pointer;
+         transition: all 0.3s ease;
+         box-shadow: 
+           0 6px 15px rgba(0, 0, 0, 0.3),
+           inset 0 1px 0 rgba(255, 255, 255, 0.9);
+         letter-spacing: 3px;
+         margin-bottom: 50px;
+         z-index: 10;
+         position: relative;
+       }
+
+       /* 开始按钮边角装饰 */
+       .start-button::before,
+       .start-button::after {
+         content: '';
+         position: absolute;
+         width: 12px;
+         height: 12px;
+         pointer-events: none;
+         background-repeat: no-repeat;
+         background-size: 100% 2px, 2px 100%;
+         filter: drop-shadow(0 0 2px rgba(212, 175, 55, 0.6));
+       }
+
+       .start-button::before {
+         top: -2px;
+         left: -2px;
+         background-image:
+           linear-gradient(to right, var(--gold-4), var(--gold-2)),
+           linear-gradient(to bottom, var(--gold-4), var(--gold-2));
+         background-position: top left, top left;
+       }
+
+       .start-button::after {
+         bottom: -2px;
+         right: -2px;
+         background-image:
+           linear-gradient(to left, var(--gold-4), var(--gold-2)),
+           linear-gradient(to top, var(--gold-4), var(--gold-2));
+         background-position: bottom right, bottom right;
+       }
+
+       .start-button:hover {
+         background-image:
+           linear-gradient(#111111, #111111),
+           linear-gradient(145deg, var(--gold-1), var(--gold-3) 22%, var(--gold-5) 40%, var(--gold-2) 62%, var(--gold-4) 80%, var(--gold-1));
+         transform: translateY(-2px);
+         box-shadow: 
+           0 8px 20px rgba(0, 0, 0, 0.4),
+           inset 0 1px 0 rgba(255, 255, 255, 0.9);
+         text-shadow: 
+           0 0 10px rgba(212, 175, 55, 1.0),
+           0 0 20px rgba(212, 175, 55, 0.8),
+           0 0 30px rgba(212, 175, 55, 0.6),
+           0 2px 4px rgba(0, 0, 0, 0.8);
+       }
+
+       .start-button:active {
+         transform: translateY(0);
+         background-image:
+           linear-gradient(#222222, #222222),
+           linear-gradient(145deg, var(--gold-1), var(--gold-3) 22%, var(--gold-5) 40%, var(--gold-2) 62%, var(--gold-4) 80%, var(--gold-1));
+         box-shadow: 
+           0 4px 10px rgba(0, 0, 0, 0.3),
+           inset 0 1px 0 rgba(255, 255, 255, 0.9);
+       }
+
+      /* 防止任何默认圆角 */
+      *, *::before, *::after { border-radius: 0 !important; }
+      
+      /* 选项按钮和继续键例外，允许圆角 */
+      .choice-button { border-radius: 8px !important; }
+      .continue-button { border-radius: 8px !important; }
+
+      /* 翻页动画样式 */
+      .page-flip {
+        position: relative;
+        transform-style: preserve-3d;
+        transform-origin: left center;
+        transition: transform 1s cubic-bezier(0.4, 0, 0.2, 1);
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
+      }
+
+      .page-flip.flipping {
+        transform: rotateY(-180deg);
+      }
+
+      /* 翻页遮罩效果 */
+      .page-flip::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(to right,
+          rgba(0, 0, 0, 0.0) 0%,
+          rgba(0, 0, 0, 0.12) 45%,
+          rgba(0, 0, 0, 0.28) 70%,
+          rgba(0, 0, 0, 0.4) 100%);
+        opacity: 0;
+        transition: opacity 1s cubic-bezier(0.4, 0, 0.2, 1);
+        pointer-events: none;
+      }
+
+      .page-flip.flipping::after {
+        opacity: 1;
+      }
+
+      /* 版权信息样式 */
+      .copyright {
+        position: absolute;
+        bottom: 20px;
+        right: 20px;
+        font-family: Arial, sans-serif;
+        font-size: 12px;
+        color: rgba(255, 255, 255, 0.7);
+        z-index: 1000;
+        max-width: 300px;
+      }
+
+      .copyright p {
+        margin: 0;
+        line-height: 1.4;
+      }
+
+      .copyright a {
+        color: rgba(255, 255, 255, 0.8);
+        text-decoration: none;
+      }
+
+      .copyright a:hover {
+        color: var(--gold-4);
+      }
+
+      /* 剧情与选项样式 */
+      .story {
+        width: 100%;
+        max-width: 720px;
+        margin: 10px auto 0;
+        text-align: center;
+        color: #2b1e0a;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        min-height: 0;
+      }
+
+      .story-title {
+        font-family: "STKaiti", "KaiTi", "Kaiti SC", "Songti SC", "Noto Serif SC", "Source Han Serif SC", "SimSun", Georgia, serif;
+        font-size: clamp(20px, 4vw, 28px);
+        font-weight: 900;
+        letter-spacing: 2px;
+        margin-bottom: clamp(10px, 2vh, 25px);
+        line-height: 1.2;
+        padding: 0 20px;
+        flex-shrink: 0;
+      }
+
+      .choices {
+        display: flex;
+        flex-direction: column;
+        gap: clamp(6px, 1vh, 12px);
+        justify-content: center;
+        align-items: center;
+        margin-top: clamp(5px, 1vh, 15px);
+        flex-grow: 1;
+        min-height: 0;
+      }
+
+      /* 多选项时的两列布局 */
+      .choices.two-columns {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: clamp(4px, 0.5vh, 8px);
+        justify-content: space-between;
+        max-width: 400px;
+        margin: clamp(5px, 1vh, 15px) auto 0;
+      }
+
+      .choices.two-columns .choice-button {
+        width: 48%;
+        min-width: 160px;
+        font-size: clamp(12px, 2.5vw, 16px);
+        padding: clamp(4px, 1vh, 8px) clamp(8px, 2vw, 16px);
+      }
+
+      /* 响应式设计：窄屏时缩小按钮 */
+      @media (max-width: 500px) {
+        .choices.two-columns {
+          max-width: 350px;
+        }
+        
+        .choices.two-columns .choice-button {
+          min-width: 120px;
+          font-size: 14px;
+          padding: 6px 12px;
+        }
+      }
+
+      @media (max-width: 400px) {
+        .choices.two-columns {
+          max-width: 300px;
+        }
+        
+        .choices.two-columns .choice-button {
+          min-width: 100px;
+          font-size: 13px;
+          padding: 5px 8px;
+        }
+      }
+
+      .choice-button {
+        font-family: "STKaiti", "KaiTi", "Kaiti SC", "Songti SC", "Noto Serif SC", "Source Han Serif SC", "SimSun", Georgia, serif;
+        font-size: clamp(14px, 3vw, 18px);
+        font-weight: 700;
+        color: var(--gold-1);
+        background-color: #ffffff;
+        border: 2px solid var(--gold-3);
+        border-radius: 8px;
+        padding: clamp(6px, 1.5vh, 10px) clamp(12px, 3vw, 24px);
+        cursor: pointer;
+        transition: all 0.2s ease;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+        letter-spacing: 1px;
+        width: 180px;
+        text-align: center;
+      }
+
+      .choice-button:hover {
+        transform: translateY(-2px);
+        border-color: var(--gold-2);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+        background-color: #fefefe;
+      }
+
+      .choice-button:active {
+        transform: translateY(0);
+        border-color: var(--gold-1);
+        box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+        background-color: #f8f8f8;
+      }
+
+      /* 选中状态样式 */
+      .choice-button.selected {
+        background-color: #f0f8ff;
+        border-color: var(--gold-2);
+      }
+
+      /* 继续键样式 */
+      .continue-button {
+        font-family: "STKaiti", "KaiTi", "Kaiti SC", "Songti SC", "Noto Serif SC", "Source Han Serif SC", "SimSun", Georgia, serif;
+        font-size: clamp(16px, 3.5vw, 20px);
+        font-weight: 900;
+        color: #000000;
+        -webkit-text-stroke: 1px var(--gold-3);
+        background: #000000;
+        border: 3px solid transparent;
+        background-image:
+          linear-gradient(#000000, #000000),
+          linear-gradient(145deg, var(--gold-1), var(--gold-3) 22%, var(--gold-5) 40%, var(--gold-2) 62%, var(--gold-4) 80%, var(--gold-1));
+        background-origin: padding-box, border-box;
+        background-clip: padding-box, border-box;
+        border-radius: 8px;
+        padding: clamp(8px, 2vh, 12px) clamp(20px, 4vw, 30px);
+        cursor: pointer;
+        transition: all 0.2s ease;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.85);
+        letter-spacing: 2px;
+        margin-top: clamp(8px, 1.5vh, 15px);
+        flex-shrink: 0;
+      }
+
+      .continue-button:hover {
+        transform: translateY(-2px);
+        background-image:
+          linear-gradient(#111111, #111111),
+          linear-gradient(145deg, var(--gold-1), var(--gold-3) 22%, var(--gold-5) 40%, var(--gold-2) 62%, var(--gold-4) 80%, var(--gold-1));
+        box-shadow: 0 6px 14px rgba(0,0,0,0.33), inset 0 1px 0 rgba(255,255,255,0.9);
+      }
+
+      .continue-button:active {
+        transform: translateY(0);
+        background-image:
+          linear-gradient(#222222, #222222),
+          linear-gradient(145deg, var(--gold-1), var(--gold-3) 22%, var(--gold-5) 40%, var(--gold-2) 62%, var(--gold-4) 80%, var(--gold-1));
+      }
+
+      /* 介绍文本样式 */
+      .description {
+        width: 100%;
+        max-width: 600px;
+        margin: clamp(8px, 1.5vh, 15px) auto 0;
+        padding: clamp(5px, 1vh, 10px) 0;
+        font-family: "STKaiti", "KaiTi", "Kaiti SC", "Songti SC", "Noto Serif SC", "Source Han Serif SC", "SimSun", Georgia, serif;
+        font-size: clamp(12px, 2.5vw, 16px);
+        font-weight: bold;
+        line-height: 1.4;
+        color: #2b1e0a;
+        text-align: center;
+        opacity: 0;
+        transform: translateY(10px);
+        transition: all 0.3s ease;
+        pointer-events: none;
+        min-height: clamp(15px, 3vh, 20px);
+        flex-shrink: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .description.show {
+        opacity: 1;
+        transform: translateY(0);
+        pointer-events: auto;
+      }
+  </style>
+</head>
+<body>
+    <div class="frame">
+      <span class="corner tl"></span>
+      <span class="corner tr"></span>
+      <span class="corner bl"></span>
+      <span class="corner br"></span>
+
+      <div class="parchment">
+                 <div class="title">天国
+幼女拯救</div>
+        <button class="start-button" onclick="startGame()">开始</button>
+      </div>
+
+      <div class="copyright">
+        <p xmlns:cc="http://creativecommons.org/ns#" >This work by <span property="cc:attributionName">SovietZeppelin</span> is licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/?ref=chooser-v1" target="_blank" rel="license noopener noreferrer" style="display:inline-block;">CC BY-NC-SA 4.0<img style="height:22px!important;margin-left:3px;vertical-align:text-bottom;" src="https://mirrors.creativecommons.org/presskit/icons/cc.svg?ref=chooser-v1" alt=""><img style="height:22px!important;margin-left:3px;vertical-align:text-bottom;" src="https://mirrors.creativecommons.org/presskit/icons/by.svg?ref=chooser-v1" alt=""><img style="height:22px!important;margin-left:3px;vertical-align:text-bottom;" src="https://mirrors.creativecommons.org/presskit/icons/nc.svg?ref=chooser-v1" alt=""><img style="height:22px!important;margin-left:3px;vertical-align:text-bottom;" src="https://mirrors.creativecommons.org/presskit/icons/sa.svg?ref=chooser-v1" alt=""></a></p>
+      </div>
+    </div>
+    
+    <script>
+      function startGame() {
+        const parchment = document.querySelector('.parchment');
+        const copyright = document.querySelector('.copyright');
+
+        // 初始化翻页容器
+        parchment.classList.add('page-flip');
+        // 触发重排以应用初始状态
+        void parchment.offsetWidth;
+
+        // 开始翻页
+        parchment.classList.add('flipping');
+
+        // 渐隐版权信息
+        if (copyright) {
+          copyright.style.transition = 'opacity 0.6s ease-out';
+          copyright.style.opacity = '0';
+        }
+
+        // 翻页过半时清空内容并移除背景图片
+        setTimeout(() => {
+          parchment.innerHTML = '';
+          parchment.style.backgroundImage = `
+            radial-gradient(1000px 600px at 20% 10%, rgba(160, 120, 60, 0.15), transparent 60%),
+            radial-gradient(800px 500px at 80% 80%, rgba(120, 90, 40, 0.12), transparent 60%),
+            radial-gradient(400px 300px at 50% 50%, rgba(255, 255, 255, 0.3), transparent 60%),
+            repeating-linear-gradient(0deg, rgba(110, 82, 40, 0.04), rgba(110, 82, 40, 0.04) 2px, rgba(255, 255, 255, 0.04) 2px, rgba(255, 255, 255, 0.04) 4px)
+          `;
+        }, 500);
+
+        // 翻页结束后复位状态
+        setTimeout(() => {
+          // 先瞬时移除翻页效果避免回弹
+          parchment.style.transition = 'none';
+          parchment.classList.remove('flipping');
+          // 强制重排后恢复过渡设置
+          void parchment.offsetWidth;
+          parchment.style.transition = '';
+
+          if (copyright) {
+            copyright.remove();
+          }
+
+          // 加载后续内容
+          loadGameContent();
+        }, 1000);
+      }
+      
+      // 加载翻页后的剧情与选项
+      function loadGameContent() {
+        const parchment = document.querySelector('.parchment');
+        if (!parchment) return;
+
+        parchment.innerHTML = `
+          <div class="story">
+            <div class="story-title">你长得像是……</div>
+            <div class="choices">
+              <button class="choice-button" data-choice="west">西陆人</button>
+              <button class="choice-button" data-choice="east">东陆人</button>
+              <button class="choice-button" data-choice="south">南陆人</button>
+            </div>
+            <button class="continue-button" id="continueBtn">继续</button>
+            <div class="description" id="description"></div>
+          </div>
+        `;
+
+        // 介绍文本数据
+        const descriptions = {
+          west: '广泛分布于西方大陆的人种,越往北皮肤、发色、瞳色就会约为白皙和多样。是神圣中央帝国，热海诸城，以及更西方的许多国度的主体人种。',
+          east: '广泛分布于东方大陆的人种，分布于从圣门到黄金天朝的广阔土地。黑色头发和黑色眼眸是他们的主要特征。',
+          south: '长夏之地的人种，已知的南陆人只分布在长夏之地的唯一一座城市夷都。在南方无穷无尽的大沙海里分布着星罗棋布的城市废墟，但很明显她们并不想提及这些。据传说在更南方有无数参天大树、磅礴的巨河、蒸汽喷泉和最后的巨龙，但没有人到达过那里。'
+        };
+
+        let selectedChoice = null;
+        const descriptionDiv = document.getElementById('description');
+        const continueBtn = document.getElementById('continueBtn');
+
+        // 显示介绍
+        function showDescription(text) {
+          descriptionDiv.textContent = text;
+          descriptionDiv.classList.add('show');
+        }
+
+        // 隐藏介绍
+        function hideDescription() {
+          descriptionDiv.classList.remove('show');
+        }
+
+        // 为选项按钮添加事件
+        const onChoice = (event) => {
+          const target = event.currentTarget;
+          const choice = target && target.getAttribute('data-choice');
+          if (choice) {
+            selectedChoice = choice;
+            
+            // 移除其他按钮的选中状态
+            parchment.querySelectorAll('.choice-button').forEach(btn => {
+              btn.classList.remove('selected');
+            });
+            
+            // 标记当前选中的按钮
+            target.classList.add('selected');
+            
+            // 显示选中选项的介绍并保持显示
+            showDescription(descriptions[choice]);
+            
+            console.log('选择：', choice);
+          }
+        };
+
+        // 为选项按钮添加鼠标悬停事件
+        parchment.querySelectorAll('.choice-button').forEach((btn) => {
+          const choice = btn.getAttribute('data-choice');
+          
+          btn.addEventListener('click', onChoice);
+          
+          btn.addEventListener('mouseenter', () => {
+            // 只有在没有选中状态时才显示悬停介绍
+            if (!selectedChoice) {
+              showDescription(descriptions[choice]);
+            }
+          });
+          
+          btn.addEventListener('mouseleave', () => {
+            // 只有在没有选中状态时才隐藏介绍
+            if (!selectedChoice) {
+              hideDescription();
+            }
+          });
+        });
+
+        // 继续按钮事件
+        continueBtn.addEventListener('click', () => {
+          if (selectedChoice) {
+            console.log('继续，选择的是：', selectedChoice);
+            // 储存第一个选择
+            window.gameData = window.gameData || {};
+            window.gameData.race = selectedChoice;
+            // 进入下一个场景
+            loadSecondQuestion(selectedChoice);
+          } else {
+            showDescription('请先选择一个选项再继续。');
+            setTimeout(() => {
+              if (!selectedChoice) hideDescription();
+            }, 2000);
+          }
+        });
+
+        continueBtn.addEventListener('mouseenter', () => {
+          if (!selectedChoice) {
+            showDescription('请先选择一个选项再继续。');
+          }
+        });
+
+        continueBtn.addEventListener('mouseleave', () => {
+          if (selectedChoice) {
+            // 继续显示选中选项的介绍
+            showDescription(descriptions[selectedChoice]);
+          } else {
+            hideDescription();
+          }
+        });
+      }
+
+      // 加载第二个问题
+      function loadSecondQuestion(raceChoice) {
+        const parchment = document.querySelector('.parchment');
+        if (!parchment) return;
+
+        // 所有种族都使用相同的地区选项
+        let options = [
+          { id: 'beiyuan', text: '北原' },
+          { id: 'chaoxidi', text: '潮汐地' },
+          { id: 'jinguling', text: '金谷领' },
+          { id: 'hejiandi', text: '河间地' },
+          { id: 'diling', text: '帝领' },
+          { id: 'limingguoguo', text: '黎明公国' },
+          { id: 'rehaishucheng', text: '热海诸城' },
+          { id: 'lvdao', text: '绿岛' },
+          { id: 'xifangshuguo', text: '西方诸国' },
+          { id: 'huijiaojiaqundao', text: '灰绞架群岛' },
+          { id: 'dacaoyuan', text: '大草原' },
+          { id: 'huangjintianchao', text: '黄金天朝' },
+          { id: 'dongdaoqundao', text: '东道群岛' },
+          { id: 'shengmen', text: '圣门' },
+          { id: 'yidu', text: '夷都' }
+        ];
+
+        // 生成选项按钮HTML
+        const optionsHTML = options.map(option => 
+          `<button class="choice-button" data-choice="${option.id}">${option.text}</button>`
+        ).join('');
+
+        // 第二个问题始终使用两列布局
+        const choicesClass = 'choices two-columns';
+
+        parchment.innerHTML = `
+          <div class="story">
+            <div class="story-title">你来自……</div>
+            <div class="${choicesClass}">
+              ${optionsHTML}
+            </div>
+            <div style="display: flex; gap: 15px; justify-content: center; margin-top: 15px;">
+              <button class="continue-button" id="backBtn">返回</button>
+              <button class="continue-button" id="continueBtn2">继续</button>
+            </div>
+            <div class="description" id="description2"></div>
+          </div>
+        `;
+
+        // 为第二个问题设置事件处理逻辑
+        setupSecondQuestionEvents(options);
+      }
+
+      // 设置第二个问题的事件处理
+      function setupSecondQuestionEvents(options) {
+        const parchment = document.querySelector('.parchment');
+        let selectedChoice = null;
+        const descriptionDiv = document.getElementById('description2');
+        const continueBtn = document.getElementById('continueBtn2');
+        const backBtn = document.getElementById('backBtn');
+
+        // 创建介绍文本数据
+        const descriptions = {
+          beiyuan: '帝国北方的土地。一马平川但寒冷异常。在东北部通过骸骨山脉与游牧民们分开。灰城堡就坐落在骸骨山脉西部与冰海之间的霜降原野之上。北原与帝国的其他地区拥有着不同的信仰，她们崇尚着远古的北方诸神。',
+          chaoxidi: '帝国东方的土地，地形最为复杂，气候也最为多样。帝国最高峰就坐落于此。弯弯绕绕的海岸线和岛群由拉克布朗家族所统治。',
+          jinguling: '帝国西部崎岖的山地，洪狮城坐落于此，灰河穿行其中。此地盛产各类矿石，又把握着西方诸国的贸易路线，因此极为富庶。',
+          hejiandi: '七河缓缓流过的肥沃平原，一望无际的田野和树林构成了这里的印象。身为帝国最为肥沃的土地，这里的人民安居乐业，宗教氛围也尤为浓重。三大修会均坐落于此。',
+          diling: '大海湾的末端即为帝领，这里坐落着整个帝国最大的城市暨首都奥古斯塔利亚。除此之外在大海湾内的诸多小海岛领主也直接向皇帝宣誓效忠。',
+          limingguoguo: '金谷领以西的独立领地，直接向皇帝宣誓效忠而不属于帝国。此地地形更为崎岖，仅有的河谷平原坐落着首都龙殇城。',
+          rehaishucheng: '位于帝国南方纷纷扰扰的海岸、半岛、群岛的小王国、大公领地和共和国们，和帝国的关系飘忽不定，自身内部也分为诸多派别。',
+          lvdao: '西陆最西北处，深入日落之海的大岛，其上定居着以捕猎鲸鱼、海豹为生的绿岛人。',
+          xifangshuguo: '位于帝国以西直到日落之海的无数纷纷扰扰的小王国们，常年处于纷争之中。',
+          huijiaojiaqundao: '热海之中的海盗之地，曾经伟大的艾尔尼卡坐落于此。其上有多个海盗据点，是强盗、无赖、罪犯等的天堂。',
+          dacaoyuan: '一望无际的海洋，从黄金天朝一直延伸到北境，无数可汗自其中诞生，屡次发动对周边定居地的战争。',
+          huangjintianchao: '位于东陆的庞大行政制帝国，以北通过长城与大草原隔绝，以东有着龙之谷作为天然边界。她们的皇帝自称为"玉龙"或"天子"。黄金天朝是西陆地区重要的香料、丝绸、瓷器来源地，无数的商船为寻求暴富的机会而驶向东方。',
+          dongdaoqundao: '已知世界最东方的群岛国度，拥有着与黄金天朝类似的政治模式，那里的统治者自称为"大将军"。',
+          shengmen: '咒诅之海南端的庞大运河。被广泛认为是咒诅之地的遗民，尽管她们对于这件事三缄其口。圣门的居民们有着混合了三大种群的外貌，且只居住在这里。这里是东西方交流唯一一条安全的通道，所以成为了世界上最重要的商业集散地。',
+          yidu: '长夏之地的最重要，也是唯一一座城市。其大小远超帝都，拥有三座环形的城墙。夷都以南即为大沙海。'
+        };
+
+        // 显示介绍
+        function showDescription(text) {
+          descriptionDiv.textContent = text;
+          descriptionDiv.classList.add('show');
+        }
+
+        // 隐藏介绍
+        function hideDescription() {
+          descriptionDiv.classList.remove('show');
+        }
+
+        // 选项点击事件
+        const onChoice = (event) => {
+          const target = event.currentTarget;
+          const choice = target && target.getAttribute('data-choice');
+          if (choice) {
+            selectedChoice = choice;
+            
+            // 移除其他按钮的选中状态
+            parchment.querySelectorAll('.choice-button').forEach(btn => {
+              btn.classList.remove('selected');
+            });
+            
+            // 标记当前选中的按钮
+            target.classList.add('selected');
+            
+            // 显示选中选项的介绍并保持显示
+            showDescription(descriptions[choice]);
+            
+            console.log('第二个选择：', choice);
+          }
+        };
+
+        // 为选项按钮添加事件
+        parchment.querySelectorAll('.choice-button').forEach((btn) => {
+          const choice = btn.getAttribute('data-choice');
+          
+          btn.addEventListener('click', onChoice);
+          
+          btn.addEventListener('mouseenter', () => {
+            if (!selectedChoice) {
+              showDescription(descriptions[choice]);
+            }
+          });
+          
+          btn.addEventListener('mouseleave', () => {
+            if (!selectedChoice) {
+              hideDescription();
+            }
+          });
+        });
+
+        // 继续按钮事件
+        continueBtn.addEventListener('click', () => {
+          if (selectedChoice) {
+            console.log('第二个问题完成，选择的是：', selectedChoice);
+            // 储存第二个选择
+            window.gameData.region = selectedChoice;
+            console.log('当前游戏数据：', window.gameData);
+            // 进入第三个问题
+            loadThirdQuestion();
+          } else {
+            showDescription('请先选择一个选项再继续。');
+            setTimeout(() => {
+              if (!selectedChoice) hideDescription();
+            }, 2000);
+          }
+        });
+
+        continueBtn.addEventListener('mouseenter', () => {
+          if (!selectedChoice) {
+            showDescription('请先选择一个选项再继续。');
+          }
+        });
+
+        continueBtn.addEventListener('mouseleave', () => {
+          if (selectedChoice) {
+            showDescription(descriptions[selectedChoice]);
+          } else {
+            hideDescription();
+          }
+        });
+
+        // 返回按钮事件
+        backBtn.addEventListener('click', () => {
+          // 返回第一个问题
+          loadGameContent();
+        });
+
+        backBtn.addEventListener('mouseenter', () => {
+          showDescription('返回种族选择');
+        });
+
+        backBtn.addEventListener('mouseleave', () => {
+          if (selectedChoice) {
+            showDescription(descriptions[selectedChoice]);
+          } else {
+            hideDescription();
+          }
+        });
+      }
+
+      // 加载第三个问题
+      function loadThirdQuestion() {
+        const parchment = document.querySelector('.parchment');
+        if (!parchment) return;
+
+        // 第三个问题的选项
+        const options = [
+          { id: 'qishicicong', text: '骑士的侍从' },
+          { id: 'qishi', text: '骑士' },
+          { id: 'tiejiang', text: '铁匠' },
+          { id: 'mofangzhu', text: '磨坊主' },
+          { id: 'qigai', text: '乞丐' },
+          { id: 'xiaoguizu', text: '小贵族' },
+          { id: 'xiaoguizujiashe', text: '小贵族的家仆' },
+          { id: 'shangren', text: '商人' },
+          { id: 'nongmin', text: '农民' },
+          { id: 'buluomin', text: '部落民' },
+          { id: 'daguizuzhixi', text: '大贵族的支系' },
+          { id: 'wujiaren', text: '我的记忆里没有家人' }
+        ];
+
+        // 生成选项按钮HTML
+        const optionsHTML = options.map(option => 
+          `<button class="choice-button" data-choice="${option.id}">${option.text}</button>`
+        ).join('');
+
+        // 第三个问题始终使用两列布局
+        const choicesClass = 'choices two-columns';
+
+        parchment.innerHTML = `
+          <div class="story">
+            <div class="story-title">你的母亲从事的是……</div>
+            <div class="${choicesClass}">
+              ${optionsHTML}
+            </div>
+            <div style="display: flex; gap: 15px; justify-content: center; margin-top: clamp(8px, 1.5vh, 15px);">
+              <button class="continue-button" id="backBtn3">返回</button>
+              <button class="continue-button" id="continueBtn3">继续</button>
+            </div>
+            <div class="description" id="description3"></div>
+          </div>
+        `;
+
+        // 为第三个问题设置事件处理逻辑
+        setupThirdQuestionEvents(options);
+      }
+
+      // 设置第三个问题的事件处理
+      function setupThirdQuestionEvents(options) {
+        const parchment = document.querySelector('.parchment');
+        let selectedChoice = null;
+        const descriptionDiv = document.getElementById('description3');
+        const continueBtn = document.getElementById('continueBtn3');
+        const backBtn = document.getElementById('backBtn3');
+
+        // 创建介绍文本数据
+        const descriptions = {
+          qishicicong: '你的母亲曾经是某位骑士的侍从，负责照料骑士的装备和战马。虽然地位不高，但让你从小就接触到了武艺和骑士精神。',
+          qishi: '你的母亲是一位骑士，她的勇气和武艺为你树立了榜样，也让你拥有了高贵的血统和良好的教育。',
+          tiejiang: '你的母亲是一名铁匠，拥有精湛的锻造技艺。在她的教导下，你从小就熟悉各种工具和金属加工技术。',
+          mofangzhu: '你的母亲经营着一座磨坊，负责为周围的村庄加工谷物。这让你的家庭在乡村中有着不错的地位和收入。',
+          qigai: '你的母亲是一名乞丐，生活在社会的最底层。艰苦的童年让你学会了在困境中生存，也让你更加珍惜每一个机会。',
+          xiaoguizu: '你的母亲出身小贵族家庭，虽然不是大富大贵，但也让你接受了良好的教育，学会了礼仪和文化知识。',
+          xiaoguizujiashe: '你的母亲是小贵族家的仆人，地位虽然不高，但能够接触到上流社会，让你对贵族的生活方式有所了解。',
+          shangren: '你的母亲是一名商人，往来于各个城市之间进行贸易。这让你从小就接触到了不同的文化和商业知识，也培养了你的交际能力。',
+          nongmin: '你的母亲是一名农民，在田地里辛勤劳作。朴实的农村生活让你学会了勤劳和坚韧，也让你对土地和自然有着深厚的感情。',
+          buluomin: '你的母亲来自某个部落，保持着古老的传统和习俗。部落的生活方式让你学会了与自然和谐共处，也掌握了一些传统技艺。',
+          daguizuzhixi: '你的母亲是大贵族家族的支系成员，虽然不是主支，但仍然拥有显赫的血统和丰富的资源。这让你从小就享受着优越的生活条件。',
+          wujiaren: '你对自己的家庭没有任何记忆，你是被遗弃的孤儿。'
+        };
+
+        // 显示介绍
+        function showDescription(text) {
+          descriptionDiv.textContent = text;
+          descriptionDiv.classList.add('show');
+        }
+
+        // 隐藏介绍
+        function hideDescription() {
+          descriptionDiv.classList.remove('show');
+        }
+
+        // 选项点击事件
+        const onChoice = (event) => {
+          const target = event.currentTarget;
+          const choice = target && target.getAttribute('data-choice');
+          if (choice) {
+            selectedChoice = choice;
+            
+            // 移除其他按钮的选中状态
+            parchment.querySelectorAll('.choice-button').forEach(btn => {
+              btn.classList.remove('selected');
+            });
+            
+            // 标记当前选中的按钮
+            target.classList.add('selected');
+            
+            // 显示选中选项的介绍并保持显示
+            showDescription(descriptions[choice]);
+            
+            console.log('第三个选择：', choice);
+          }
+        };
+
+        // 为选项按钮添加事件
+        parchment.querySelectorAll('.choice-button').forEach((btn) => {
+          const choice = btn.getAttribute('data-choice');
+          
+          btn.addEventListener('click', onChoice);
+          
+          btn.addEventListener('mouseenter', () => {
+            if (!selectedChoice) {
+              showDescription(descriptions[choice]);
+            }
+          });
+          
+          btn.addEventListener('mouseleave', () => {
+            if (!selectedChoice) {
+              hideDescription();
+            }
+          });
+        });
+
+        // 继续按钮事件
+        continueBtn.addEventListener('click', () => {
+          if (selectedChoice) {
+            console.log('第三个问题完成，选择的是：', selectedChoice);
+            // 储存第三个选择
+            window.gameData.mother = selectedChoice;
+            console.log('当前游戏数据：', window.gameData);
+            // 进入第四个问题
+            loadFourthQuestion();
+          } else {
+            showDescription('请先选择一个选项再继续。');
+            setTimeout(() => {
+              if (!selectedChoice) hideDescription();
+            }, 2000);
+          }
+        });
+
+        continueBtn.addEventListener('mouseenter', () => {
+          if (!selectedChoice) {
+            showDescription('请先选择一个选项再继续。');
+          }
+        });
+
+        continueBtn.addEventListener('mouseleave', () => {
+          if (selectedChoice) {
+            showDescription(descriptions[selectedChoice]);
+          } else {
+            hideDescription();
+          }
+        });
+
+        // 返回按钮事件
+        backBtn.addEventListener('click', () => {
+          // 返回第二个问题
+          loadSecondQuestion(window.gameData.race);
+        });
+
+        backBtn.addEventListener('mouseenter', () => {
+          showDescription('返回地区选择');
+        });
+
+        backBtn.addEventListener('mouseleave', () => {
+          if (selectedChoice) {
+            showDescription(descriptions[selectedChoice]);
+          } else {
+            hideDescription();
+          }
+        });
+      }
+
+      // 加载第四个问题
+      function loadFourthQuestion() {
+        const parchment = document.querySelector('.parchment');
+        if (!parchment) return;
+
+        // 第四个问题的选项
+        const options = [
+          { id: 'qiangzhuang', text: '强壮' },
+          { id: 'hualao', text: '话唠' },
+          { id: 'yingjun', text: '英俊' },
+          { id: 'congming', text: '聪明' }
+        ];
+
+        // 生成选项按钮HTML
+        const optionsHTML = options.map(option => 
+          `<button class="choice-button" data-choice="${option.id}">${option.text}</button>`
+        ).join('');
+
+        // 第四个问题使用单列布局（只有4个选项）
+        const choicesClass = 'choices';
+
+        parchment.innerHTML = `
+          <div class="story">
+            <div class="story-title">在很小的时候，你就表现出……</div>
+            <div class="${choicesClass}">
+              ${optionsHTML}
+            </div>
+            <div style="display: flex; gap: 15px; justify-content: center; margin-top: clamp(8px, 1.5vh, 15px);">
+              <button class="continue-button" id="backBtn4">返回</button>
+              <button class="continue-button" id="continueBtn4">继续</button>
+            </div>
+            <div class="description" id="description4"></div>
+          </div>
+        `;
+
+        // 为第四个问题设置事件处理逻辑
+        setupFourthQuestionEvents(options);
+      }
+
+      // 设置第四个问题的事件处理
+      function setupFourthQuestionEvents(options) {
+        const parchment = document.querySelector('.parchment');
+        let selectedChoice = null;
+        const descriptionDiv = document.getElementById('description4');
+        const continueBtn = document.getElementById('continueBtn4');
+        const backBtn = document.getElementById('backBtn4');
+
+        // 创建介绍文本数据
+        const descriptions = {
+          qiangzhuang: '从小你就展现出了超乎同龄人的体魄和力量。无论是搬运重物还是参与体力活动，你总是表现得格外出色，这让周围的人都对你刮目相看。',
+          hualao: '你从小就是个话匣子，总是有说不完的话题和想法。你善于与人交流，能够轻易地与陌生人打成一片，这种天赋让你在社交方面如鱼得水。',
+          yingjun: '你从小就拥有出众的容貌，无论走到哪里都能吸引众人的目光。你的美貌不仅让人印象深刻，也为你在社交场合中带来了诸多便利。',
+          congming: '你从小就表现出了敏锐的智慧和学习能力。复杂的问题在你面前总是能够迎刃而解，你的聪明才智让所有人都为之惊叹。'
+        };
+
+        // 显示介绍
+        function showDescription(text) {
+          descriptionDiv.textContent = text;
+          descriptionDiv.classList.add('show');
+        }
+
+        // 隐藏介绍
+        function hideDescription() {
+          descriptionDiv.classList.remove('show');
+        }
+
+        // 选项点击事件
+        const onChoice = (event) => {
+          const target = event.currentTarget;
+          const choice = target && target.getAttribute('data-choice');
+          if (choice) {
+            selectedChoice = choice;
+            
+            // 移除其他按钮的选中状态
+            parchment.querySelectorAll('.choice-button').forEach(btn => {
+              btn.classList.remove('selected');
+            });
+            
+            // 标记当前选中的按钮
+            target.classList.add('selected');
+            
+            // 显示选中选项的介绍并保持显示
+            showDescription(descriptions[choice]);
+            
+            console.log('第四个选择：', choice);
+          }
+        };
+
+        // 为选项按钮添加事件
+        parchment.querySelectorAll('.choice-button').forEach((btn) => {
+          const choice = btn.getAttribute('data-choice');
+          
+          btn.addEventListener('click', onChoice);
+          
+          btn.addEventListener('mouseenter', () => {
+            if (!selectedChoice) {
+              showDescription(descriptions[choice]);
+            }
+          });
+          
+          btn.addEventListener('mouseleave', () => {
+            if (!selectedChoice) {
+              hideDescription();
+            }
+          });
+        });
+
+        // 继续按钮事件
+        continueBtn.addEventListener('click', () => {
+          if (selectedChoice) {
+            console.log('第四个问题完成，选择的是：', selectedChoice);
+            // 储存第四个选择
+            window.gameData.trait = selectedChoice;
+            console.log('当前游戏数据：', window.gameData);
+            // 进入第五个问题
+            loadFifthQuestion();
+          } else {
+            showDescription('请先选择一个选项再继续。');
+            setTimeout(() => {
+              if (!selectedChoice) hideDescription();
+            }, 2000);
+          }
+        });
+
+        continueBtn.addEventListener('mouseenter', () => {
+          if (!selectedChoice) {
+            showDescription('请先选择一个选项再继续。');
+          }
+        });
+
+        continueBtn.addEventListener('mouseleave', () => {
+          if (selectedChoice) {
+            showDescription(descriptions[selectedChoice]);
+          } else {
+            hideDescription();
+          }
+        });
+
+        // 返回按钮事件
+        backBtn.addEventListener('click', () => {
+          // 返回第三个问题
+          loadThirdQuestion();
+        });
+
+        backBtn.addEventListener('mouseenter', () => {
+          showDescription('返回母亲职业选择');
+        });
+
+        backBtn.addEventListener('mouseleave', () => {
+          if (selectedChoice) {
+            showDescription(descriptions[selectedChoice]);
+          } else {
+            hideDescription();
+          }
+        });
+      }
+
+      // 加载第五个问题
+      function loadFifthQuestion() {
+        const parchment = document.querySelector('.parchment');
+        if (!parchment) return;
+
+        let options = [];
+        const motherChoice = window.gameData.mother;
+
+        // 根据母亲职业确定选项
+        if (['qishicicong', 'nongmin', 'xiaoguizujiashe', 'mofangzhu'].includes(motherChoice)) {
+          // 骑士的侍从、农民、小贵族的家仆、磨坊主 - 劳动阶层
+          options = [
+            { id: 'fangyang', text: '经常放羊' },
+            { id: 'zhongzhizhuangjia', text: '学会种植庄稼' },
+            { id: 'caijicaoyao', text: '采集草药和野菜' },
+            { id: 'kanhucunzhuang', text: '看护村庄的孩子' },
+            { id: 'xiufunongju', text: '修补农具和工具' },
+            { id: 'songshui', text: '为劳动者送水送饭' },
+            { id: 'xuexizhibu', text: '学习纺纱织布' },
+            { id: 'zhaogushengchu', text: '照顾家禽和牲畜' },
+            { id: 'bangzhushouger', text: '帮助收割庄稼' },
+            { id: 'xunliantili', text: '通过劳动锻炼体力' }
+          ];
+        } else if (['tiejiang', 'shangren', 'qishi', 'buluomin'].includes(motherChoice)) {
+          // 铁匠、商人、骑士、部落民 - 技能阶层
+          options = [
+            { id: 'tiejiangpubangong', text: '在铁匠铺帮工' },
+            { id: 'xuexiduanzao', text: '学习基础锻造技艺' },
+            { id: 'bangmangshoudong', text: '帮忙售卖东西' },
+            { id: 'xuexiqishu', text: '学习骑马和骑术' },
+            { id: 'lianxiwuqi', text: '练习使用各种武器' },
+            { id: 'xuexishangye', text: '学习商业和贸易' },
+            { id: 'zhizuogongyipin', text: '制作简单的工艺品' },
+            { id: 'xunlianzhangdou', text: '进行基础战斗训练' },
+            { id: 'xuexibuluo', text: '学习部落传统技能' },
+            { id: 'duanlianyizhi', text: '通过挑战锻炼意志' }
+          ];
+        } else if (['qigai', 'wujiaren'].includes(motherChoice)) {
+          // 乞丐和没有家人 - 底层生存
+          options = [
+            { id: 'qitao', text: '乞讨' },
+            { id: 'touwushiwu', text: '偷窃食物' },
+            { id: 'rushitouqie', text: '入室偷窃钱财' },
+            { id: 'liulangijietou', text: '在街头流浪生存' },
+            { id: 'jiarubangpai', text: '加入小偷帮派' },
+            { id: 'qipianxingren', text: '欺骗过路行人' },
+            { id: 'shoujifeipin', text: '收集废品变卖' },
+            { id: 'duocangshiwu', text: '躲藏并囤积食物' },
+            { id: 'xuexiqianxing', text: '学会潜行和隐蔽' },
+            { id: 'qiuzulinshi', text: '寻求临时庇护所' }
+          ];
+        } else if (['xiaoguizu', 'daguizuzhixi'].includes(motherChoice)) {
+          // 小贵族或大贵族的支系 - 贵族教育
+          options = [
+            { id: 'lingdaonengili', text: '展现出自己的领导能力' },
+            { id: 'shanyusikao', text: '善于思考和读写' },
+            { id: 'xihuandalie', text: '喜欢参加打猎活动' },
+            { id: 'xuexiliyi', text: '学习贵族礼仪' },
+            { id: 'lianxijianshu', text: '练习贵族剑术' },
+            { id: 'xuexiyinyue', text: '学习音乐和艺术' },
+            { id: 'guanlizhuangyuan', text: '帮助管理家族庄园' },
+            { id: 'jiaojisuizu', text: '与其他贵族子弟交际' },
+            { id: 'xuexilishi', text: '学习历史和政治' },
+            { id: 'canyuyanhui', text: '参与各种贵族宴会' }
+          ];
+        }
+
+        // 生成选项按钮HTML
+        const optionsHTML = options.map(option => 
+          `<button class="choice-button" data-choice="${option.id}">${option.text}</button>`
+        ).join('');
+
+        // 根据选项数量决定布局
+        const choicesClass = options.length > 4 ? 'choices two-columns' : 'choices';
+
+        parchment.innerHTML = `
+          <div class="story">
+            <div class="story-title">在你稍微长大一点之后，你……</div>
+            <div class="${choicesClass}">
+              ${optionsHTML}
+            </div>
+            <div style="display: flex; gap: 15px; justify-content: center; margin-top: clamp(8px, 1.5vh, 15px);">
+              <button class="continue-button" id="backBtn5">返回</button>
+              <button class="continue-button" id="continueBtn5">继续</button>
+            </div>
+            <div class="description" id="description5"></div>
+          </div>
+        `;
+
+        // 为第五个问题设置事件处理逻辑
+        setupFifthQuestionEvents(options);
+      }
+
+      // 设置第五个问题的事件处理
+      function setupFifthQuestionEvents(options) {
+        const parchment = document.querySelector('.parchment');
+        let selectedChoice = null;
+        const descriptionDiv = document.getElementById('description5');
+        const continueBtn = document.getElementById('continueBtn5');
+        const backBtn = document.getElementById('backBtn5');
+
+        // 创建介绍文本数据
+        const descriptions = {
+          // 劳动阶层选项
+          fangyang: '你经常负责放羊，在广阔的草原或山坡上度过了许多时光。这让你熟悉了自然环境，也培养了你的耐心和责任感。',
+          zhongzhizhuangjia: '你学会了播种、施肥、除草等农业技能。与土地的亲密接触让你理解了生命的循环，也培养了你勤劳朴实的品格。',
+          caijicaoyao: '你经常外出采集野菜和草药，学会了辨识各种植物的特性。这让你对自然界有了深入的了解，也掌握了基础的草药知识。',
+          kanhucunzhuang: '你负责照看年幼的孩子们，学会了责任心和耐心。这种经历培养了你的同情心和保护欲，也让你善于与人沟通。',
+          xiufunongju: '你学会了修理各种农具和工具，掌握了基本的手工技艺。这种技能让你在实用方面很有天赋，也培养了你解决问题的能力。',
+          songshui: '你经常为田间劳作的人们送水送饭，学会了服务他人和观察需求。这培养了你的服务意识和察言观色的能力。',
+          xuexizhibu: '你学习了纺纱和织布的技艺，掌握了从原料到成品的完整工艺。这让你的手指变得灵巧，也培养了你的专注力和细致性。',
+          zhaogushengchu: '你负责照料家中的鸡鸭猪羊等牲畜，学会了动物习性和养殖知识。这让你对生命有了更深的理解，也培养了你的责任心。',
+          bangzhushouger: '你参与了庄稼的收割工作，体验了丰收的喜悦和劳动的艰辛。这让你珍惜粮食，也培养了你坚韧不拔的精神。',
+          xunliantili: '繁重的农活锻炼了你的体魄，让你拥有了强健的身体和持久的耐力。这种体力训练为你未来的冒险生涯打下了坚实基础。',
+
+          // 技能阶层选项
+          tiejiangpubangong: '你在铁匠铺里帮工，学会了基本的锻造技艺。炉火的热度和锤击的节奏成为了你童年的一部分，也让你的手臂变得有力。',
+          xuexiduanzao: '你深入学习了金属锻造的技艺，掌握了如何将生铁变成有用的工具。这让你对工艺制作有了深刻理解，也培养了你的创造力。',
+          bangmangshoudong: '你帮助家人售卖商品，学会了与人讨价还价和察言观色。这些经历让你在商业方面展现出了天赋，也培养了你的口才。',
+          xuexiqishu: '你学习了骑马的技艺，掌握了如何与马匹沟通和控制。这让你在机动性方面有了优势，也培养了你的勇气和平衡感。',
+          lianxiwuqi: '你练习使用各种武器，包括剑、弓、矛等。这让你在战斗技能方面有了基础，也培养了你的反应能力和战术思维。',
+          xuexishangye: '你学习了商业贸易的知识，了解了价值评估和市场规律。这让你在经济方面很有天赋，也培养了你的计算能力和判断力。',
+          zhizuogongyipin: '你制作了各种精美的手工艺品，从木雕到陶器应有尽有。这让你的手艺精湛，也培养了你的艺术感和创新思维。',
+          xunlianzhangdou: '你接受了基础的战斗训练，学会了格斗技巧和战术配合。这让你在战斗方面有了扎实基础，也培养了你的纪律性和团队精神。',
+          xuexibuluo: '你学习了部落的传统技能，包括狩猎、追踪、野外生存等。这让你在野外适应能力方面很强，也培养了你对传统的尊重。',
+          duanlianyizhi: '你通过各种挑战来锻炼自己的意志力，学会了在困难面前不屈不挠。这种精神训练让你拥有了坚强的意志和不败的信念。',
+
+          // 底层生存选项
+          qitao: '艰难的生活迫使你学会了乞讨。虽然这很艰苦，但也让你学会了如何打动他人的同情心，以及在困境中生存。',
+          touwushiwu: '为了生存，你不得不偷窃食物。这种经历虽然痛苦，但也让你变得敏捷和谨慎，学会了在不被发现的情况下行动。',
+          rushitouqie: '你曾经潜入他人家中偷窃钱财。这是一种危险的行为，但也锻炼了你的潜行技巧和观察能力。',
+          liulangijietou: '你在街头流浪，学会了如何在城市中生存。这让你熟悉了城市的每个角落，也培养了你的街头智慧和适应能力。',
+          jiarubangpai: '你加入了小偷帮派，学会了团队作案和义气相助。这让你在组织能力方面有了经验，也培养了你的忠诚度和合作精神。',
+          qipianxingren: '你学会了如何欺骗过路的行人来获取金钱或食物。这锻炼了你的演技和心理操控能力，也让你善于观察人性弱点。',
+          shoujifeipin: '你通过收集废品来维持生计，学会了变废为宝的技能。这培养了你的节俭品格和发现价值的能力。',
+          duocangshiwu: '你学会了如何隐藏和保存食物，以备不时之需。这让你在资源管理方面很有天赋，也培养了你的谨慎和计划性。',
+          xuexiqianxing: '你掌握了潜行和隐蔽的技艺，学会了如何不被发现地移动。这让你在隐秘行动方面很有天赋，也培养了你的耐心和专注力。',
+          qiuzulinshi: '你学会了寻找临时庇护所，包括废弃建筑、下水道等。这让你在适应环境方面很强，也培养了你的求生技能和机智。',
+
+          // 贵族教育选项
+          lingdaonengili: '你天生具有领导气质，能够指挥其他人为你效力。你的威严和智慧让人们愿意跟随你的指引。',
+          shanyusikao: '你从小就表现出对学习的渴望，善于思考复杂问题并掌握读写技能。知识成为了你最强大的武器。',
+          xihuandalie: '你热爱狩猎活动，在追踪猎物的过程中磨练了自己的技艺。这让你拥有了敏锐的直觉和精准的判断力。',
+          xuexiliyi: '你学习了贵族的礼仪规范，掌握了如何在上流社会中得体地行为。这让你在社交场合如鱼得水，也培养了你的优雅气质。',
+          lianxijianshu: '你练习了贵族剑术，学会了优雅而致命的战斗技艺。这不仅是武力的体现，更是身份和荣誉的象征。',
+          xuexiyinyue: '你学习了音乐和各种艺术形式，培养了高雅的艺术品味。这让你在文化修养方面出类拔萃，也陶冶了你的情操。',
+          guanlizhuangyuan: '你参与了家族庄园的管理工作，学会了如何处理复杂的行政事务。这培养了你的管理能力和全局思维。',
+          jiaojisuizu: '你与其他贵族子弟交际，学会了政治手腕和人际关系处理。这让你在复杂的社交网络中游刃有余。',
+          xuexilishi: '你深入学习了历史和政治知识，了解了权力运作的规律。这让你在战略思维方面很有天赋，也培养了你的远见卓识。',
+          canyuyanhui: '你参与了各种贵族宴会和庆典活动，学会了如何在正式场合表现自己。这培养了你的自信心和表演能力。'
+        };
+
+        // 显示介绍
+        function showDescription(text) {
+          descriptionDiv.textContent = text;
+          descriptionDiv.classList.add('show');
+        }
+
+        // 隐藏介绍
+        function hideDescription() {
+          descriptionDiv.classList.remove('show');
+        }
+
+        // 选项点击事件
+        const onChoice = (event) => {
+          const target = event.currentTarget;
+          const choice = target && target.getAttribute('data-choice');
+          if (choice) {
+            selectedChoice = choice;
+            
+            // 移除其他按钮的选中状态
+            parchment.querySelectorAll('.choice-button').forEach(btn => {
+              btn.classList.remove('selected');
+            });
+            
+            // 标记当前选中的按钮
+            target.classList.add('selected');
+            
+            // 显示选中选项的介绍并保持显示
+            showDescription(descriptions[choice]);
+            
+            console.log('第五个选择：', choice);
+          }
+        };
+
+        // 为选项按钮添加事件
+        parchment.querySelectorAll('.choice-button').forEach((btn) => {
+          const choice = btn.getAttribute('data-choice');
+          
+          btn.addEventListener('click', onChoice);
+          
+          btn.addEventListener('mouseenter', () => {
+            if (!selectedChoice) {
+              showDescription(descriptions[choice]);
+            }
+          });
+          
+          btn.addEventListener('mouseleave', () => {
+            if (!selectedChoice) {
+              hideDescription();
+            }
+          });
+        });
+
+        // 继续按钮事件
+        continueBtn.addEventListener('click', () => {
+          if (selectedChoice) {
+            console.log('第五个问题完成，选择的是：', selectedChoice);
+            // 储存第五个选择
+            window.gameData.childhood = selectedChoice;
+            console.log('当前游戏数据：', window.gameData);
+            // 进入第六个问题
+            loadSixthQuestion();
+          } else {
+            showDescription('请先选择一个选项再继续。');
+            setTimeout(() => {
+              if (!selectedChoice) hideDescription();
+            }, 2000);
+          }
+        });
+
+        continueBtn.addEventListener('mouseenter', () => {
+          if (!selectedChoice) {
+            showDescription('请先选择一个选项再继续。');
+          }
+        });
+
+        continueBtn.addEventListener('mouseleave', () => {
+          if (selectedChoice) {
+            showDescription(descriptions[selectedChoice]);
+          } else {
+            hideDescription();
+          }
+        });
+
+        // 返回按钮事件
+        backBtn.addEventListener('click', () => {
+          // 返回第四个问题
+          loadFourthQuestion();
+        });
+
+        backBtn.addEventListener('mouseenter', () => {
+          showDescription('返回性格特质选择');
+        });
+
+        backBtn.addEventListener('mouseleave', () => {
+          if (selectedChoice) {
+            showDescription(descriptions[selectedChoice]);
+          } else {
+            hideDescription();
+          }
+        });
+      }
+
+      // 加载第六个问题
+      function loadSixthQuestion() {
+        const parchment = document.querySelector('.parchment');
+        if (!parchment) return;
+
+        let options = [];
+        const motherChoice = window.gameData.mother;
+        const traitChoice = window.gameData.trait;
+        const childhoodChoice = window.gameData.childhood;
+
+        // 根据出身、性格特质和童年经历确定选项
+        if (['qishicicong', 'nongmin', 'xiaoguizujiashe', 'mofangzhu'].includes(motherChoice)) {
+          // 劳动阶层
+          if (traitChoice === 'qiangzhuang') {
+            // 强壮的劳动阶层
+            if (['fangyang', 'zhaogushengchu', 'xunliantili'].includes(childhoodChoice)) {
+              // 畜牧相关
+              options = [
+                { id: 'jituifulang', text: '击退了偷羊的狼群' },
+                { id: 'zhaohuimishiyang', text: '找回了走失的整群羊' },
+                { id: 'jiuzaizaiyang', text: '救助了暴雪中的牲畜' },
+                { id: 'xiujianmuchang', text: '修建了坚固的牧场围栏' },
+                { id: 'baoweicunzhuang', text: '保卫村庄免受野兽袭击' },
+                { id: 'xunliantongban', text: '训练同伴学会放牧技巧' },
+                { id: 'kaituofangchang', text: '开拓了新的放牧场地' },
+                { id: 'jiansheyanquan', text: '建设了牲畜饮水的羊圈' },
+                { id: 'chenggweimutou', text: '成为村里最可靠的牧民' },
+                { id: 'daodaishengchu', text: '带领村民迁移牲畜避灾' }
+              ];
+            } else if (['zhongzhizhuangjia', 'bangzhushouger', 'xiufunongju'].includes(childhoodChoice)) {
+              // 农活相关
+              options = [
+                { id: 'chuangzaofengshou', text: '创造了本村的丰收记录' },
+                { id: 'kaitiankenhuang', text: '开垦了荒地变成良田' },
+                { id: 'xiufushuiqu', text: '修复了损坏的灌溉水渠' },
+                { id: 'jiuzhucunmin', text: '救助了歉收年的邻里' },
+                { id: 'jianshetiankan', text: '建设了防洪的田埂' },
+                { id: 'gaijinnongju', text: '改进了农具的使用方法' },
+                { id: 'xiulucunlu', text: '修筑了通往集市的村路' },
+                { id: 'jianlichangku', text: '建立了村庄的公共粮仓' },
+                { id: 'daibiaoshoutuo', text: '代表村民向领主收成纳税' },
+                { id: 'chenggweinongye', text: '成为村里最有经验的农民' }
+              ];
+            } else {
+              // 其他体力活
+              options = [
+                { id: 'jianshecunfang', text: '建设了村民的新房屋' },
+                { id: 'xiuzhengdaolu', text: '修整了通往镇上的道路' },
+                { id: 'jianzhuxinqiao', text: '建造了跨河的木桥' },
+                { id: 'quzoudaoze', text: '驱走了骚扰村庄的盗贼' },
+                { id: 'yuntuchewu', text: '运输了重要的商货物资' },
+                { id: 'xiulishuijing', text: '修理了村庄的水井' },
+                { id: 'jianshekulou', text: '建设了防御用的瞭望塔' },
+                { id: 'zuzhicunmin', text: '组织村民修筑防护工事' },
+                { id: 'baohufulao', text: '保护村中的妇女老幼' },
+                { id: 'chengweilingxiu', text: '成为村庄的劳动领袖' }
+              ];
+            }
+          } else if (traitChoice === 'hualao') {
+            // 话唠的劳动阶层
+            if (['kanhucunzhuang', 'songshui', 'caijicaoyao'].includes(childhoodChoice)) {
+              // 照顾类工作
+              options = [
+                { id: 'jiaoyuertong', text: '教育了村中的孩童读写' },
+                { id: 'chuanbogushi', text: '传播了古老的民间故事' },
+                { id: 'cuochenghunli', text: '促成了门当户对的婚礼' },
+                { id: 'tiaojiefenzheng', text: '调解了邻里间的纷争' },
+                { id: 'lianluocunmin', text: '联络了各家各户的消息' },
+                { id: 'zuzhijuhui', text: '组织了村庄的节日聚会' },
+                { id: 'bangzhuxinren', text: '帮助新来者融入村庄' },
+                { id: 'chuandajieshe', text: '传达了领主的政令消息' },
+                { id: 'weihuchixu', text: '维护了村庄的和谐秩序' },
+                { id: 'chenggweizuichun', text: '成为村里最受信任的人' }
+              ];
+            } else {
+              // 其他劳动
+              options = [
+                { id: 'zuzhijishi', text: '组织了前往镇上的集市' },
+                { id: 'tanpanjiage', text: '帮村民谈判了更好价格' },
+                { id: 'chuanbozhishi', text: '传播了实用的农业知识' },
+                { id: 'tiaojihuajie', text: '调解了土地使用的划界' },
+                { id: 'lianxishangke', text: '联系了外来的行商客' },
+                { id: 'xuanchuanxiaox', text: '宣传了防范盗贼的消息' },
+                { id: 'cujinjiaoyi', text: '促进了村庄间的物品交易' },
+                { id: 'bangzhuxiedu', text: '帮助不识字的村民写信' },
+                { id: 'lianluolingz', text: '与领主府邸建立了联络' },
+                { id: 'chenggweidaib', text: '成为村庄对外的代表' }
+              ];
+            }
+          } else if (traitChoice === 'yingjun') {
+            // 英俊的劳动阶层
+            options = [
+              { id: 'yingdecunhua', text: '赢得了村花姑娘的芳心' },
+              { id: 'daibiaocanyu', text: '代表村庄参加镇上庆典' },
+              { id: 'xiyinshangke', text: '吸引了过路商客的投资' },
+              { id: 'tishengmingsh', text: '提升了家族的名声' },
+              { id: 'cujinlianyin', text: '促成了与邻村的联姻' },
+              { id: 'huodeqinglai', text: '获得了领主女儿的青睐' },
+              { id: 'xiyinxueya', text: '吸引了城里学徒前来' },
+              { id: 'daidongfengq', text: '带动了村庄的繁荣风气' },
+              { id: 'chenggwemianp', text: '成为村庄对外的门面' },
+              { id: 'tigaodiwei', text: '提高了农民的社会地位' }
+            ];
+          } else if (traitChoice === 'congming') {
+            // 聪明的劳动阶层
+            options = [
+              { id: 'gaijinnongfa', text: '改进了传统的耕作方法' },
+              { id: 'yucetianqi', text: '准确预测了天气变化' },
+              { id: 'jiejueweiji', text: '解决了村庄的水源危机' },
+              { id: 'zhidingguiz', text: '制定了合理的村规民约' },
+              { id: 'jieshengchengb', text: '节省了村庄的开支成本' },
+              { id: 'jiaoyuertong', text: '教育村中孩童学会算数' },
+              { id: 'shejijianzhu', text: '设计了更合理的房屋' },
+              { id: 'chuangzaogongj', text: '创造了实用的小工具' },
+              { id: 'jihualaodongf', text: '计划了更好的劳动分工' },
+              { id: 'chenggwezhin', text: '成为村庄的智囊人物' }
+            ];
+          }
+        } else if (['tiejiang', 'shangren', 'qishi', 'buluomin'].includes(motherChoice)) {
+          // 技能阶层
+          if (traitChoice === 'qiangzhuang') {
+            // 强壮的技能阶层
+                          if (['tiejiangpubangong', 'xuexiduanzao', 'zhizuogongyipin'].includes(childhoodChoice)) {
+                // 锻造相关
+                options = [
+                  { id: 'dazaoyouzhigongju', text: '打造了优质的农具' },
+                { id: 'xiufubingjia', text: '修复了领主的盔甲' },
+                { id: 'chenggweidash', text: '成为镇上知名的铁匠' },
+                { id: 'jiaoyang xuetu', text: '教养了优秀的学徒' },
+                { id: 'gaijingongyi', text: '改进了锻造的工艺' },
+                { id: 'zhizuogongjv', text: '制作了精美的工具' },
+                { id: 'xiufuqiwu', text: '修复了破损的兵器' },
+                { id: 'jianlijingpu', text: '建立了自己的铁匠铺' },
+                { id: 'shideshouy', text: '收得了年轻的学徒' },
+                { id: 'chuanchengjih', text: '传承了家族的技艺' }
+              ];
+            } else if (['xuexiqishu', 'lianxiwuqi', 'xunlianzhangdou'].includes(childhoodChoice)) {
+              // 武艺相关
+              options = [
+                { id: 'baohutuandui', text: '保护了商队免受山贼' },
+                { id: 'lingdaoshouzh', text: '领导了村庄的自卫队' },
+                { id: 'xunliancunmin', text: '训练了村民学习武艺' },
+                { id: 'jianlixunlian', text: '建立了武艺训练场所' },
+                { id: 'yingdebisai', text: '赢得了镇上的比武' },
+                { id: 'baowelingdi', text: '保卫了领主的土地' },
+                { id: 'quzouqiangh', text: '驱走了骚扰的强盗' },
+                { id: 'jiaoshouwuy', text: '教授了年轻人武艺' },
+                { id: 'chenggweiw', text: '成为了领主的卫兵' },
+                { id: 'zhengdaimin', text: '为民伸张正义' }
+              ];
+            } else {
+              options = [
+                { id: 'jianliwuying', text: '建立了武装力量' },
+                { id: 'chenggwewushuang', text: '成为武林高手' },
+                { id: 'baohubuzu', text: '保护了部族安全' },
+                { id: 'tiaozhanquanwei', text: '挑战了权威' },
+                { id: 'yingdefengjun', text: '赢得了封君之位' },
+                { id: 'jianlimingtang', text: '建立了名堂声威' },
+                { id: 'tuanjieliliang', text: '团结了各方力量' },
+                { id: 'chenggongtuzhan', text: '成功突围重围' },
+                { id: 'weihuzhengyi', text: '维护了正义秩序' },
+                { id: 'chuangzaochuanqi', text: '创造了传奇故事' }
+              ];
+            }
+          } else if (traitChoice === 'hualao') {
+            // 话唠的技能阶层
+            options = [
+              { id: 'tanpandamaoyi', text: '谈判了大型贸易' },
+              { id: 'jianlixingtuan', text: '建立了商团联盟' },
+              { id: 'cujinwendhao', text: '促进了文化交流' },
+              { id: 'lianluogejia', text: '联络了各家势力' },
+              { id: 'tiaojiezhengdou', text: '调解了争斗冲突' },
+              { id: 'chuanbojishu', text: '传播了先进技术' },
+              { id: 'zuzhihanghui', text: '组织了行业工会' },
+              { id: 'cujinhezuo', text: '促进了多方合作' },
+              { id: 'jianlixinyu', text: '建立了信誉体系' },
+              { id: 'chenggweilingxiu', text: '成为行业领袖' }
+            ];
+          } else if (traitChoice === 'yingjun') {
+            // 英俊的技能阶层
+            options = [
+              { id: 'yingdeguizu', text: '赢得了贵族青睐' },
+              { id: 'chenggweimingjiang', text: '成为知名工匠' },
+              { id: 'xiyinzhongda', text: '吸引了重大投资' },
+              { id: 'daibiaocanjiasheng', text: '代表参加盛典' },
+              { id: 'jianlishengyu', text: '建立了良好声誉' },
+              { id: 'cujinmaoyihuo', text: '促进了贸易合作' },
+              { id: 'tigaodiwei', text: '提高了行业地位' },
+              { id: 'xiyinxuetu', text: '吸引了优秀学徒' },
+              { id: 'daidongfazhan', text: '带动了产业发展' },
+              { id: 'chenggweibiaozhun', text: '成为行业标杆' }
+            ];
+          } else if (traitChoice === 'congming') {
+            // 聪明的技能阶层
+            options = [
+              { id: 'famingchuangxin', text: '发明了技术创新' },
+              { id: 'jiequfuza', text: '解决了复杂问题' },
+              { id: 'chuangxinmoshi', text: '创新了商业模式' },
+              { id: 'shejizhanlve', text: '设计了发展策略' },
+              { id: 'yanjiugushunew', text: '研究了古术新用' },
+              { id: 'zhidingbiaozhun', text: '制定了行业标准' },
+              { id: 'jiaotuyuchuancheng', text: '教徒传承体系' },
+              { id: 'yuceshichang', text: '预测了市场趋势' },
+              { id: 'jianlitixi', text: '建立了知识体系' },
+              { id: 'chenggweizhuanjia', text: '成为技术专家' }
+            ];
+          }
+        } else if (['qigai', 'wujiaren'].includes(motherChoice)) {
+          // 底层生存
+          if (traitChoice === 'qiangzhuang') {
+            // 强壮的底层生存
+            options = [
+              { id: 'jianlitoudao', text: '建立了盗贼集团' },
+              { id: 'chenggongtuochu', text: '成功脱出追捕' },
+              { id: 'baohuruochen', text: '保护了弱小同伴' },
+              { id: 'duikangquanshi', text: '对抗了权势压迫' },
+              { id: 'lingdaofankang', text: '领导了底层反抗' },
+              { id: 'jianlidixia', text: '建立了地下组织' },
+              { id: 'chenggongfuchu', text: '成功复仇仇敌' },
+              { id: 'weihuzhengyi', text: '维护了街头正义' },
+              { id: 'tuanjietongdao', text: '团结了同道中人' },
+              { id: 'chuangzaoqiji', text: '创造了生存奇迹' }
+            ];
+          } else if (traitChoice === 'hualao') {
+            // 话唠的底层生存
+            options = [
+              { id: 'jianlixinxi', text: '建立了信息网络' },
+              { id: 'lianluogelituandui', text: '联络了各离散团队' },
+              { id: 'chuanboqingbao', text: '传播了重要情报' },
+              { id: 'zuzhidixia', text: '组织了地下活动' },
+              { id: 'tiaojieneibu', text: '调解了内部冲突' },
+              { id: 'cujintuanjie', text: '促进了团体团结' },
+              { id: 'jianlilianmeng', text: '建立了弱者联盟' },
+              { id: 'chuanboshengcun', text: '传播了生存智慧' },
+              { id: 'weihutuandui', text: '维护了团队士气' },
+              { id: 'chenggweilingdao', text: '成为精神领袖' }
+            ];
+          } else if (traitChoice === 'yingjun') {
+            // 英俊的底层生存
+            options = [
+              { id: 'yingdetongqin', text: '赢得了贵人同情' },
+              { id: 'chenggongweizhuang', text: '成功伪装身份' },
+              { id: 'jiaqiruguizu', text: '加入了贵族家庭' },
+              { id: 'huodefudu', text: '获得了庇护资助' },
+              { id: 'yingdeaiqing', text: '赢得了真挚爱情' },
+              { id: 'gaishanzhuangkuang', text: '改善了生存状况' },
+              { id: 'daidongqita', text: '带动了其他流浪者' },
+              { id: 'jianlixingxiang', text: '建立了正面形象' },
+              { id: 'xiyinzhichi', text: '吸引了有力支持' },
+              { id: 'chenggongnizhuan', text: '成功逆转命运' }
+            ];
+          } else if (traitChoice === 'congming') {
+            // 聪明的底层生存
+            options = [
+              { id: 'shejitoumou', text: '设计了完美偷盗' },
+              { id: 'jiequweiji', text: '解决了生存危机' },
+              { id: 'chuangxinfangfa', text: '创新了生存方法' },
+              { id: 'yuceweixianqing', text: '预测了危险情况' },
+              { id: 'zhidingguize', text: '制定了团队规则' },
+              { id: 'fajianjihui', text: '发现了商机机会' },
+              { id: 'jianlisheng', text: '建立了生存体系' },
+              { id: 'chuangzaoshenglu', text: '创造了逃生之路' },
+              { id: 'jiaoyujishu', text: '教育了生存技术' },
+              { id: 'gaijinfangshi', text: '改进了生活方式' }
+            ];
+          }
+        } else if (['xiaoguizu', 'daguizuzhixi'].includes(motherChoice)) {
+          // 贵族教育
+          if (traitChoice === 'qiangzhuang') {
+            // 强壮的贵族
+            if (['xihuandalie', 'lianxijianshu', 'guanlizhuangyuan'].includes(childhoodChoice)) {
+              options = [
+                { id: 'yingdewushu', text: '赢得了武术大赛' },
+                { id: 'lingdaoqishi', text: '领导了骑士团' },
+                { id: 'baohulintu', text: '保护了领土安全' },
+                { id: 'chenggongduel', text: '成功决斗胜利' },
+                { id: 'jianlijunshi', text: '建立了军事联盟' },
+                { id: 'zhengfudishren', text: '征服了敌对势力' },
+                { id: 'baowejiazu', text: '保卫了家族荣誉' },
+                { id: 'xunlianbudui', text: '训练了精锐部队' },
+                { id: 'lingdaozhanyi', text: '领导了重要战役' },
+                { id: 'chenggweichuanqi', text: '成为传奇骑士' }
+              ];
+            } else {
+              options = [
+                { id: 'jianliguizu', text: '建立了贵族联盟' },
+                { id: 'baohujiazu', text: '保护了家族利益' },
+                { id: 'yingdebisai', text: '赢得了贵族比赛' },
+                { id: 'chenggongweidu', text: '成功维护秩序' },
+                { id: 'tiaozhanquanwei', text: '挑战了腐败权威' },
+                { id: 'jiuzhengweiji', text: '拯救了家族危机' },
+                { id: 'tigaodiwei', text: '提高了家族地位' },
+                { id: 'weihurongy', text: '维护了贵族荣誉' },
+                { id: 'chuangjianyeji', text: '创建了辉煌业绩' },
+                { id: 'chenggweilingxiu', text: '成为贵族领袖' }
+              ];
+            }
+          } else if (traitChoice === 'hualao') {
+            // 话唠的贵族
+            options = [
+              { id: 'tanpanzhengzhi', text: '谈判了政治协议' },
+              { id: 'zuzhijihe', text: '组织了贵族集会' },
+              { id: 'cujinwaijiao', text: '促进了外交关系' },
+              { id: 'jianlishehui', text: '建立了社会网络' },
+              { id: 'tiaojiezhengzhijiufen', text: '调解了政治纠纷' },
+              { id: 'chuanbowenhua', text: '传播了文化传统' },
+              { id: 'lianluoquanshi', text: '联络了权势人物' },
+              { id: 'daibiaojiazu', text: '代表了家族利益' },
+              { id: 'cujingaige', text: '促进了社会改革' },
+              { id: 'weihueshengwang', text: '维护了家族声望' }
+            ];
+          } else if (traitChoice === 'yingjun') {
+            // 英俊的贵族
+            options = [
+              { id: 'yingdewangshi', text: '赢得了王室青睐' },
+              { id: 'chenggweibiao', text: '成为了社会标杆' },
+              { id: 'daibiaofen', text: '代表了贵族风范' },
+              { id: 'jianlishishang', text: '建立了时尚潮流' },
+              { id: 'xiyinzhichih', text: '吸引了政治支持' },
+              { id: 'tigaojiazu', text: '提高了家族地位' },
+              { id: 'chenggweiwen', text: '成为了文化象征' },
+              { id: 'cujinhexie', text: '促进了社会和谐' },
+              { id: 'daidongwen', text: '带动了贵族文化' },
+              { id: 'jianlixingx', text: '建立了完美形象' }
+            ];
+          } else if (traitChoice === 'congming') {
+            // 聪明的贵族
+            options = [
+              { id: 'zhidingcelve', text: '制定了政治策略' },
+              { id: 'jiequzhengzhint', text: '解决了政治难题' },
+              { id: 'chuangxinmoshi', text: '创新了管理模式' },
+              { id: 'yanjiulilun', text: '研究了政治理论' },
+              { id: 'shejifangan', text: '设计了外交方案' },
+              { id: 'jianlizhidu', text: '建立了制度体系' },
+              { id: 'jiaoyuzhengzhi', text: '教育了政治智慧' },
+              { id: 'yuceshehui', text: '预测了社会趋势' },
+              { id: 'chuangzaoyou', text: '创造了政治优势' },
+              { id: 'gaijinxiaolingshi', text: '改进了政府效率' }
+            ];
+          }
+        }
+
+        // 生成选项按钮HTML
+        const optionsHTML = options.map(option => 
+          `<button class="choice-button" data-choice="${option.id}">${option.text}</button>`
+        ).join('');
+
+        // 根据选项数量决定布局
+        const choicesClass = options.length > 4 ? 'choices two-columns' : 'choices';
+
+        parchment.innerHTML = `
+          <div class="story">
+            <div class="story-title">在你开始自己的冒险之前，你最值得骄傲的是……</div>
+            <div class="${choicesClass}">
+              ${optionsHTML}
+            </div>
+            <div style="display: flex; gap: 15px; justify-content: center; margin-top: clamp(8px, 1.5vh, 15px);">
+              <button class="continue-button" id="backBtn6">返回</button>
+              <button class="continue-button" id="continueBtn6">完成</button>
+            </div>
+            <div class="description" id="description6"></div>
+          </div>
+        `;
+
+        // 为第六个问题设置事件处理逻辑
+        setupSixthQuestionEvents(options);
+      }
+
+      // 设置第六个问题的事件处理
+      function setupSixthQuestionEvents(options) {
+        const parchment = document.querySelector('.parchment');
+        let selectedChoice = null;
+        const descriptionDiv = document.getElementById('description6');
+        const continueBtn = document.getElementById('continueBtn6');
+        const backBtn = document.getElementById('backBtn6');
+
+        // 创建介绍文本数据
+        const descriptions = {
+          // 劳动阶层 - 强壮 - 畜牧相关
+          jituifulang: '当狼群试图偷袭羊群时，你凭借强健的体魄和无畏的勇气，成功击退了这些掠食者，保护了村庄珍贵的牲畜。你的英勇行为让所有村民都为之钦佩。',
+          zhaohuimishiyang: '在一次暴风雪中，整群羊走失在茫茫雪野。你不顾严寒和危险，独自追踪了三天三夜，最终成功找回了所有的羊只，拯救了村庄的重要财产。',
+          jiuzaizaiyang: '严冬时节，一场突如其来的暴雪困住了放牧的牲畜。你冒着生命危险深入雪地，一一救出被困的动物，你的善良和勇敢感动了整个村庄。',
+          xiujianmuchang: '你亲手建造了坚固的牧场围栏，这道防护不仅保护牲畜免受野兽侵害，更成为了村庄安全的重要屏障。你的手艺和远见让所有人受益。',
+          baoweicunzhuang: '当野兽威胁村庄安全时，你挺身而出，用你的力量和智慧保卫了家园。在你的守护下，村民们能够安心生活，这是你最大的骄傲。',
+          xunliantongban: '你不仅自己掌握了精湛的放牧技艺，还耐心教导其他村民学会照料牲畜的方法。在你的指导下，整个村庄的畜牧业都得到了发展。',
+          kaituofangchang: '你发现并开拓了新的放牧场地，为村庄的牲畜提供了更广阔的觅食空间。这一贡献大大提高了村庄的畜牧产出，改善了所有人的生活。',
+          jiansheyanquan: '你设计并建造了完善的牲畜饮水设施，解决了干旱季节动物缺水的问题。这个智慧的创举让村庄的畜牧业能够稳定发展。',
+          chenggweimutou: '通过多年的努力和积累，你成为了村里最可靠、最有经验的牧民。无论是照料牲畜还是预测天气，村民们都会向你寻求建议。',
+          daodaishengchu: '在灾害来临时，你凭借丰富的经验和出色的领导能力，成功带领村民将牲畜转移到安全地带，避免了重大损失。',
+
+          // 劳动阶层 - 强壮 - 农活相关
+          chuangzaofengshou: '通过你的辛勤劳作和精心管理，你创造了村庄历史上最辉煌的丰收记录。这一成就不仅让村民们丰衣足食，更成为了传颂千里的佳话。',
+          kaitiankenhuang: '你开垦了原本荒芜的土地，将其变成了肥沃的良田。这些新增的耕地大大提高了村庄的粮食产量，改善了所有人的生活。',
+          xiufushuiqu: '你修复了年久失修的灌溉水渠，重新为田地带来了生命之水。这项工程不仅挽救了即将枯萎的庄稼，更确保了来年的耕作。',
+          jiuzhucunmin: '在歉收的年份，你慷慨地拿出自己的储粮救助贫困的邻里。你的善行让许多家庭度过了难关，赢得了所有人的敬重。',
+          jianshetiankan: '你建设了坚固的田埂和防洪设施，保护村庄的农田免受洪水侵害。这些工程在多次洪灾中保护了村民们的生计。',
+          gaijinnongju: '你改进了传统农具的设计，让耕作变得更加高效便捷。这些改良工具被邻村争相模仿，你的智慧惠及了整个地区。',
+          xiulucunlu: '你修筑了通往集市的道路，为村民们的商贸往来提供了便利。这条路不仅促进了经济发展，更连接了村庄与外界的纽带。',
+          jianlichangku: '你建立了村庄的公共粮仓，为储存丰收的粮食提供了安全的场所。这个设施让村民们能够更好地应对荒年和灾害。',
+          daibiaoshoutuo: '你被村民们推选为代表，负责向领主收成纳税的重要事务。你的公正和能干赢得了村民的信任和领主的赞赏。',
+          chenggweinongye: '你成为了远近闻名的农业专家，掌握着丰富的种植知识和经验。许多村庄的农民都会专程前来向你请教耕作的秘诀。',
+
+          // 劳动阶层 - 强壮 - 其他体力活
+          jiansecunfang: '你为村民们建造了坚固舒适的新房屋，改善了大家的居住条件。你精湛的建筑技艺让每个家庭都拥有了更好的住所。',
+          xiuzhengdaolu: '你修整了通往镇上的主要道路，为村民们的出行和贸易提供了极大便利。这条平坦的道路见证了你的勤劳和奉献精神。',
+          jianzhuxinqiao: '你建造了横跨河流的坚固木桥，解决了村民们渡河的困难。这座桥梁不仅方便了日常生活，更促进了两岸的交流合作。',
+          quzoudaoze: '你勇敢地驱走了骚扰村庄的盗贼团伙，维护了村民们的生命财产安全。你的英勇行为让所有人都能安心生活工作。',
+          yuntuchewu: '你承担了运输重要商货的任务，为村庄的贸易往来做出了巨大贡献。你的可靠和诚信赢得了商人们的信任。',
+          xiulishuijing: '你修理了村庄的水井，确保村民们有清洁的饮水来源。这个生命之源的恢复对整个村庄的健康发展至关重要。',
+          jianshekulou: '你建设了高耸的瞭望塔，为村庄提供了有效的防御措施。这座塔楼能够及时发现威胁，保护村民们的安全。',
+          zuzhicunmin: '你组织村民们修筑防护工事，加强了村庄的防御能力。在你的领导下，村庄变得更加安全和团结。',
+          baohufulao: '你总是挺身而出保护村中的妇女、老人和孩子，确保他们免受任何伤害。你的守护让弱者有了依靠，让村庄充满温暖。',
+          chengweilingxiu: '你凭借出色的能力和品德成为了村庄的劳动领袖。在你的带领下，村民们团结一心，共同建设美好家园。',
+
+          // 劳动阶层 - 话唠 - 照顾类工作
+          jiaoyuertong: '你用无比的耐心和爱心教导村中的孩童学会读写算术，你的教育让这些孩子拥有了改变命运的机会，也为村庄培养了未来的希望。',
+          chuanbogushi: '你是村里最受欢迎的故事讲述者，那些古老的传说和智慧在你的讲述下变得生动有趣，启发着一代又一代的村民。',
+          cuochenghunli: '你凭借出色的人际关系和说服能力，促成了许多门当户对的美满姻缘。这些幸福的家庭都对你的媒人功劳心怀感激。',
+          tiaojiefenzheng: '你善于用智慧的话语化解邻里间的矛盾纠纷，让原本针锋相对的双方重归于好。你的调解能力维护了村庄的和谐。',
+          lianluocunmin: '你是村庄的信息中心，负责联络各家各户的消息传递。在你的努力下，村民们能够及时了解重要信息，保持密切联系。',
+          zuzhijuhui: '你组织的节日聚会总是热闹非凡，让村民们在繁重的劳作之余能够放松身心，增进彼此感情，这些欢乐时光成为了珍贵的回忆。',
+          bangzhuxinren: '你总是热心帮助新来到村庄的人们快速融入当地生活，教他们学习方言、了解习俗，让陌生人很快找到归属感。',
+          chuandajieshe: '你被委任为村庄与领主府邸之间的联络人，负责传达重要的政令消息。你的可靠和机智赢得了双方的信任。',
+          weihuchixu: '你用你的口才和智慧维护着村庄的和谐秩序，化解冲突、促进合作，让所有人都能在和睦的环境中生活。',
+          chenggweizuichun: '你凭借诚实可靠的品格和出色的沟通能力，成为了村里最受信任的人。无论什么秘密或重要事情，人们都愿意托付给你。',
+
+          // 劳动阶层 - 话唠 - 其他劳动
+          zuzhijishi: '你组织村民们定期前往镇上的集市进行贸易，通过集体行动获得了更好的价格和更多的商机，提高了村庄的经济收入。',
+          tanpanjiage: '你凭借出色的口才和商业头脑，为村民们与商人谈判获得了更公平的价格，让大家的劳动成果得到了应有的回报。',
+          chuanbozhishi: '你积极传播实用的农业知识和新技术，让传统的耕作方法得到改进。你的知识分享让整个村庄的农业水平都有了提升。',
+          tiaojihuajie: '你成功调解了复杂的土地使用划界争议，用公平合理的方案化解了可能激化的矛盾，维护了村民间的和睦关系。',
+          lianxishangke: '你建立了与外来行商的良好关系，为村庄引来了更多的商业机会。这些商贸往来丰富了村民的生活，促进了经济发展。',
+          xuanchuanxiaox: '你及时宣传防范盗贼和灾害的重要消息，提醒村民们做好防范准备。你的警觉性和责任心保护了村庄的安全。',
+          cujinjiaoyi: '你促进了村庄间的物品交换和贸易往来，让各村都能获得所需的物资。你的努力加强了地区间的合作关系。',
+          bangzhuxiedu: '你热心帮助不识字的村民书写信件和阅读文件，成为了他们与外界沟通的桥梁。你的帮助让知识的力量惠及更多人。',
+          lianluolingz: '你成功与领主府邸建立了稳定的联络渠道，为村庄争取到了更多的权益和支持，改善了村民们的生活条件。',
+          chenggweidaib: '你被推选为村庄的对外代表，在各种场合为村民发声。你的口才和威望让村庄在地区中赢得了应有的尊重。',
+
+          // 劳动阶层 - 英俊
+          yingdecunhua: '你凭借英俊的容貌和善良的品格赢得了村花姑娘的真心。这段美满的爱情成为了村中的佳话，也让你的家族倍感荣耀。',
+          daibiaocanyu: '你被选为村庄的代表参加镇上的重要庆典活动。你的风度和魅力为村庄赢得了荣誉，提升了整个村庄的声望。',
+          xiyinshangke: '你的英俊外表和诚信品格吸引了过路商客的投资兴趣。这些商业机会为村庄带来了新的发展前景和经济收入。',
+          tishengmingsh: '通过你的努力和魅力，你成功提升了家族在当地的名声。现在提到你的姓氏，人们都会肃然起敬。',
+          cujinlianyin: '你促成了本村与邻村之间的重要联姻，这段婚姻不仅带来了幸福，更加强了两村之间的友好关系和互助合作。',
+          huodeqinglai: '你的才华和品貌获得了领主女儿的青睐，这份贵族的认可为你和村庄都带来了前所未有的机遇和地位提升。',
+          xiyinxueya: '你的魅力和技能吸引了城里的优秀学徒前来拜师学艺，这些新鲜血液为村庄带来了外界的知识和技术。',
+          daidongfengq: '你带动了村庄的繁荣风气，在你的影响下，村民们更加注重仪表和品德，整个村庄呈现出欣欣向荣的景象。',
+          chenggwemianp: '你凭借出众的外表和得体的举止成为了村庄对外的形象代表，为村庄在外界树立了良好的第一印象。',
+          tigaodiwei: '通过你的努力和魅力，你成功提高了农民在社会中的地位，让人们对农村生活有了更多的尊重和向往。',
+
+          // 劳动阶层 - 聪明
+          gaijinnongfa: '你运用智慧改进了传统的耕作方法，发明了更高效的种植技术。这些创新大大提高了农作物的产量和质量。',
+          yucetianqi: '你通过细致观察总结出了准确预测天气变化的方法，你的预报帮助村民们及时做好农事安排，避免了许多损失。',
+          jiejueweiji: '当村庄面临严重的水源危机时，你凭借智慧找到了新的水源，设计了引水方案，解决了关乎全村生存的重大问题。',
+          zhidingguiz: '你主持制定了公平合理的村规民约，这些规则有效维护了村庄的秩序，让村民们的生活更加和谐有序。',
+          jieshengchengb: '你通过精明的管理和合理的规划，为村庄节省了大量的开支成本，让有限的资源得到了最有效的利用。',
+          shejijianzhu: '你设计了更加实用和美观的房屋建筑方案，这些设计不仅改善了村民的居住条件，还体现了你的创新思维。',
+          chuangzaogongj: '你发明了许多实用的小工具和器械，这些创造极大地方便了村民的日常生活和农业生产。',
+          jihualaodongf: '你合理规划了村庄的劳动分工，让每个人都能发挥自己的特长，大大提高了整体的工作效率。',
+          chenggwezhin: '你凭借渊博的知识和敏锐的洞察力成为了村庄的智囊人物，村民们遇到难题都会来寻求你的建议和指导。',
+
+          // 技能阶层 - 强壮 - 锻造相关
+          dazaoyouzhigongju: '你打造的农具质量上乘、经久耐用，大大提高了农民的劳作效率。这些精良的工具成为了村民们最珍贵的财产。',
+          xiufubingjia: '你成功修复了领主珍贵的盔甲，精湛的手艺得到了贵族的认可。这一成就为你赢得了崇高的声誉和丰厚的报酬。',
+          chenggweidash: '你凭借精湛的锻造技艺成为了镇上最知名的铁匠，你的作品被远近闻名，许多人专程前来订制器具。',
+          'jiaoyang xuetu': '你培养了许多优秀的学徒，将宝贵的锻造技艺传承下去。这些学徒在你的指导下都成为了出色的工匠。',
+          gaijingongyi: '你改进了传统的锻造工艺，创新的技术让制品质量更高、效率更快，引领了整个行业的发展。',
+          zhizuogongjv: '你制作的各种精美工具不仅实用，更展现了高超的艺术水准。这些作品成为了工艺美术的典范。',
+          xiufuqiwu: '你修复了许多破损的兵器，让这些珍贵的武器重获新生。你的技艺拯救了无数珍贵的传家宝。',
+          jianlijingpu: '你建立了自己的铁匠铺，成为了独当一面的工匠主人。你的店铺成为了当地最受信赖的器具制造中心。',
+          shideshouy: '你收得了勤奋好学的年轻学徒，将自己的技艺无私传授。这种师父精神赢得了所有人的尊敬。',
+          chuanchengjih: '你成功传承了家族世代相传的锻造技艺，并在此基础上有所创新，让古老的手艺焕发新的生机。',
+
+          // 技能阶层 - 强壮 - 武艺相关
+          baohutuandui: '你多次保护商队免受山贼的袭击，你的勇敢和武艺为商人们的安全护航，赢得了极高的声誉。',
+          lingdaoshouzh: '你领导组建了村庄的自卫队，训练村民们掌握基本的防身技能，大大提高了村庄的安全防范能力。',
+          xunliancunmin: '你耐心教导村民们学习武艺，让原本手无缚鸡之力的农民也能保护自己和家人，提升了整个村庄的战斗力。',
+          jianlixunlian: '你建立了专门的武艺训练场所，为年轻人提供了学习武艺的地方。这里培养出了许多优秀的战士。',
+          yingdebisai: '你在镇上的武艺比赛中脱颖而出，精湛的武艺技巧让所有观众叹为观止，为你的村庄赢得了荣誉。',
+          baowelingdi: '你忠诚地保卫领主的土地免受入侵，多次击退敌人的进攻。你的英勇行为得到了领主的嘉奖和信任。',
+          quzouqiangh: '你勇敢地驱走了骚扰当地的强盗团伙，让百姓们能够安心生活。你的正义之举成为了人们传颂的英雄事迹。',
+          jiaoshouwuy: '你将自己的武艺无私传授给年轻人，培养了一批优秀的武者。你的教导让正义的力量得以传承。',
+          chenggweiw: '你凭借出色的武艺和忠诚的品格成为了领主的亲卫兵，这是对你能力和品德的最高认可。',
+          zhengdaimin: '你总是挺身而出为民伸张正义，惩恶扬善，保护弱者。你的正义之心让你成为了人民心中的英雄。',
+
+          // 添加占位符描述，表示还有更多成就
+          // （由于描述内容过多，这里只展示主要的成就描述）
+          chenggweinongye: '你成为了远近闻名的种田能手，许多村庄的农民都会向你请教耕种的诀窍。',
+
+          // 劳动阶层 + 强壮 + 一般劳动
+          wanchengzhonglaodong: '你完成了许多繁重的劳动任务，你的体力和毅力让所有人都刮目相看。',
+          shenglilaodongjingsai: '在村庄举办的劳动竞赛中，你凭借出色的体魄和技能获得了胜利。',
+          bangzhucunmin: '你帮助村民们渡过了各种难关，你的力量和善良让所有人都深深感激。',
+          xiufuzhongyao: '你修复了村庄中的重要设施，这些建筑的恢复对村庄的发展至关重要。',
+          baoweicunzhuang: '你保卫了村庄的安全，击退了各种威胁，成为了村民们心中的守护者。',
+          chuangshoucaifu: '通过你的努力，你为村庄创造了可观的财富，改善了大家的生活条件。',
+          jianliminbing: '你建立了民兵队伍，训练村民们的战斗技能，提高了村庄的防御能力。',
+          chenggongtiaozhan: '你成功挑战了体力的极限，这种不屈不挠的精神激励了所有人。',
+          yingdeshouri: '你赢得了村庄首领的地位，你的能力和品德得到了所有人的认可。',
+          tuanjiecunmin: '你团结了村民们的力量，让原本分散的个体形成了强大的集体。',
+          
+          // 劳动阶层 + 话唠 + 护理相关
+          jiaoyuyouer: '你用耐心和爱心教育村中的幼儿，你的教导让孩子们学会了重要的生活技能和品德修养。',
+          chuanbochuantong: '你成功传播了珍贵的文化传统，让古老的习俗和知识得以在年轻一代中延续。',
+          zuzhijiehun: '你组织了村中的集体婚礼，这个盛大的庆典增进了村民间的感情和团结。',
+          tiaojiejiating: '你凭借出色的口才化解了许多家庭纠纷，让破裂的关系重新和好。',
+          lianluocunzhuang: '你在各个村庄之间建立了联系，促进了信息交流和相互合作，增强了地区团结。',
+          jianlishequ: '你建立了完善的社区网络，让村民们能够更好地互相帮助和支持。',
+          cujinwenhua: '你促进了不同村庄间的文化交流，让各地的优秀传统得以相互学习和传播。',
+          chuanglijiehui: '你创立了新的节庆活动，这些庆典成为了村民们重要的精神寄托和文化传统。',
+          weihuchuantong: '你维护了传统的社会秩序，让古老的规矩和智慧得以延续并发挥作用。',
+          chenggweiguwen: '你成为了社区的智慧顾问，村民们遇到问题时都会向你寻求建议和指导。',
+
+          // 劳动阶层 + 话唠 + 农业组织
+          zuzhinongmin: '你组织了农民集会，让大家能够共同讨论耕作技巧和解决田地问题。',
+          tanpanhezuo: '你成功谈判了重要的合作协议，这些协议为村庄的发展带来了新的机遇。',
+          chuanbozhishi: '你传播了实用的耕作知识，让传统的种植技艺得到了改良和完善。',
+          tiaojiejufen: '你调解了复杂的土地纠纷，用你的智慧和口才让争执双方达成和解。',
+          jianlianmeng: '你建立了农民联盟，这个组织成为了保护农民权益的重要力量。',
+          zuzhishichang: '你组织了定期的集市贸易，为村民们提供了更好的商品交换平台。',
+          cujinxiezuo: '你促进了各村庄间的协作关系，让资源共享和互助成为常态。',
+          chuangliweiyuan: '你创立了村民议事会，让村中长者和有声望的人共同商议村庄大事。',
+          lianluoshanggren: '你联络了外地的商人，为村庄的产品找到了更广阔的销售市场。',
+          chenggweidaibiao: '你成为了农民们的代表，为他们争取权益并代表他们与外界交涉。',
+
+          // 劳动阶层 + 英俊
+          yingdecunhua: '你赢得了村花的芳心，这段美好的爱情成为了村中人人羡慕的佳话。',
+          daibiaocanyu: '你代表村庄参加了重要的庆典活动，你的风采为村庄赢得了荣誉。',
+          xiyinkelai: '你的魅力吸引了外地客商前来投资，为村庄的经济发展注入了新的活力。',
+          tishengcunming: '通过你的努力，村庄的名声得到了显著提升，成为了远近闻名的美好地方。',
+          chenggweimianzi: '你成为了村庄的门面人物，你的形象代表着整个村庄的精神风貌。',
+          cujinlianying: '你促进了村庄间的联姻合作，这些婚姻关系加强了不同地区的友好往来。',
+          daidongfashion: '你带动了新的时尚潮流，你的品味影响了整个地区的审美标准。',
+          jianlixingxiang: '你为村庄建立了良好的形象，让外界对这里产生了积极正面的印象。',
+          xiyinrencai: '你的魅力吸引了许多有才能的人定居村庄，为社区发展带来了新的力量。',
+          chenggweixiangzheng: '你成为了希望和美好未来的象征，给人们带来了信心和憧憬。',
+
+          // 劳动阶层 + 聪明
+          gaijinnongfa: '你改进了传统的农耕方法，这些新的技巧大大提高了田地的收成。',
+          yucetianqi: '你能够准确预测天气变化，这种能力帮助村民们更好地安排耕种和收割时机。',
+          jiequnanti: '你解决了许多技术难题，你的智慧为村庄的发展扫清了障碍。',
+          zhidingguize: '你制定了完善的村规民约，这些规则让村庄的秩序更加井然有序。',
+          chuangxinshouru: '你想出了多种谋生方法，让村民们不再完全依赖耕种来维持生计。',
+          jiaoyuhaitong: '你教育了村中的孩童，传授给他们知识和智慧，为村庄培养了新一代人才。',
+          shejijianzhu: '你设计了实用的建筑方案，这些设计大大改善了村民们的居住条件。',
+          jianlizhiku: '你收集整理了村庄的各种知识，记录保存了大量有用的经验和技艺。',
+          chuangzaofaming: '你制作了许多实用的器具，这些巧妙的发明让村民们的生活变得更加便利。',
+          chenggweizhinang: '你成为了村庄的智囊人物，重大决策都会征求你的意见和建议。',
+          
+          // 技能阶层 + 强壮 + 锻造相关
+          dazaoshenwu: '你锻造了一件传奇般的武器，这件神兵不仅展现了你精湛的技艺，更成为了你名声的象征。',
+          chuangzaojishu: '你创造了革命性的锻造技术，这个创新改变了整个行业的发展方向。',
+          chenggweidashi: '通过不断的努力和天赋，你成为了备受尊敬的锻造大师，学徒们都以能跟随你为荣。',
+          jiaotumanmen: '你培养了众多优秀的学徒，他们传承了你的技艺并发扬光大。',
+          
+          // 技能阶层 + 强壮 + 战斗相关
+          yingdejuedou: '在一场生死决斗中，你凭借高超的武艺和坚强的意志获得了胜利，这场胜利让你名声大噪。',
+          baohutuandui: '你保护商队免受强盗袭击，你的武艺和勇气让商队安全抵达目的地。',
+          lingdaozhengzhan: '你领导了一场正义之战，击败了邪恶势力，为民众带来了和平。',
+          xunlianjingying: '你训练出了一支精英战士队伍，他们的实力在各种战斗中得到了证明。',
+          
+          // 技能阶层 + 话唠
+          tanpandamaoyi: '你成功谈判了一个大型贸易协议，这个协议为所有参与方都带来了巨大的利益。',
+          jianlixingtuan: '你建立了强大的商团联盟，这个组织成为了地区经济发展的重要力量。',
+          cujinwendhao: '你促进了不同文化间的交流，让各族人民增进了理解和友谊。',
+          lianluogejia: '你成功联络了各方势力，建立了稳固的合作关系网络。',
+          
+          // 技能阶层 + 英俊
+          yingdeguizu: '你的才华和魅力赢得了贵族的青睐，为你的事业发展打开了更广阔的道路。',
+          chenggweimingjiang: '你成为了知名的工匠，你的作品被贵族和富商争相收藏。',
+          xiyinzhongda: '你的声誉吸引了重大投资，让你的事业得到了飞跃式发展。',
+          daibiaocanjiasheng: '你作为行业代表参加了重要的庆典活动，这提高了你的社会地位。',
+          
+          // 技能阶层 + 聪明
+          famingchuangxin: '你发明了革命性的技术创新，这个发明改变了整个行业的发展轨迹。',
+          jiequfuza: '你解决了困扰行业多年的复杂技术难题，这个成就让你获得了广泛认可。',
+          chuangxinmoshi: '你创新了商业运作模式，这个模式被广泛采用并带来了巨大成功。',
+          shejizhanlve: '你设计了精妙的发展策略，让你的组织在竞争中脱颖而出。',
+          
+          // 底层生存 + 强壮
+          jianlitoudao: '你建立了一个强大的盗贼集团，在险恶的街头环境中为弱者提供保护。',
+          chenggongtuochu: '面对强大的追捕，你成功脱出包围，这次逃脱成为了街头传说。',
+          baohuruochen: '你用自己的力量保护了许多弱小的同伴，成为他们心中的英雄。',
+          duikangquanshi: '你勇敢地对抗权势的压迫，为底层民众争取到了应有的权益。',
+          
+          // 底层生存 + 话唠
+          jianlixinxi: '你建立了覆盖整个城市的信息网络，这个网络成为了底层民众的重要支撑。',
+          lianluogelituandui: '你成功联络了各个离散的团队，将他们组织成了一个强大的联盟。',
+          chuanboqingbao: '你传播的重要情报多次帮助同伴们避免了危险，拯救了无数生命。',
+          zuzhidixia: '你组织了多次成功的地下活动，这些活动改善了底层民众的生活条件。',
+          
+          // 底层生存 + 英俊
+          yingdetongqin: '你的魅力赢得了有权势者的同情和帮助，这改变了你的人生轨迹。',
+          chenggongweizhuang: '你成功伪装了自己的身份，混入了上流社会并获得了重要信息。',
+          jiaqiruguizu: '你凭借自己的魅力加入了贵族家庭，获得了改变命运的机会。',
+          huodefudu: '你获得了有力人士的庇护和资助，这让你的生活发生了根本改变。',
+          
+          // 底层生存 + 聪明
+          shejitoumou: '你设计了完美的偷盗计划，这个计划的精妙程度让所有同行都叹为观止。',
+          jiequweiji: '在生死存亡的危机中，你用智慧找到了生存之路，化险为夷。',
+          chuangxinfangfa: '你创新了独特的生存方法，这些技巧帮助许多人度过了困难时期。',
+          yuceweixianqing: '你能准确预测危险情况，这种能力多次拯救了团队于危难之中。',
+          
+          // 贵族教育 + 强壮 + 武术相关
+          yingdewushu: '你在王室举办的武术大赛中获得冠军，这个荣誉让你的家族倍感自豪。',
+          lingdaoqishi: '你成功领导了骑士团，在多次战斗中展现了卓越的军事才能。',
+          baohulintu: '你保护领土免受入侵，你的英勇行为被写入了家族史册。',
+          chenggongduel: '在一场关乎家族荣誉的决斗中，你取得了胜利，维护了家族威名。',
+          
+          // 贵族教育 + 话唠
+          tanpanzhengzhi: '你成功谈判了重要的政治协议，这个协议为国家带来了长久的和平。',
+          zuzhijihe: '你组织的贵族集会成为了政治舞台上的重要事件，影响了国家政策。',
+          cujinwaijiao: '你促进了与邻国的外交关系，为国家的发展创造了有利条件。',
+          jianlishehui: '你建立了广泛的社会关系网络，成为了政治舞台上的重要人物。',
+          
+          // 贵族教育 + 英俊
+          yingdewangshi: '你的才华和魅力赢得了王室的特别青睐，获得了在宫廷中的重要地位。',
+          chenggweibiao: '你成为了整个社会的标杆人物，你的言行举止被广泛模仿。',
+          daibiaofen: '你完美地代表了贵族的风范和修养，成为了贵族文化的象征。',
+          jianlishishang: '你引领了时尚潮流，你的品味影响了整个上流社会的审美。',
+          
+          // 贵族教育 + 聪明
+          zhidingcelve: '你制定的政治策略极其精妙，不仅维护了家族利益，还推动了国家发展。',
+          jiequzhengzhint: '你解决了复杂的政治难题，你的智慧得到了各方势力的一致认可。',
+          chuangxinmoshi: '你创新的管理模式大大提高了领地的治理效率，成为其他贵族学习的典范。',
+          yanjiulilun: '你的政治理论研究成果丰富了学术知识，为治国理政提供了重要指导。',
+          shejifangan: '你设计了巧妙的外交方案，成功改善了与其他势力的关系。',
+          jianlizhidu: '你建立了完善的制度体系，让治理更加规范化和效率化。',
+          jiaoyuzhengzhi: '你教育传播政治智慧，培养了许多优秀的治理人才。',
+          yuceshehui: '你能准确预测社会发展趋势，为决策提供了重要的前瞻性指导。',
+          chuangzaoyou: '你创造了独特的政治优势，让家族在复杂的政治环境中占据有利地位。',
+          gaijinxiaolingshi: '你改进了政府运作效率，让行政管理更加高效透明。',
+
+          // 为简化起见，其他未明确列出的描述都使用通用描述
+          // 所有其他选项的通用描述会在显示时自动处理
+        };
+
+        // 显示介绍
+        function showDescription(text) {
+          descriptionDiv.textContent = text;
+          descriptionDiv.classList.add('show');
+        }
+
+        // 隐藏介绍
+        function hideDescription() {
+          descriptionDiv.classList.remove('show');
+        }
+
+        // 选项点击事件
+        const onChoice = (event) => {
+          const target = event.currentTarget;
+          const choice = target && target.getAttribute('data-choice');
+          if (choice) {
+            selectedChoice = choice;
+            
+            // 移除其他按钮的选中状态
+            parchment.querySelectorAll('.choice-button').forEach(btn => {
+              btn.classList.remove('selected');
+            });
+            
+            // 标记当前选中的按钮
+            target.classList.add('selected');
+            
+            // 显示选中选项的介绍并保持显示
+            showDescription(descriptions[choice] || '这是一个值得骄傲的成就。');
+            
+            console.log('第六个选择：', choice);
+          }
+        };
+
+        // 为选项按钮添加事件
+        parchment.querySelectorAll('.choice-button').forEach((btn) => {
+          const choice = btn.getAttribute('data-choice');
+          
+          btn.addEventListener('click', onChoice);
+          
+          btn.addEventListener('mouseenter', () => {
+            if (!selectedChoice) {
+              showDescription(descriptions[choice] || '这是一个值得骄傲的成就。');
+            }
+          });
+          
+          btn.addEventListener('mouseleave', () => {
+            if (!selectedChoice) {
+              hideDescription();
+            }
+          });
+        });
+
+        // 完成按钮事件
+        continueBtn.addEventListener('click', () => {
+          if (selectedChoice) {
+            console.log('第六个问题完成，选择的是：', selectedChoice);
+            // 储存第六个选择
+            window.gameData.achievement = selectedChoice;
+            console.log('角色创建完成！最终数据：', window.gameData);
+            // 显示完成摘要
+            showCharacterSummary();
+          } else {
+            showDescription('请先选择一个选项再继续。');
+            setTimeout(() => {
+              if (!selectedChoice) hideDescription();
+            }, 2000);
+          }
+        });
+
+        continueBtn.addEventListener('mouseenter', () => {
+          if (!selectedChoice) {
+            showDescription('请先选择一个选项再继续。');
+          }
+        });
+
+        continueBtn.addEventListener('mouseleave', () => {
+          if (selectedChoice) {
+            showDescription(descriptions[selectedChoice]);
+          } else {
+            hideDescription();
+          }
+        });
+
+        // 返回按钮事件
+        backBtn.addEventListener('click', () => {
+          // 返回第五个问题
+          loadFifthQuestion();
+        });
+
+        backBtn.addEventListener('mouseenter', () => {
+          showDescription('返回童年经历选择');
+        });
+
+        backBtn.addEventListener('mouseleave', () => {
+          if (selectedChoice) {
+            showDescription(descriptions[selectedChoice]);
+          } else {
+            hideDescription();
+          }
+        });
+      }
+
+      // 显示角色创建摘要
+      function showCharacterSummary() {
+        const parchment = document.querySelector('.parchment');
+        if (!parchment) return;
+
+        const data = window.gameData;
+        
+        // 简化的标签映射
+        const raceLabels = { west: '西陆人', east: '东陆人', south: '南陆人' };
+        const regionLabels = {
+          beiyuan: '北原', chaoxidi: '潮汐地', jinguling: '金谷领', hejiandi: '河间地',
+          diling: '帝领', limingguoguo: '黎明公国', rehaishucheng: '热海诸城', lvdao: '绿岛',
+          xifangshuguo: '西方诸国', huijiaojiaqundao: '灰绞架群岛', dacaoyuan: '大草原',
+          huangjintianchao: '黄金天朝', dongdaoqundao: '东道群岛', shengmen: '圣门', yidu: '夷都'
+        };
+        const motherLabels = {
+          qishicicong: '骑士的侍从', qishi: '骑士', tiejiang: '铁匠', mofangzhu: '磨坊主',
+          qigai: '乞丐', xiaoguizu: '小贵族', xiaoguizujiashe: '小贵族的家仆',
+          shangren: '商人', nongmin: '农民', buluomin: '部落民', daguizuzhixi: '大贵族的支系',
+          wujiaren: '我的记忆里没有家人'
+        };
+        const traitLabels = { qiangzhuang: '强壮', hualao: '话唠', yingjun: '英俊', congming: '聪明' };
+
+        parchment.innerHTML = `
+          <div class="story" style="position: relative; height: 100%; display: flex; flex-direction: column;">
+            <div class="story-title">角色创建完成！</div>
+            <div style="text-align: left; max-width: 500px; margin: 20px auto; font-family: 'STKaiti', 'KaiTi', serif; font-size: 16px; line-height: 1.6; color: #2b1e0a; flex-grow: 1;">
+              <p><strong>姓名：</strong>{{user}}</p>
+              <p><strong>种族：</strong>${raceLabels[data.race] || data.race}</p>
+              <p><strong>地区：</strong>${regionLabels[data.region] || data.region}</p>
+              <p><strong>母亲职业：</strong>${motherLabels[data.mother] || data.mother}</p>
+              <p><strong>性格特质：</strong>${traitLabels[data.trait] || data.trait}</p>
+              <p><strong>童年经历：</strong>${getChildhoodLabel(data.childhood)}</p>
+              <p><strong>引以为豪：</strong>${getAchievementLabel(data.achievement)}</p>
+              <div style="text-align: center; margin-top: 20px;">
+                <button class="continue-button" onclick="startAdventure()">开始冒险</button>
+              </div>
+            </div>
+            <!-- 左右底部按钮 -->
+            <button class="continue-button" onclick="loadSixthQuestion()" style="position: absolute; bottom: 10px; left: 10px; padding: 8px 16px; font-size: 14px;">返回上一步</button>
+            <button class="continue-button" onclick="location.reload()" style="position: absolute; bottom: 10px; right: 10px; padding: 8px 16px; font-size: 14px;">重新开始</button>
+          </div>
+        `;
+      }
+
+      // 获取童年经历标签
+      function getChildhoodLabel(childhood) {
+        const labels = {
+          fangyang: '经常放羊', zhongzhizhuangjia: '学会种植庄稼', caijicaoyao: '采集草药和野菜',
+          kanhucunzhuang: '看护村庄的孩子', xiufunongju: '修补农具和工具', songshui: '为劳动者送水送饭',
+          xuexizhibu: '学习纺纱织布', zhaogushengchu: '照顾家禽和牲畜', bangzhushouger: '帮助收割庄稼',
+          xunliantili: '通过劳动锻炼体力', tiejiangpubangong: '在铁匠铺帮工', xuexiduanzao: '学习基础锻造技艺',
+          bangmangshoudong: '帮忙售卖东西', xuexiqishu: '学习骑马和骑术', lianxiwuqi: '练习使用各种武器',
+          xuexishangye: '学习商业和贸易', zhizuogongyipin: '制作简单的工艺品', xunlianzhangdou: '进行基础战斗训练',
+          xuexibuluo: '学习部落传统技能', duanlianyizhi: '通过挑战锻炼意志', qitao: '乞讨',
+          touwushiwu: '偷窃食物', rushitouqie: '入室偷窃钱财', liulangijietou: '在街头流浪生存',
+          jiarubangpai: '加入小偷帮派', qipianxingren: '欺骗过路行人', shoujifeipin: '收集废品变卖',
+          duocangshiwu: '躲藏并囤积食物', xuexiqianxing: '学会潜行和隐蔽', qiuzulinshi: '寻求临时庇护所',
+          lingdaonengili: '展现出自己的领导能力', shanyusikao: '善于思考和读写', xihuandalie: '喜欢参加打猎活动',
+          xuexiliyi: '学习贵族礼仪', lianxijianshu: '练习贵族剑术', xuexiyinyue: '学习音乐和艺术',
+          guanlizhuangyuan: '帮助管理家族庄园', jiaojisuizu: '与其他贵族子弟交际',
+          xuexilishi: '学习历史和政治', canyuyanhui: '参与各种贵族宴会'
+        };
+        return labels[childhood] || childhood;
+      }
+
+      // 获取成就标签
+      function getAchievementLabel(achievement) {
+        const labels = {
+          // 劳动阶层 - 强壮 - 畜牧相关
+          jituifulang: '击退了偷羊的狼群',
+          zhaohuimishiyang: '找回了走失的整群羊',
+          jiuzaizaiyang: '救助了暴雪中的牲畜',
+          xiujianmuchang: '修建了坚固的牧场围栏',
+          baoweicunzhuang: '保卫村庄免受野兽袭击',
+          xunliantongban: '训练同伴学会放牧技巧',
+          kaituofangchang: '开拓了新的放牧场地',
+          jiansheyanquan: '建设了牲畜饮水的羊圈',
+          chenggweimutou: '成为村里最可靠的牧民',
+          daodaishengchu: '带领村民迁移牲畜避灾',
+
+          // 劳动阶层 - 强壮 - 农活相关
+          chuangzaofengshou: '创造了本村的丰收记录',
+          kaitiankenhuang: '开垦了荒地变成良田',
+          xiufushuiqu: '修复了损坏的灌溉水渠',
+          jiuzhucunmin: '救助了歉收年的邻里',
+          jianshetiankan: '建设了防洪的田埂',
+          gaijinnongju: '改进了农具的使用方法',
+          xiulucunlu: '修筑了通往集市的村路',
+          jianlichangku: '建立了村庄的公共粮仓',
+          daibiaoshoutuo: '代表村民向领主收成纳税',
+          chenggweinongye: '成为村里最有经验的农民',
+
+          // 劳动阶层 - 强壮 - 其他体力活
+          jiansecunfang: '建设了村民的新房屋',
+          xiuzhengdaolu: '修整了通往镇上的道路',
+          jianzhuxinqiao: '建造了跨河的木桥',
+          quzoudaoze: '驱走了骚扰村庄的盗贼',
+          yuntuchewu: '运输了重要的商货物资',
+          xiulishuijing: '修理了村庄的水井',
+          jianshekulou: '建设了防御用的瞭望塔',
+          zuzhicunmin: '组织村民修筑防护工事',
+          baohufulao: '保护村中的妇女老幼',
+          chengweilingxiu: '成为村庄的劳动领袖',
+
+          // 劳动阶层 - 话唠 - 照顾类工作
+          jiaoyuertong: '教育了村中的孩童读写',
+          chuanbogushi: '传播了古老的民间故事',
+          cuochenghunli: '促成了门当户对的婚礼',
+          tiaojiefenzheng: '调解了邻里间的纷争',
+          lianluocunmin: '联络了各家各户的消息',
+          zuzhijuhui: '组织了村庄的节日聚会',
+          bangzhuxinren: '帮助新来者融入村庄',
+          chuandajieshe: '传达了领主的政令消息',
+          weihuchixu: '维护了村庄的和谐秩序',
+          chenggweizuichun: '成为村里最受信任的人',
+
+          // 劳动阶层 - 话唠 - 其他劳动
+          zuzhijishi: '组织了前往镇上的集市',
+          tanpanjiage: '帮村民谈判了更好价格',
+          chuanbozhishi: '传播了实用的农业知识',
+          tiaojihuajie: '调解了土地使用的划界',
+          lianxishangke: '联系了外来的行商客',
+          xuanchuanxiaox: '宣传了防范盗贼的消息',
+          cujinjiaoyi: '促进了村庄间的物品交易',
+          bangzhuxiedu: '帮助不识字的村民写信',
+          lianluolingz: '与领主府邸建立了联络',
+          chenggweidaib: '成为村庄对外的代表',
+
+          // 劳动阶层 - 英俊
+          yingdecunhua: '赢得了村花姑娘的芳心',
+          daibiaocanyu: '代表村庄参加镇上庆典',
+          xiyinshangke: '吸引了过路商客的投资',
+          tishengmingsh: '提升了家族的名声',
+          cujinlianyin: '促成了与邻村的联姻',
+          huodeqinglai: '获得了领主女儿的青睐',
+          xiyinxueya: '吸引了城里学徒前来',
+          daidongfengq: '带动了村庄的繁荣风气',
+          chenggwemianp: '成为村庄对外的门面',
+          tigaodiwei: '提高了农民的社会地位',
+
+          // 劳动阶层 - 聪明
+          gaijinnongfa: '改进了传统的耕作方法',
+          yucetianqi: '准确预测了天气变化',
+          jiejueweiji: '解决了村庄的水源危机',
+          zhidingguiz: '制定了合理的村规民约',
+          jieshengchengb: '节省了村庄的开支成本',
+          jiaoyuertong: '教育村中孩童学会算数',
+          shejijianzhu: '设计了更合理的房屋',
+          chuangzaogongj: '创造了实用的小工具',
+          jihualaodongf: '计划了更好的劳动分工',
+          chenggwezhin: '成为村庄的智囊人物',
+
+          // 技能阶层 - 强壮 - 锻造相关
+          dazaoyouzhigongju: '打造了优质的农具',
+          xiufubingjia: '修复了领主的盔甲',
+          chenggweidash: '成为镇上知名的铁匠',
+          'jiaoyang xuetu': '教养了优秀的学徒',
+          gaijingongyi: '改进了锻造的工艺',
+          zhizuogongjv: '制作了精美的工具',
+          xiufuqiwu: '修复了破损的兵器',
+          jianlijingpu: '建立了自己的铁匠铺',
+          shideshouy: '收得了年轻的学徒',
+          chuanchengjih: '传承了家族的技艺',
+
+          // 技能阶层 - 强壮 - 武艺相关
+          baohutuandui: '保护了商队免受山贼',
+          lingdaoshouzh: '领导了村庄的自卫队',
+          xunliancunmin: '训练了村民学习武艺',
+          jianlixunlian: '建立了武艺训练场所',
+          yingdebisai: '赢得了镇上的比武',
+          baowelingdi: '保卫了领主的土地',
+          quzouqiangh: '驱走了骚扰的强盗',
+          jiaoshouwuy: '教授了年轻人武艺',
+          chenggweiw: '成为了领主的卫兵',
+          zhengdaimin: '为民伸张正义',
+
+          // 技能阶层 - 话唠
+          tanpandamaoyi: '谈判了大型贸易',
+          jianlixingtuan: '建立了商团联盟',
+          cujinwendhao: '促进了文化交流',
+          lianluogejia: '联络了各家势力',
+          tiaojiezhengdou: '调解了争斗冲突',
+          chuanbojishu: '传播了先进技术',
+          zuzhihanghui: '组织了行业工会',
+          cujinhezuo: '促进了多方合作',
+          jianlixinyu: '建立了信誉体系',
+          chenggweilingxiu: '成为行业领袖',
+
+          // 技能阶层 - 英俊
+          yingdeguizu: '赢得了贵族青睐',
+          chenggweimingjiang: '成为知名工匠',
+          xiyinzhongda: '吸引了重大投资',
+          daibiaocanjiasheng: '代表参加盛典',
+          jianlishengyu: '建立了良好声誉',
+          cujinmaoyihuo: '促进了贸易合作',
+          tigaodiwei: '提高了行业地位',
+          xiyinxuetu: '吸引了优秀学徒',
+          daidongfazhan: '带动了产业发展',
+          chenggweibiaozhun: '成为行业标杆',
+
+          // 技能阶层 - 聪明
+          famingchuangxin: '发明了技术创新',
+          jiequfuza: '解决了复杂问题',
+          chuangxinmoshi: '创新了商业模式',
+          shejizhanlve: '设计了发展策略',
+          yanjiugushunew: '研究了古术新用',
+          zhidingbiaozhun: '制定了行业标准',
+          jiaotuyuchuancheng: '教徒传承体系',
+          yuceshichang: '预测了市场趋势',
+          jianlitixi: '建立了知识体系',
+          chenggweizhuanjia: '成为技术专家',
+
+          // 底层生存阶层
+          qitao: '乞讨',
+          touwushiwu: '偷窃食物',
+          rushitouqie: '入室偷窃钱财',
+          liulangijietou: '在街头流浪生存',
+          jiarubangpai: '加入小偷帮派',
+          qipianxingren: '欺骗过路行人',
+          shoujifeipin: '收集废品变卖',
+          duocangshiwu: '躲藏并囤积食物',
+          xuexiqianxing: '学会潜行和隐蔽',
+          qiuzulinshi: '寻求临时庇护所',
+
+          // 贵族阶层成就
+          zhidingcelve: '制定了政治策略',
+          jiequzhengzhint: '解决了政治难题',
+          yanjiulilun: '研究了政治理论',
+          shejifangan: '设计了外交方案',
+          jianlizhidu: '建立了制度体系',
+          jiaoyuzhengzhi: '教育了政治智慧',
+          yuceshehui: '预测了社会趋势',
+          chuangzaoyou: '创造了政治优势',
+          gaijinxiaolingshi: '改进了政府效率',
+
+          // 技能阶层 - 强壮 - 其他选项
+          jianliwuying: '建立了武装力量',
+          chenggwewushuang: '成为武林高手',
+          baohubuzu: '保护了部族安全',
+          tiaozhanquanwei: '挑战了权威',
+          yingdefengjun: '赢得了封君之位',
+          jianlimingtang: '建立了名堂声威',
+          tuanjieliliang: '团结了各方力量',
+          chenggongtuzhan: '成功突围重围',
+          weihuzhengyi: '维护了正义秩序',
+          chuangzaochuanqi: '创造了传奇故事',
+
+          // 底层生存阶层 - 其他选项
+          duikangquanshi: '对抗了权势压迫',
+          weihuzhengyi: '维护了街头正义',
+          tiaozhanquanwei: '挑战了腐败权威',
+
+          // 贵族阶层 - 话唠
+          tanpanzhengzhi: '谈判了政治协议',
+          zuzhijihe: '组织了贵族集会',
+          cujinwaijiao: '促进了外交关系',
+          jianlishehui: '建立了社会网络',
+          tiaojiezhengzhijiufen: '调解了政治纠纷',
+          chuanbowenhua: '传播了文化传统',
+          lianluoquanshi: '联络了权势人物',
+          daibiaojiazu: '代表了家族利益',
+          cujingaige: '促进了社会改革',
+          weihueshengwang: '维护了家族声望',
+
+          // 贵族阶层 - 英俊
+          yingdewangshi: '赢得了王室青睐',
+          chenggweibiao: '成为了社会标杆',
+          daibiaofen: '代表了贵族风范',
+          jianlishishang: '建立了时尚潮流',
+          xiyinzhichih: '吸引了政治支持',
+          tigaojiazu: '提高了家族地位',
+          chenggweiwen: '成为了文化象征',
+          cujinhexie: '促进了社会和谐',
+          daidongwen: '带动了贵族文化',
+          jianlixingx: '建立了完美形象',
+
+          // 贵族阶层 - 聪明
+          chuangxinmoshi: '创新了管理模式',
+          jiaotuyuchuancheng: '教徒传承体系',
+          yuceshichang: '预测了市场趋势',
+          jianlitixi: '建立了知识体系',
+          chenggweizhuanjia: '成为技术专家',
+
+          // 其他缺失的成就标签
+          wanchengzhonglaodong: '完成了许多繁重的劳动任务',
+          shenglilaodongjingsai: '在村庄举办的劳动竞赛中获得胜利',
+          bangzhucunmin: '帮助村民们渡过了各种难关',
+          xiufuzhongyao: '修复了村庄中的重要设施',
+          chuangshoucaifu: '为村庄创造了可观的财富',
+          jianliminbing: '建立了民兵队伍',
+          chenggongtiaozhan: '成功挑战了体力的极限',
+          yingdeshouri: '赢得了村庄首领的地位',
+          tuanjiecunmin: '团结了村民们的力量',
+
+          // 劳动阶层 - 话唠 - 护理相关
+          jiaoyuyouer: '教育了村中的幼儿',
+          chuanbochuantong: '传播了珍贵的文化传统',
+          zuzhijiehun: '组织了村中的集体婚礼',
+          tiaojiejiating: '化解了许多家庭纠纷',
+          lianluocunzhuang: '在各个村庄之间建立了联系',
+          jianlishequ: '建立了完善的社区网络',
+          cujinwenhua: '促进了不同村庄间的文化交流',
+          chuanglijiehui: '创立了新的节庆活动',
+          weihuchuantong: '维护了传统的社会秩序',
+          chenggweiguwen: '成为了社区的智慧顾问',
+
+          // 劳动阶层 - 话唠 - 农业组织
+          zuzhinongmin: '组织了农民集会',
+          tanpanhezuo: '成功谈判了重要的合作协议',
+          tiaojiejufen: '调解了复杂的土地纠纷',
+          jianlianmeng: '建立了农民联盟',
+          zuzhishichang: '组织了定期的集市贸易',
+          cujinxiezuo: '促进了各村庄间的协作关系',
+          chuangliweiyuan: '创立了村民议事会',
+          lianluoshanggren: '联络了外地的商人',
+          chenggweidaibiao: '成为了农民们的代表',
+
+          // 劳动阶层 - 英俊 - 其他选项
+          xiyinkelai: '吸引了外地客商前来投资',
+          tishengcunming: '提升了村庄的名声',
+          chenggweimianzi: '成为了村庄的门面人物',
+          cujinlianying: '促进了村庄间的联姻合作',
+          daidongfashion: '带动了新的时尚潮流',
+          xiyinrencai: '吸引了许多有才能的人定居',
+          chenggweixiangzheng: '成为了希望和美好未来的象征',
+
+          // 劳动阶层 - 聪明 - 其他选项
+          jiequnanti: '解决了许多技术难题',
+          chuangxinshouru: '想出了多种谋生方法',
+          jiaoyuhaitong: '教育了村中的孩童',
+          jianlizhiku: '收集整理了村庄的各种知识',
+          chuangzaofaming: '制作了许多实用的器具',
+          chenggweizhinang: '成为了村庄的智囊人物',
+
+          // 技能阶层 - 其他选项
+          dazaoshenwu: '锻造了一件传奇般的武器',
+          chuangzaojishu: '创造了革命性的锻造技术',
+          chenggweidashi: '成为了备受尊敬的锻造大师',
+          jiaotumanmen: '培养了众多优秀的学徒',
+          yingdejuedou: '在一场生死决斗中获得胜利',
+          lingdaozhengzhan: '领导了一场正义之战',
+          xunlianjingying: '训练出了一支精英战士队伍',
+
+          // 底层生存阶层 - 强壮
+          jianlitoudao: '建立了盗贼集团',
+          chenggongtuochu: '成功脱出追捕',
+          baohuruochen: '保护了弱小同伴',
+          lingdaofankang: '领导了底层反抗',
+          jianlidixia: '建立了地下组织',
+          chenggongfuchu: '成功复仇仇敌',
+          tuanjietongdao: '团结了同道中人',
+          chuangzaoqiji: '创造了生存奇迹',
+
+          // 底层生存阶层 - 话唠
+          jianlixinxi: '建立了信息网络',
+          lianluogelituandui: '联络了各离散团队',
+          chuanboqingbao: '传播了重要情报',
+          zuzhidixia: '组织了地下活动',
+          tiaojieneibu: '调解了内部冲突',
+          cujintuanjie: '促进了团体团结',
+          jianlilianmeng: '建立了弱者联盟',
+          chuanboshengcun: '传播了生存智慧',
+          weihutuandui: '维护了团队士气',
+          chenggweilingdao: '成为精神领袖',
+
+          // 底层生存阶层 - 英俊
+          yingdetongqin: '赢得了贵人同情',
+          chenggongweizhuang: '成功伪装身份',
+          jiaqiruguizu: '加入了贵族家庭',
+          huodefudu: '获得了庇护资助',
+          yingdeaiqing: '赢得了真挚爱情',
+          gaishanzhuangkuang: '改善了生存状况',
+          daidongqita: '带动了其他流浪者',
+          xiyinzhichi: '吸引了有力支持',
+          chenggongnizhuan: '成功逆转命运',
+
+          // 底层生存阶层 - 聪明
+          shejitoumou: '设计了完美偷盗',
+          jiequweiji: '解决了生存危机',
+          chuangxinfangfa: '创新了生存方法',
+          yuceweixianqing: '预测了危险情况',
+          fajianjihui: '发现了商机机会',
+          jianlisheng: '建立了生存体系',
+          chuangzaoshenglu: '创造了逃生之路',
+          jiaoyujishu: '教育了生存技术',
+          gaijinfangshi: '改进了生活方式',
+
+          // 贵族阶层 - 强壮 - 武术相关
+          yingdewushu: '赢得了武术大赛',
+          lingdaoqishi: '领导了骑士团',
+          baohulintu: '保护了领土安全',
+          chenggongduel: '成功决斗胜利',
+          jianlijunshi: '建立了军事联盟',
+          zhengfudishren: '征服了敌对势力',
+          baowejiazu: '保卫了家族荣誉',
+          xunlianbudui: '训练了精锐部队',
+          lingdaozhanyi: '领导了重要战役',
+          chenggweichuanqi: '成为传奇骑士',
+
+          // 贵族阶层 - 强壮 - 其他选项
+          jianliguizu: '建立了贵族联盟',
+          baohujiazu: '保护了家族利益',
+          chenggongweidu: '成功维护秩序',
+          jiuzhengweiji: '拯救了家族危机',
+          weihurongy: '维护了贵族荣誉',
+          chuangjianyeji: '创建了辉煌业绩'
+        };
+        return labels[achievement] || achievement || '未知成就';
+      }
+
+      // 开始冒险函数
+      function startAdventure() {
+        const data = window.gameData;
+        if (!data) {
+          console.error('没有游戏数据');
+          return;
+        }
+
+        // 获取标签映射
+        const raceLabels = { west: '西陆人', east: '东陆人', south: '南陆人' };
+        const regionLabels = {
+          beiyuan: '北原', chaoxidi: '潮汐地', jinguling: '金谷领', hejiandi: '河间地',
+          diling: '帝领', limingguoguo: '黎明公国', rehaishucheng: '热海诸城', lvdao: '绿岛',
+          xifangshuguo: '西方诸国', huijiaojiaqundao: '灰绞架群岛', dacaoyuan: '大草原',
+          huangjintianchao: '黄金天朝', dongdaoqundao: '东道群岛', shengmen: '圣门', yidu: '夷都'
+        };
+        const motherLabels = {
+          qishicicong: '骑士的侍从', qishi: '骑士', tiejiang: '铁匠', mofangzhu: '磨坊主',
+          qigai: '乞丐', xiaoguizu: '小贵族', xiaoguizujiashe: '小贵族的家仆',
+          shangren: '商人', nongmin: '农民', buluomin: '部落民', daguizuzhixi: '大贵族的支系',
+          wujiaren: '我的记忆里没有家人'
+        };
+        const traitLabels = { qiangzhuang: '强壮', hualao: '话唠', yingjun: '英俊', congming: '聪明' };
+
+        // 获取详细描述
+        const raceDescriptions = {
+          west: '广泛分布于西方大陆的人种,越往北皮肤、发色、瞳色就会约为白皙和多样。是神圣中央帝国，热海诸城，以及更西方的许多国度的主体人种。',
+          east: '广泛分布于东方大陆的人种，分布于从圣门到黄金天朝的广阔土地。黑色头发和黑色眼眸是他们的主要特征。',
+          south: '长夏之地的人种，已知的南陆人只分布在长夏之地的唯一一座城市夷都。在南方无穷无尽的大沙海里分布着星罗棋布的城市废墟，但很明显她们并不想提及这些。据传说在更南方有无数参天大树、磅礴的巨河、蒸汽喷泉和最后的巨龙，但没有人到达过那里。'
+        };
+
+        const regionDescriptions = {
+          beiyuan: '帝国北方的土地。一马平川但寒冷异常。在东北部通过骸骨山脉与游牧民们分开。灰城堡就坐落在骸骨山脉西部与冰海之间的霜降原野之上。北原与帝国的其他地区拥有着不同的信仰，她们崇尚着远古的北方诸神。',
+          chaoxidi: '帝国东方的土地，地形最为复杂，气候也最为多样。帝国最高峰就坐落于此。弯弯绕绕的海岸线和岛群由拉克布朗家族所统治。',
+          jinguling: '帝国西部崎岖的山地，洪狮城坐落于此，灰河穿行其中。此地盛产各类矿石，又把握着西方诸国的贸易路线，因此极为富庶。',
+          hejiandi: '七河缓缓流过的肥沃平原，一望无际的田野和树林构成了这里的印象。身为帝国最为肥沃的土地，这里的人民安居乐业，宗教氛围也尤为浓重。三大修会均坐落于此。',
+          diling: '大海湾的末端即为帝领，这里坐落着整个帝国最大的城市暨首都奥古斯塔利亚。除此之外在大海湾内的诸多小海岛领主也直接向皇帝宣誓效忠。',
+          limingguoguo: '金谷领以西的独立领地，直接向皇帝宣誓效忠而不属于帝国。此地地形更为崎岖，仅有的河谷平原坐落着首都龙殇城。',
+          rehaishucheng: '位于帝国南方纷纷扰扰的海岸、半岛、群岛的小王国、大公领地和共和国们，和帝国的关系飘忽不定，自身内部也分为诸多派别。',
+          lvdao: '西陆最西北处，深入日落之海的大岛，其上定居着以捕猎鲸鱼、海豹为生的绿岛人。',
+          xifangshuguo: '位于帝国以西直到日落之海的无数纷纷扰扰的小王国们，常年处于纷争之中。',
+          huijiaojiaqundao: '热海之中的海盗之地，曾经伟大的艾尔尼卡坐落于此。其上有多个海盗据点，是强盗、无赖、罪犯等的天堂。',
+          dacaoyuan: '一望无际的海洋，从黄金天朝一直延伸到北境，无数可汗自其中诞生，屡次发动对周边定居地的战争。',
+          huangjintianchao: '位于东陆的庞大行政制帝国，以北通过长城与大草原隔绝，以东有着龙之谷作为天然边界。她们的皇帝自称为"玉龙"或"天子"。黄金天朝是西陆地区重要的香料、丝绸、瓷器来源地，无数的商船为寻求暴富的机会而驶向东方。',
+          dongdaoqundao: '已知世界最东方的群岛国度，拥有着与黄金天朝类似的政治模式，那里的统治者自称为"大将军"。',
+          shengmen: '咒诅之海南端的庞大运河。被广泛认为是咒诅之地的遗民，尽管她们对于这件事三缄其口。圣门的居民们有着混合了三大种群的外貌，且只居住在这里。这里是东西方交流唯一一条安全的通道，所以成为了世界上最重要的商业集散地。',
+          yidu: '长夏之地的最重要，也是唯一一座城市。其大小远超帝都，拥有三座环形的城墙。夷都以南即为大沙海。'
+        };
+
+        const motherDescriptions = {
+          qishicicong: '你的母亲曾经是某位骑士的侍从，负责照料骑士的装备和战马。虽然地位不高，但让你从小就接触到了武艺和骑士精神。',
+          qishi: '你的母亲是一位骑士，她的勇气和武艺为你树立了榜样，也让你拥有了高贵的血统和良好的教育。',
+          tiejiang: '你的母亲是一名铁匠，拥有精湛的锻造技艺。在她的教导下，你从小就熟悉各种工具和金属加工技术。',
+          mofangzhu: '你的母亲经营着一座磨坊，负责为周围的村庄加工谷物。这让你的家庭在乡村中有着不错的地位和收入。',
+          qigai: '你的母亲是一名乞丐，生活在社会的最底层。艰苦的童年让你学会了在困境中生存，也让你更加珍惜每一个机会。',
+          xiaoguizu: '你的母亲出身小贵族家庭，虽然不是大富大贵，但也让你接受了良好的教育，学会了礼仪和文化知识。',
+          xiaoguizujiashe: '你的母亲是小贵族家的仆人，地位虽然不高，但能够接触到上流社会，让你对贵族的生活方式有所了解。',
+          shangren: '你的母亲是一名商人，往来于各个城市之间进行贸易。这让你从小就接触到了不同的文化和商业知识，也培养了你的交际能力。',
+          nongmin: '你的母亲是一名农民，在田地里辛勤劳作。朴实的农村生活让你学会了勤劳和坚韧，也让你对土地和自然有着深厚的感情。',
+          buluomin: '你的母亲来自某个部落，保持着古老的传统和习俗。部落的生活方式让你学会了与自然和谐共处，也掌握了一些传统技艺。',
+          daguizuzhixi: '你的母亲是大贵族家族的支系成员，虽然不是主支，但仍然拥有显赫的血统和丰富的资源。这让你从小就享受着优越的生活条件。',
+          wujiaren: '你对自己的家庭没有任何记忆，你是被遗弃的孤儿。'
+        };
+
+        const traitDescriptions = {
+          qiangzhuang: '从小你就展现出了超乎同龄人的体魄和力量。无论是搬运重物还是参与体力活动，你总是表现得格外出色，这让周围的人都对你刮目相看。',
+          hualao: '你从小就是个话匣子，总是有说不完的话题和想法。你善于与人交流，能够轻易地与陌生人打成一片，这种天赋让你在社交方面如鱼得水。',
+          yingjun: '你从小就拥有出众的容貌，无论走到哪里都能吸引众人的目光。你的美貌不仅让人印象深刻，也为你在社交场合中带来了诸多便利。',
+          congming: '你从小就表现出了敏锐的智慧和学习能力。复杂的问题在你面前总是能够迎刃而解，你的聪明才智让所有人都为之惊叹。'
+        };
+
+        // 获取童年经历和成就的详细描述
+        function getChildhoodDescription(childhood) {
+          const descriptions = {
+            // 劳动阶层选项
+            fangyang: '你经常负责放羊，在广阔的草原或山坡上度过了许多时光。这让你熟悉了自然环境，也培养了你的耐心和责任感。',
+            zhongzhizhuangjia: '你学会了播种、施肥、除草等农业技能。与土地的亲密接触让你理解了生命的循环，也培养了你勤劳朴实的品格。',
+            caijicaoyao: '你经常外出采集野菜和草药，学会了辨识各种植物的特性。这让你对自然界有了深入的了解，也掌握了基础的草药知识。',
+            kanhucunzhuang: '你负责照看年幼的孩子们，学会了责任心和耐心。这种经历培养了你的同情心和保护欲，也让你善于与人沟通。',
+            xiufunongju: '你学会了修理各种农具和工具，掌握了基本的手工技艺。这种技能让你在实用方面很有天赋，也培养了你解决问题的能力。',
+            songshui: '你经常为田间劳作的人们送水送饭，学会了服务他人和观察需求。这培养了你的服务意识和察言观色的能力。',
+            xuexizhibu: '你学习了纺纱和织布的技艺，掌握了从原料到成品的完整工艺。这让你的手指变得灵巧，也培养了你的专注力和细致性。',
+            zhaogushengchu: '你负责照料家中的鸡鸭猪羊等牲畜，学会了动物习性和养殖知识。这让你对生命有了更深的理解，也培养了你的责任心。',
+            bangzhushouger: '你参与了庄稼的收割工作，体验了丰收的喜悦和劳动的艰辛。这让你珍惜粮食，也培养了你坚韧不拔的精神。',
+            xunliantili: '繁重的农活锻炼了你的体魄，让你拥有了强健的身体和持久的耐力。这种体力训练为你未来的冒险生涯打下了坚实基础。',
+
+            // 技能阶层选项
+            tiejiangpubangong: '你在铁匠铺里帮工，学会了基本的锻造技艺。炉火的热度和锤击的节奏成为了你童年的一部分，也让你的手臂变得有力。',
+            xuexiduanzao: '你深入学习了金属锻造的技艺，掌握了如何将生铁变成有用的工具。这让你对工艺制作有了深刻理解，也培养了你的创造力。',
+            bangmangshoudong: '你帮助家人售卖商品，学会了与人讨价还价和察言观色。这些经历让你在商业方面展现出了天赋，也培养了你的口才。',
+            xuexiqishu: '你学习了骑马的技艺，掌握了如何与马匹沟通和控制。这让你在机动性方面有了优势，也培养了你的勇气和平衡感。',
+            lianxiwuqi: '你练习使用各种武器，包括剑、弓、矛等。这让你在战斗技能方面有了基础，也培养了你的反应能力和战术思维。',
+            xuexishangye: '你学习了商业贸易的知识，了解了价值评估和市场规律。这让你在经济方面很有天赋，也培养了你的计算能力和判断力。',
+            zhizuogongyipin: '你制作了各种精美的手工艺品，从木雕到陶器应有尽有。这让你的手艺精湛，也培养了你的艺术感和创新思维。',
+            xunlianzhangdou: '你接受了基础的战斗训练，学会了格斗技巧和战术配合。这让你在战斗方面有了扎实基础，也培养了你的纪律性和团队精神。',
+            xuexibuluo: '你学习了部落的传统技能，包括狩猎、追踪、野外生存等。这让你在野外适应能力方面很强，也培养了你对传统的尊重。',
+            duanlianyizhi: '你通过各种挑战来锻炼自己的意志力，学会了在困难面前不屈不挠。这种精神训练让你拥有了坚强的意志和不败的信念。',
+
+            // 底层生存选项
+            qitao: '艰难的生活迫使你学会了乞讨。虽然这很艰苦，但也让你学会了如何打动他人的同情心，以及在困境中生存。',
+            touwushiwu: '为了生存，你不得不偷窃食物。这种经历虽然痛苦，但也让你变得敏捷和谨慎，学会了在不被发现的情况下行动。',
+            rushitouqie: '你曾经潜入他人家中偷窃钱财。这是一种危险的行为，但也锻炼了你的潜行技巧和观察能力。',
+
+            // 贵族教育选项
+            lingdaonengili: '你天生具有领导气质，能够指挥其他人为你效力。你的威严和智慧让人们愿意跟随你的指引。',
+            shanyusikao: '你从小就表现出对学习的渴望，善于思考复杂问题并掌握读写技能。知识成为了你最强大的武器。',
+            xihuandalie: '你热爱狩猎活动，在追踪猎物的过程中磨练了自己的技艺。这让你拥有了敏锐的直觉和精准的判断力。',
+            xuexiliyi: '你学习了贵族的礼仪规范，掌握了如何在上流社会中得体地行为。这让你在社交场合如鱼得水，也培养了你的优雅气质。',
+            lianxijianshu: '你练习了贵族剑术，学会了优雅而致命的战斗技艺。这不仅是武力的体现，更是身份和荣誉的象征。',
+            xuexiyinyue: '你学习了音乐和各种艺术形式，培养了高雅的艺术品味。这让你在文化修养方面出类拔萃，也陶冶了你的情操。'
+          };
+          return descriptions[childhood] || '这是一段特殊的童年经历，塑造了你独特的性格。';
+        }
+
+        function getAchievementDescription(achievement) {
+          // 重用setupSixthQuestionEvents中的descriptions对象
+          const descriptions = {
+            // 劳动阶层 - 强壮 - 畜牧相关
+            jituifulang: '当狼群试图偷袭羊群时，你凭借强健的体魄和无畏的勇气，成功击退了这些掠食者，保护了村庄珍贵的牲畜。你的英勇行为让所有村民都为之钦佩。',
+            zhaohuimishiyang: '在一次暴风雪中，整群羊走失在茫茫雪野。你不顾严寒和危险，独自追踪了三天三夜，最终成功找回了所有的羊只，拯救了村庄的重要财产。',
+            jiuzaizaiyang: '严冬时节，一场突如其来的暴雪困住了放牧的牲畜。你冒着生命危险深入雪地，一一救出被困的动物，你的善良和勇敢感动了整个村庄。',
+            xiujianmuchang: '你亲手建造了坚固的牧场围栏，这道防护不仅保护牲畜免受野兽侵害，更成为了村庄安全的重要屏障。你的手艺和远见让所有人受益。',
+            baoweicunzhuang: '当野兽威胁村庄安全时，你挺身而出，用你的力量和智慧保卫了家园。在你的守护下，村民们能够安心生活，这是你最大的骄傲。',
+            jihualaodongf: '你合理规划了村庄的劳动分工，让每个人都能发挥自己的特长，大大提高了整体的工作效率。',
+            duikangquanshi: '你勇敢地对抗权势的压迫，为底层民众争取到了应有的权益。',
+            jiaoyuyouer: '你用耐心和爱心教育村中的幼儿，你的教导让孩子们学会了重要的生活技能和品德修养。'
+          };
+          return descriptions[achievement] || '这是一个值得骄傲的成就，展现了你的能力和品格。';
+        }
+
+        // 构建消息内容
+        const messageToSend = `种族：${raceLabels[data.race] || data.race}，${raceDescriptions[data.race] || ''}
+
+地区：${regionLabels[data.region] || data.region}，${regionDescriptions[data.region] || ''}
+
+母亲职业：${motherLabels[data.mother] || data.mother}，${motherDescriptions[data.mother] || ''}
+
+性格特质：${traitLabels[data.trait] || data.trait}，${traitDescriptions[data.trait] || ''}
+
+童年经历：${getChildhoodLabel(data.childhood)}，${getChildhoodDescription(data.childhood)}
+
+引以为豪：${getAchievementLabel(data.achievement)}，${getAchievementDescription(data.achievement)}`;
+
+        console.log('准备发送的消息：', messageToSend);
+
+        // 同时使用send和trigger发送消息
+        if (typeof triggerSlash === 'function') {
+          triggerSlash(`/send <require: ${messageToSend}> |/trigger <require: ${messageToSend}>`);
+        } else {
+          console.log('triggerSlash函数不可用，消息内容：', messageToSend);
+          // 备用方案：复制到剪贴板或显示消息
+          alert('triggerSlash不可用，请手动复制以下内容：\n\n<require: ' + messageToSend + '>');
+        }
+      }
+    </script>
+</body>
+</html>
+```

@@ -1,0 +1,738 @@
+```html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>冒险起始</title>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --frame-gold: linear-gradient(145deg, #e6c27a, #b38b3d, #634d1a);
+            --gold-border: #8b7320;
+            --paper-bg: #e4d5b7;
+            --ink-black: #1a150e;
+            --ap-glow: #d2691e;
+            --selected-glow: #ffd700;
+            --ornate-dark: #3d2b1f;
+            --ornate-gold: #c9a227;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-color: #2a1f15;
+            color: var(--ink-black);
+            font-family: "Kaiti", "STKaiti", serif;
+            padding: 15px;
+        }
+
+        .ornate-frame {
+            position: relative;
+            background: linear-gradient(135deg, #4a3728 0%, #2d1f14 50%, #4a3728 100%);
+            border: 3px solid var(--ornate-dark);
+            box-shadow:
+                0 0 0 1px var(--ornate-gold),
+                0 0 0 4px var(--ornate-dark),
+                0 0 0 5px var(--ornate-gold),
+                0 0 20px rgba(0,0,0,0.7),
+                inset 0 0 40px rgba(0,0,0,0.4);
+            padding: 18px;
+            width: 100%;
+        }
+        .ornate-frame::before {
+            content: '';
+            position: absolute;
+            top: 8px; left: 8px; right: 8px; bottom: 8px;
+            border: 1px solid rgba(201, 162, 39, 0.25);
+            pointer-events: none;
+        }
+
+        .corner-ornament {
+            position: absolute;
+            width: 50px; height: 50px;
+            pointer-events: none; z-index: 10;
+        }
+        .corner-ornament svg {
+            width: 100%; height: 100%;
+            fill: var(--ornate-gold);
+            filter: drop-shadow(0 0 2px rgba(201, 162, 39, 0.4));
+        }
+        .corner-tl { top: -3px; left: -3px; }
+        .corner-tr { top: -3px; right: -3px; transform: scaleX(-1); }
+        .corner-bl { bottom: -3px; left: -3px; transform: scaleY(-1); }
+        .corner-br { bottom: -3px; right: -3px; transform: scale(-1, -1); }
+
+        .edge-decoration {
+            position: absolute;
+            background: linear-gradient(90deg, transparent, var(--ornate-gold), transparent);
+            height: 1px; pointer-events: none;
+        }
+        .edge-top { top: 15px; left: 55px; right: 55px; }
+        .edge-bottom { bottom: 15px; left: 55px; right: 55px; }
+        .edge-decoration.vertical {
+            width: 1px; height: auto;
+            background: linear-gradient(180deg, transparent, var(--ornate-gold), transparent);
+        }
+        .edge-left { left: 15px; top: 55px; bottom: 55px; }
+        .edge-right { right: 15px; top: 55px; bottom: 55px; }
+
+        /* ========== 内部面板 ========== */
+        .inner-panel {
+            width: 100%;
+            background: var(--frame-gold);
+            padding: 10px;
+            border-radius: 6px;
+        }
+
+        .inner-container {
+            background: var(--paper-bg);
+            background-image: url("https://www.transparenttextures.com/patterns/paper-fibers.png");
+            border: 2px solid #5c4d10;
+            border-radius: 10px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ========== 进度条 ========== */
+        .progress-bar {
+            display: flex;
+            gap: 8px;
+            padding: 18px 28px 14px;
+            background: linear-gradient(to bottom, rgba(139,115,32,0.15), transparent);
+            border-bottom: 2px solid var(--gold-border);
+            flex-shrink: 0;
+        }
+        .progress-step {
+            flex: 1; height: 10px;
+            background: rgba(0,0,0,0.12);
+            border-radius: 5px;
+            position: relative; overflow: hidden;
+            border: 1px solid rgba(139,115,32,0.3);
+            transition: all 0.4s;
+        }
+        .progress-step.active {
+            background: var(--frame-gold);
+            box-shadow: 0 0 8px var(--ap-glow);
+        }
+        .progress-step.completed {
+            background: linear-gradient(90deg, #2d5a27, #4a8b40);
+        }
+        .progress-label {
+            position: absolute;
+            top: -20px; left: 50%;
+            transform: translateX(-50%);
+            font-size: 10px; font-weight: bold;
+            color: #5c4d10; white-space: nowrap;
+        }
+
+        /* ========== 内容区域 ========== */
+        .content-area {
+            padding: 22px 28px;
+        }
+        .page { display: none; animation: fadeIn 0.4s ease; }
+        .page.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .page-title {
+            font-size: 24px; font-weight: bold;
+            text-align: center;
+            margin-bottom: 18px;
+            color: #4a3c1a;
+            border-bottom: 2px double var(--gold-border);
+            padding-bottom: 10px;
+        }
+        .selection-hint {
+            text-align: center;
+            color: #8b4513; font-size: 13px;
+            margin-bottom: 14px;
+        }
+
+        /* ========== 角色分区 ========== */
+        .character-sections { display: flex; flex-direction: column; gap: 18px; }
+        .character-section {
+            background: rgba(255,255,255,0.25);
+            border: 2px solid rgba(139,115,32,0.35);
+            border-radius: 10px; padding: 14px;
+        }
+        .character-section.placeholder-section {
+            background: rgba(0,0,0,0.03);
+            border-style: dashed;
+        }
+        .section-title {
+            font-size: 15px; font-weight: bold;
+            color: #5c4d10;
+            margin-bottom: 10px; padding-bottom: 7px;
+            border-bottom: 1px dashed var(--gold-border);
+            display: flex; align-items: center; gap: 8px;
+        }
+        .section-title::before { content: '◆'; color: var(--ap-glow); }
+        .placeholder-section .section-title { color: #999; }
+        .placeholder-section .section-title::before { color: #ccc; }
+
+        .character-row-wrapper {
+            overflow-x: auto; overflow-y: hidden;
+            padding-bottom: 6px;
+        }
+        .character-row-wrapper::-webkit-scrollbar { height: 6px; }
+        .character-row-wrapper::-webkit-scrollbar-track { background: rgba(0,0,0,0.04); border-radius: 3px; }
+        .character-row-wrapper::-webkit-scrollbar-thumb { background: var(--gold-border); border-radius: 3px; }
+
+        .character-row { display: flex; gap: 10px; width: max-content; }
+
+        .char-card {
+            width: 110px;
+            background: rgba(255,255,255,0.65);
+            border: 3px solid var(--gold-border);
+            border-radius: 10px; padding: 9px;
+            cursor: pointer; transition: all 0.3s ease;
+            text-align: center; flex-shrink: 0;
+        }
+        .char-card:hover { transform: translateY(-4px); box-shadow: 0 6px 14px rgba(0,0,0,0.18); }
+        .char-card.selected {
+            border-color: var(--selected-glow);
+            box-shadow: 0 0 16px rgba(255,215,0,0.5);
+            background: rgba(255,215,0,0.18);
+        }
+        .char-card.disabled { opacity: 0.3; cursor: not-allowed; pointer-events: none; }
+        .char-card.placeholder {
+            background: rgba(0,0,0,0.04); border-style: dashed;
+            cursor: default; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; min-height: 140px;
+        }
+        .char-card.placeholder:hover { transform: none; box-shadow: none; }
+
+        .char-avatar {
+            width: 72px; height: 72px;
+            object-fit: cover; object-position: top;
+            border-radius: 7px; border: 2px solid #4a3c1a;
+            margin: 0 auto 6px; display: block;
+        }
+        .char-name {
+            font-weight: bold; font-size: 12px; color: #4a3c1a;
+            margin-bottom: 2px; white-space: nowrap;
+            overflow: hidden; text-overflow: ellipsis;
+        }
+        .char-type { font-size: 9px; color: #666; line-height: 1.2; height: 2.4em; overflow: hidden; }
+        .placeholder-icon { color: #999; margin-bottom: 6px; }
+        .placeholder-text { font-size: 11px; color: #999; font-weight: bold; }
+        .section-placeholder-content {
+            display: flex; align-items: center; justify-content: center;
+            padding: 25px; color: #999; font-size: 13px; gap: 8px;
+        }
+
+        /* ========== 选项卡片 ========== */
+        .option-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+        .option-grid.four-col { grid-template-columns: repeat(4, 1fr); }
+
+        .option-card {
+            background: rgba(255,255,255,0.65);
+            border: 3px solid var(--gold-border);
+            border-radius: 12px; padding: 20px 16px;
+            cursor: pointer; transition: all 0.3s ease;
+            text-align: center;
+        }
+        .option-card:hover { transform: scale(1.03); box-shadow: 0 6px 20px rgba(0,0,0,0.12); }
+        .option-card.selected {
+            border-color: var(--selected-glow);
+            box-shadow: 0 0 22px rgba(255,215,0,0.45);
+            background: rgba(255,215,0,0.18);
+        }
+        .option-icon { width: 44px; height: 44px; margin: 0 auto 10px; color: var(--gold-border); }
+        .option-title { font-size: 16px; font-weight: bold; color: #4a3c1a; margin-bottom: 5px; }
+        .option-desc { font-size: 10px; color: #666; line-height: 1.35; }
+
+        /* ========== 区域: 命运抉择特殊样式 ========== */
+        .area-grid-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .area-main-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+        }
+        .area-monster-hint {
+            font-size: 9px;
+            color: #8b4513;
+            margin-top: 6px;
+            padding-top: 5px;
+            border-top: 1px dotted rgba(139,115,32,0.4);
+            line-height: 1.3;
+        }
+
+        .fate-card-wrapper {
+            display: flex;
+            justify-content: center;
+        }
+        .fate-card {
+            width: 280px;
+            background: radial-gradient(ellipse at center, rgba(75,0,130,0.08) 0%, rgba(255,255,255,0.5) 70%);
+            border: 3px solid #6b4c9a;
+            border-radius: 16px;
+            padding: 22px 20px;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .fate-card::before {
+            content: '';
+            position: absolute;
+            top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: conic-gradient(from 0deg, transparent 0%, rgba(147,112,219,0.08) 25%, transparent 50%, rgba(147,112,219,0.08) 75%, transparent 100%);
+            animation: fateRotate 8s linear infinite;
+            pointer-events: none;
+        }
+        @keyframes fateRotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .fate-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(147,112,219,0.35);
+            border-color: #9370db;
+        }
+        .fate-card.selected {
+            border-color: #9370db;
+            box-shadow: 0 0 35px rgba(147,112,219,0.6), inset 0 0 20px rgba(147,112,219,0.1);
+            background: radial-gradient(ellipse at center, rgba(147,112,219,0.15) 0%, rgba(255,255,255,0.6) 70%);
+        }
+        .fate-card .option-icon { color: #6b4c9a; width: 48px; height: 48px; }
+        .fate-card .option-title { color: #4b0082; font-size: 17px; letter-spacing: 2px; }
+        .fate-card .option-desc { color: #555; font-size: 11px; }
+
+        .custom-input {
+            width: 100%; padding: 10px 14px;
+            font-size: 14px; font-family: "Kaiti", serif;
+            border: 2px solid var(--gold-border);
+            border-radius: 7px;
+            background: rgba(255,255,255,0.85);
+            margin-top: 14px;
+        }
+        .custom-input:focus { outline: none; box-shadow: 0 0 8px rgba(139,115,32,0.35); }
+
+        /* ========== 底部 ========== */
+        .bottom-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 28px;
+            background: linear-gradient(to top, rgba(139,115,32,0.12), transparent);
+            border-top: 2px solid var(--gold-border);
+            flex-shrink: 0; gap: 16px;
+        }
+        .selection-summary {
+            flex: 1; display: flex; flex-wrap: wrap;
+            gap: 8px; min-width: 0;
+        }
+        .summary-item {
+            background: rgba(0,0,0,0.07);
+            padding: 5px 10px; border-radius: 5px;
+            font-size: 11px;
+            border: 1px solid rgba(139,115,32,0.25);
+            white-space: nowrap;
+        }
+        .summary-label { color: #8b7320; font-weight: bold; }
+        .summary-value { color: #4a3c1a; margin-left: 3px; }
+
+        .nav-buttons { display: flex; gap: 10px; flex-shrink: 0; }
+        .nav-btn {
+            padding: 9px 24px; font-size: 14px; font-weight: bold;
+            border: 3px solid var(--gold-border); border-radius: 8px;
+            cursor: pointer; transition: all 0.3s ease;
+            font-family: "Kaiti", serif;
+        }
+        .nav-btn.prev { background: rgba(255,255,255,0.75); color: #4a3c1a; }
+        .nav-btn.next {
+            background: var(--frame-gold); color: #fff;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+        .nav-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.18); }
+        .nav-btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
+        .nav-btn.start {
+            background: linear-gradient(145deg, #8b0000, #5c0000);
+            padding: 10px 44px; font-size: 16px; letter-spacing: 3px;
+        }
+
+        .status-line {
+            font-size: 11px; text-align: center;
+            color: #2d5a27; font-weight: bold;
+            min-height: 16px; padding: 4px 0 8px;
+        }
+        .status-line.error { color: #8b0000; }
+    </style>
+</head>
+<body>
+
+<div class="ornate-frame">
+    <div class="corner-ornament corner-tl"><svg viewBox="0 0 100 100"><path d="M0,0 L40,0 C35,5 30,10 25,20 C20,30 15,35 10,40 L10,25 C15,20 20,15 25,10 C30,5 35,3 40,0 M0,0 L0,40 C5,35 10,30 20,25 C30,20 35,15 40,10 L25,10 C20,15 15,20 10,25 C5,30 3,35 0,40"/><circle cx="8" cy="8" r="4"/><path d="M15,0 Q20,15 35,20 M0,15 Q15,20 20,35" stroke="currentColor" fill="none" stroke-width="1.5"/><path d="M50,0 C45,10 40,15 30,25 L30,30 C40,20 45,15 50,5 Z"/><path d="M0,50 C10,45 15,40 25,30 L30,30 C20,40 15,45 5,50 Z"/></svg></div>
+    <div class="corner-ornament corner-tr"><svg viewBox="0 0 100 100"><path d="M0,0 L40,0 C35,5 30,10 25,20 C20,30 15,35 10,40 L10,25 C15,20 20,15 25,10 C30,5 35,3 40,0 M0,0 L0,40 C5,35 10,30 20,25 C30,20 35,15 40,10 L25,10 C20,15 15,20 10,25 C5,30 3,35 0,40"/><circle cx="8" cy="8" r="4"/><path d="M15,0 Q20,15 35,20 M0,15 Q15,20 20,35" stroke="currentColor" fill="none" stroke-width="1.5"/><path d="M50,0 C45,10 40,15 30,25 L30,30 C40,20 45,15 50,5 Z"/><path d="M0,50 C10,45 15,40 25,30 L30,30 C20,40 15,45 5,50 Z"/></svg></div>
+    <div class="corner-ornament corner-bl"><svg viewBox="0 0 100 100"><path d="M0,0 L40,0 C35,5 30,10 25,20 C20,30 15,35 10,40 L10,25 C15,20 20,15 25,10 C30,5 35,3 40,0 M0,0 L0,40 C5,35 10,30 20,25 C30,20 35,15 40,10 L25,10 C20,15 15,20 10,25 C5,30 3,35 0,40"/><circle cx="8" cy="8" r="4"/><path d="M15,0 Q20,15 35,20 M0,15 Q15,20 20,35" stroke="currentColor" fill="none" stroke-width="1.5"/><path d="M50,0 C45,10 40,15 30,25 L30,30 C40,20 45,15 50,5 Z"/><path d="M0,50 C10,45 15,40 25,30 L30,30 C20,40 15,45 5,50 Z"/></svg></div>
+    <div class="corner-ornament corner-br"><svg viewBox="0 0 100 100"><path d="M0,0 L40,0 C35,5 30,10 25,20 C20,30 15,35 10,40 L10,25 C15,20 20,15 25,10 C30,5 35,3 40,0 M0,0 L0,40 C5,35 10,30 20,25 C30,20 35,15 40,10 L25,10 C20,15 15,20 10,25 C5,30 3,35 0,40"/><circle cx="8" cy="8" r="4"/><path d="M15,0 Q20,15 35,20 M0,15 Q15,20 20,35" stroke="currentColor" fill="none" stroke-width="1.5"/><path d="M50,0 C45,10 40,15 30,25 L30,30 C40,20 45,15 50,5 Z"/><path d="M0,50 C10,45 15,40 25,30 L30,30 C20,40 15,45 5,50 Z"/></svg></div>
+    <div class="edge-decoration edge-top"></div>
+    <div class="edge-decoration edge-bottom"></div>
+    <div class="edge-decoration vertical edge-left"></div>
+    <div class="edge-decoration vertical edge-right"></div>
+
+    <div class="inner-panel">
+        <div class="inner-container">
+            <div class="progress-bar">
+                <div class="progress-step active" id="step1"><span class="progress-label">角色</span></div>
+                <div class="progress-step" id="step2"><span class="progress-label">难度</span></div>
+                <div class="progress-step" id="step3"><span class="progress-label">区域</span></div>
+                <div class="progress-step" id="step4"><span class="progress-label">祝福</span></div>
+            </div>
+
+            <div class="content-area">
+                <div class="page active" id="page1">
+                    <div class="page-title">✦ 选择初始角色 ✦</div>
+                    <div class="selection-hint">选择2名角色组成初始队伍</div>
+                    <div class="character-sections" id="characterSections"></div>
+                </div>
+
+                <div class="page" id="page2">
+                    <div class="page-title">✦ 选择冒险难度 ✦</div>
+                    <div class="option-grid" id="diffGrid">
+                        <div class="option-card" data-difficulty="休闲" data-uid="17">
+                            <div class="option-icon"><i data-lucide="smile" style="width:100%;height:100%"></i></div>
+                            <div class="option-title">休闲模式</div>
+                            <div class="option-desc">怪物生命100%，伤害60%<br>更高的色情行动概率<br>享受剧情与画面</div>
+                        </div>
+                        <div class="option-card" data-difficulty="普通" data-uid="14">
+                            <div class="option-icon"><i data-lucide="shield" style="width:100%;height:100%"></i></div>
+                            <div class="option-title">普通模式</div>
+                            <div class="option-desc">均衡战斗体验<br>中等色情行动概率<br>推荐首次游玩</div>
+                        </div>
+                        <div class="option-card" data-difficulty="困难" data-uid="18">
+                            <div class="option-icon"><i data-lucide="skull" style="width:100%;height:100%"></i></div>
+                            <div class="option-title">困难模式</div>
+                            <div class="option-desc">怪物+20%生命与伤害<br>更低色情行动概率<br>追求极限挑战</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="page" id="page3">
+                    <div class="page-title">✦ 选择起始区域 ✦</div>
+                    <div class="area-grid-wrapper">
+                        <div class="area-main-grid">
+                            <div class="option-card" data-area="艾尔瑟斯森林">
+                                <div class="option-icon"><i data-lucide="trees" style="width:100%;height:100%"></i></div>
+                                <div class="option-title">艾尔瑟斯森林</div>
+                                <div class="option-desc">古老密林深处的腐化蔓延<br>妖异的花香与黏稠的藤蔓</div>
+                                <div class="area-monster-hint">精灵(友方) · 腐化植物 · 腐化动物 · 触手</div>
+                            </div>
+                            <div class="option-card" data-area="格里莫瓦王国旧都">
+                                <div class="option-icon"><i data-lucide="landmark" style="width:100%;height:100%"></i></div>
+                                <div class="option-title">格里莫瓦旧都</div>
+                                <div class="option-desc">覆灭王国的残骸与白骨<br>徘徊的亡魂与觊觎的盗墓者</div>
+                                <div class="area-monster-hint">亡灵 · 野兽 · 寻宝者</div>
+                            </div>
+                            <div class="option-card" data-area="拉文斯庄园">
+                                <div class="option-icon"><i data-lucide="castle" style="width:100%;height:100%"></i></div>
+                                <div class="option-title">拉文斯庄园</div>
+                                <div class="option-desc">永夜笼罩的贵族宅邸<br>优雅的猎食者与忠诚的仆从</div>
+                                <div class="area-monster-hint">吸血鬼贵族 · 仆从 · 活化物品</div>
+                            </div>
+                            <div class="option-card" data-area="地狱边缘">
+                                <div class="option-icon"><i data-lucide="flame" style="width:100%;height:100%"></i></div>
+                                <div class="option-title">地狱边缘</div>
+                                <div class="option-desc">炼狱与现世的交界裂隙<br>恶魔与堕落者的欲望乐园</div>
+                                <div class="area-monster-hint">恶魔 · 堕落天使 · 魔化生物</div>
+                            </div>
+                        </div>
+                        <div class="fate-card-wrapper">
+                            <div class="fate-card" data-area="随机" onclick="selectArea(this)">
+                                <div class="option-icon"><i data-lucide="sparkles" style="width:100%;height:100%"></i></div>
+                                <div class="option-title">✦ 命运抉择 ✦</div>
+                                <div class="option-desc">将目的地交由星辰裁决<br>命运的丝线将引导你的脚步</div>
+                            </div>
+                        </div>
+                    </div>
+                    <input type="text" class="custom-input" id="customArea" placeholder="或者输入你想探索的自定义区域...">
+                </div>
+
+                <div class="page" id="page4">
+                    <div class="page-title">✦ 选择初始祝福 ✦</div>
+                    <div class="option-grid four-col">
+                        <div class="option-card" data-blessing="200金币">
+                            <div class="option-icon"><i data-lucide="coins" style="width:100%;height:100%"></i></div>
+                            <div class="option-title">财富之赐</div>
+                            <div class="option-desc">获得200金币<br></div>
+                        </div>
+                        <div class="option-card" data-blessing="角色升级">
+                            <div class="option-icon"><i data-lucide="arrow-up-circle" style="width:100%;height:100%"></i></div>
+                            <div class="option-title">成长之光</div>
+                            <div class="option-desc">随机一名角色提升2级<br></div>
+                        </div>
+                        <div class="option-card" data-blessing="随机遗物">
+                            <div class="option-icon"><i data-lucide="sparkles" style="width:100%;height:100%"></i></div>
+                            <div class="option-title">神秘馈赠</div>
+                            <div class="option-desc">获得一件随机遗物<br></div>
+                        </div>
+                        <div class="option-card" data-blessing="第三成员">
+                            <div class="option-icon"><i data-lucide="users" style="width:100%;height:100%"></i></div>
+                            <div class="option-title">命运邂逅</div>
+                            <div class="option-desc">获得随机第三名队员<br></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bottom-bar">
+                <div class="selection-summary" id="summary"></div>
+                <div class="nav-buttons">
+                    <button class="nav-btn prev" id="prevBtn" onclick="prevPage()" disabled>← 上一步</button>
+                    <button class="nav-btn next" id="nextBtn" onclick="nextPage()" disabled>下一步 →</button>
+                </div>
+            </div>
+            <div class="status-line" id="statusLine"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const CHARACTER_DATA = {
+        "幻界": [
+            { name: "达芙妮", type: "战斗大师·近战输出", avatar: "https://files.catbox.moe/jqe8hk.png" },
+            { name: "岚", type: "漫游枪侠·远程输出", avatar: "https://files.catbox.moe/l5zuez.png" },
+            { name: "黯", type: "魔枪舞者·高敏输出", avatar: "https://files.catbox.moe/sjtzl5.png" },
+            { name: "夜露", type: "魅魔术师·魔法输出", avatar: "https://files.catbox.moe/kxlnsd.png" },
+            { name: "丝伊德•白", type: "繁茂姬骑·坦克输出", avatar: "https://files.catbox.moe/m8icmf.png" },
+            { name: "月见遥", type: "变貌大妃·控制削弱", avatar: "https://files.catbox.moe/cac41b.png" },
+            { name: "艾丽卡", type: "权天使·治疗坦克", avatar: "https://files.catbox.moe/632fzp.png" },
+        ],
+        "OC": [
+            { name: "普罗安妲", type: "支援术士·辅助治疗", avatar: "https://files.catbox.moe/prrsi5.png" },
+            { name: "清漓", type: "剑仙·持续输出", avatar: "https://files.catbox.moe/9stlm0.png" },
+        ],
+        "更多角色": [],
+    };
+
+    const DIFF_UID_MAP = { '休闲': 17, '普通': 14, '困难': 18 };
+    const ALL_DIFF_UIDS = [17, 14, 18];
+
+    let currentPage = 1;
+    let selections = { characters: [], difficulty: null, diffUid: null, area: null, blessing: null };
+
+    function renderCharacterSections() {
+        const container = document.getElementById('characterSections');
+        container.innerHTML = '';
+        Object.entries(CHARACTER_DATA).forEach(([name, chars]) => {
+            const sec = document.createElement('div');
+            const empty = !chars || !chars.length;
+            sec.className = `character-section${empty ? ' placeholder-section' : ''}`;
+            const t = document.createElement('div');
+            t.className = 'section-title';
+            t.textContent = name;
+            sec.appendChild(t);
+
+            if (empty) {
+                const ph = document.createElement('div');
+                ph.className = 'section-placeholder-content';
+                ph.innerHTML = '<i data-lucide="hourglass" style="width:22px;height:22px"></i><span>敬请期待...</span>';
+                sec.appendChild(ph);
+            } else {
+                const w = document.createElement('div');
+                w.className = 'character-row-wrapper';
+                const r = document.createElement('div');
+                r.className = 'character-row';
+                chars.forEach(c => {
+                    const card = document.createElement('div');
+                    card.className = 'char-card';
+                    card.dataset.name = c.name;
+                    card.innerHTML = `<img src="${c.avatar}" class="char-avatar" onerror="this.style.background='#ddd'"><div class="char-name">${c.name}</div><div class="char-type">${c.type}</div>`;
+                    card.addEventListener('click', () => handleCharClick(card));
+                    r.appendChild(card);
+                });
+                const ph = document.createElement('div');
+                ph.className = 'char-card placeholder';
+                ph.innerHTML = '<div class="placeholder-icon"><i data-lucide="hourglass" style="width:28px;height:28px"></i></div><div class="placeholder-text">敬请期待</div>';
+                r.appendChild(ph);
+                w.appendChild(r);
+                sec.appendChild(w);
+            }
+            container.appendChild(sec);
+        });
+        lucide.createIcons();
+    }
+
+    function handleCharClick(card) {
+        const n = card.dataset.name;
+        if (card.classList.contains('selected')) {
+            card.classList.remove('selected');
+            selections.characters = selections.characters.filter(c => c !== n);
+        } else if (selections.characters.length < 2) {
+            card.classList.add('selected');
+            selections.characters.push(n);
+        }
+        document.querySelectorAll('#page1 .char-card:not(.placeholder)').forEach(c => {
+            c.classList.toggle('disabled', selections.characters.length >= 2 && !c.classList.contains('selected'));
+        });
+        updateUI();
+    }
+
+    // 难度
+    document.querySelectorAll('#page2 .option-card').forEach(card => {
+        card.addEventListener('click', () => {
+            document.querySelectorAll('#page2 .option-card').forEach(c => c.classList.remove('selected'));
+            card.classList.add('selected');
+            selections.difficulty = card.dataset.difficulty;
+            selections.diffUid = parseInt(card.dataset.uid);
+            updateUI();
+        });
+    });
+
+    // 区域 - 普通卡片
+    document.querySelectorAll('#page3 .area-main-grid .option-card').forEach(card => {
+        card.addEventListener('click', () => {
+            document.querySelectorAll('#page3 .option-card').forEach(c => c.classList.remove('selected'));
+            document.querySelector('.fate-card').classList.remove('selected');
+            card.classList.add('selected');
+            selections.area = card.dataset.area;
+            document.getElementById('customArea').value = '';
+            updateUI();
+        });
+    });
+
+    // 区域 - 命运抉择
+    function selectArea(el) {
+        document.querySelectorAll('#page3 .option-card').forEach(c => c.classList.remove('selected'));
+        document.querySelector('.fate-card').classList.toggle('selected', !el.classList.contains('selected'));
+        if (document.querySelector('.fate-card').classList.contains('selected')) {
+            selections.area = '随机';
+        } else {
+            selections.area = null;
+        }
+        document.getElementById('customArea').value = '';
+        updateUI();
+    }
+
+    // 自定义区域
+    document.getElementById('customArea').addEventListener('input', e => {
+        if (e.target.value.trim()) {
+            document.querySelectorAll('#page3 .option-card').forEach(c => c.classList.remove('selected'));
+            document.querySelector('.fate-card').classList.remove('selected');
+            selections.area = e.target.value.trim();
+        }
+        updateUI();
+    });
+
+    // 祝福
+    document.querySelectorAll('#page4 .option-card').forEach(card => {
+        card.addEventListener('click', () => {
+            document.querySelectorAll('#page4 .option-card').forEach(c => c.classList.remove('selected'));
+            card.classList.add('selected');
+            selections.blessing = card.dataset.blessing;
+            updateUI();
+        });
+    });
+
+    function updateUI() {
+        let h = '';
+        if (selections.characters.length) h += `<div class="summary-item"><span class="summary-label">角色:</span><span class="summary-value">${selections.characters.join('、')}</span></div>`;
+        if (selections.difficulty) h += `<div class="summary-item"><span class="summary-label">难度:</span><span class="summary-value">${selections.difficulty}</span></div>`;
+        if (selections.area) h += `<div class="summary-item"><span class="summary-label">区域:</span><span class="summary-value">${selections.area}</span></div>`;
+        if (selections.blessing) h += `<div class="summary-item"><span class="summary-label">祝福:</span><span class="summary-value">${selections.blessing}</span></div>`;
+        document.getElementById('summary').innerHTML = h;
+
+        document.getElementById('prevBtn').disabled = currentPage === 1;
+        const btn = document.getElementById('nextBtn');
+        let ok = false;
+        switch(currentPage) {
+            case 1: ok = selections.characters.length === 2; break;
+            case 2: ok = !!selections.difficulty; break;
+            case 3: ok = !!selections.area; break;
+            case 4: ok = !!selections.blessing; break;
+        }
+        if (currentPage === 4 && ok) {
+            btn.textContent = '开始冒险 ✦';
+            btn.classList.add('start');
+            btn.onclick = startGame;
+        } else {
+            btn.textContent = '下一步 →';
+            btn.classList.remove('start');
+            btn.onclick = nextPage;
+        }
+        btn.disabled = !ok;
+    }
+
+    function nextPage() {
+        if (currentPage < 4) {
+            document.getElementById(`page${currentPage}`).classList.remove('active');
+            document.getElementById(`step${currentPage}`).classList.remove('active');
+            document.getElementById(`step${currentPage}`).classList.add('completed');
+            currentPage++;
+            document.getElementById(`page${currentPage}`).classList.add('active');
+            document.getElementById(`step${currentPage}`).classList.add('active');
+            updateUI();
+            lucide.createIcons();
+        }
+    }
+
+    function prevPage() {
+        if (currentPage > 1) {
+            document.getElementById(`page${currentPage}`).classList.remove('active');
+            document.getElementById(`step${currentPage}`).classList.remove('active');
+            currentPage--;
+            document.getElementById(`page${currentPage}`).classList.add('active');
+            document.getElementById(`step${currentPage}`).classList.remove('completed');
+            document.getElementById(`step${currentPage}`).classList.add('active');
+            updateUI();
+        }
+    }
+
+    async function startGame() {
+        const st = document.getElementById('statusLine');
+        const btn = document.getElementById('nextBtn');
+        btn.disabled = true;
+        st.textContent = '正在应用难度设定...';
+        st.className = 'status-line';
+
+        try {
+            const charWb = getCharWorldbookNames('current');
+            const wbName = charWb.primary;
+            if (wbName) {
+                const uid = selections.diffUid;
+                await updateWorldbookWith(wbName, entries => entries.map(e => {
+                    if (ALL_DIFF_UIDS.includes(e.uid)) return { ...e, enabled: e.uid === uid };
+                    return e;
+                }));
+            }
+
+            const cmd = `【冒险开始】\n初始角色：${selections.characters.join('、')}\n游戏难度：${selections.difficulty}\n起始区域：${selections.area}\n初始祝福：${selections.blessing}\n\n请根据以上选择初始化游戏，生成区域地图，进入第0层起点。`;
+
+            const area = window.parent.document.querySelector('#send_textarea');
+            if (area) {
+                area.value = cmd;
+                area.dispatchEvent(new Event('input', { bubbles: true }));
+                area.focus();
+                st.textContent = '✦ 设定已应用，冒险即将开始...';
+            } else {
+                alert(cmd);
+                st.textContent = '✦ 已生成指令';
+            }
+        } catch (err) {
+            st.textContent = `错误: ${err.message}`;
+            st.className = 'status-line error';
+            btn.disabled = false;
+        }
+    }
+
+    renderCharacterSections();
+    lucide.createIcons();
+</script>
+</body>
+</html>
+```

@@ -1,0 +1,136 @@
+
+    /* 错误提示界面 */
+    .error-overlay {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 600px;
+      max-width: 90vw;
+      max-height: 70vh;
+      background: rgba(20, 20, 20, 0.95);
+      border: 3px solid var(--gold-3);
+      border-radius: 12px;
+      box-shadow:
+        0 0 30px rgba(212, 175, 55, 0.6),
+        inset 0 0 20px rgba(0, 0, 0, 0.5);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      opacity: 1;
+      padding: 20px;
+      box-sizing: border-box;
+      position: relative;
+    }
+
+    /* 错误弹窗退出按钮 */
+    .error-close-btn {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 32px;
+      height: 32px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 2px solid var(--gold-3);
+      border-radius: 6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+      z-index: 101;
+    }
+
+    .error-close-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+      border-color: var(--gold-4);
+      transform: scale(1.1);
+    }
+
+    .error-close-btn::before,
+    .error-close-btn::after {
+      content: '';
+      position: absolute;
+      width: 16px;
+      height: 2px;
+      background: var(--gold-3);
+      border-radius: 1px;
+    }
+
+    .error-close-btn::before {
+      transform: rotate(45deg);
+    }
+
+    .error-close-btn::after {
+      transform: rotate(-45deg);
+    }
+
+
+    .error-overlay.hidden {
+      display: none;
+    }
+
+    .error-title {
+      color: #fff;
+      font-size: clamp(18px, 3vw, 22px);
+      font-family: "Microsoft YaHei", "Noto Sans SC", "PingFang SC", sans-serif;
+      font-weight: bold;
+      margin-bottom: 15px;
+      margin-top: 10px;
+      text-align: center;
+      text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+      line-height: 1.4;
+      padding: 0 40px;
+    }
+
+    .error-subtitle {
+      color: #ccc;
+      font-size: clamp(14px, 2.5vw, 16px);
+      font-family: "Microsoft YaHei", "Noto Sans SC", "PingFang SC", sans-serif;
+      font-weight: bold;
+      margin-bottom: 20px;
+      text-align: center;
+      line-height: 1.4;
+      padding: 0 40px;
+    }
+
+    .error-list-container {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding-right: 10px;
+      margin-right: -10px;
+      min-height: 200px;
+    }
+
+    .error-list-container::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    .error-list-container::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 4px;
+    }
+
+    .error-list-container::-webkit-scrollbar-thumb {
+      background: var(--gold-3);
+      border-radius: 4px;
+    }
+
+    .error-list-container::-webkit-scrollbar-thumb:hover {
+      background: var(--gold-4);
+    }
+
+    .error-resource-item {
+      color: #ff6b6b;
+      font-size: clamp(14px, 2.2vw, 16px);
+      font-family: "Microsoft YaHei", "Noto Sans SC", "PingFang SC", sans-serif;
+      margin-bottom: 8px;
+      padding: 6px 10px;
+      background: rgba(255, 107, 107, 0.1);
+      border-left: 3px solid #ff6b6b;
+      border-radius: 4px;
+      min-height: 24px;
+      display: flex;
+      align-items: center;
+    }

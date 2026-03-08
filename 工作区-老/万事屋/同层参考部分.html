@@ -1,0 +1,444 @@
+```
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>系统终端: 无限流界面</title>
+    <!-- 引入Google Fonts以获得科技感字体 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <style>
+        /* CSS 样式部分 (有改动) */
+
+        :root { --bg-deep-space: #010409; --bg-grid-lines: rgba(0, 183, 255, 0.07); --bg-panel-glass: rgba(10, 23, 40, 0.6); --border-glow-color: rgba(0, 183, 255, 0.5); --text-primary-color: #c9d1d9; --text-secondary-color: #8b949e; --accent-cyan: #00b7ff; --accent-magenta: #ff00c8; --accent-green: #28a745; --accent-red: #dc3545; --font-display: 'Orbitron', sans-serif; --font-mono: 'Share Tech Mono', monospace; }
+        html, body { height: 100%; margin: 0; padding: 0; overflow: hidden; font-family: var(--font-mono); color: var(--text-primary-color); background-color: var(--bg-deep-space); background-image: linear-gradient(var(--bg-grid-lines) 1px, transparent 1px), linear-gradient(to right, var(--bg-grid-lines) 1px, transparent 1px); background-size: 40px 40px; }
+        ::-webkit-scrollbar { width: 6px; } ::-webkit-scrollbar-track { background: transparent; } ::-webkit-scrollbar-thumb { background: var(--accent-cyan); border-radius: 3px; } ::-webkit-scrollbar-thumb:hover { background: #00eaff; }
+        .chat-container { width: 100%; height: 100%; display: flex; flex-direction: column; overflow: hidden; background: transparent; }
+
+        /* --- MODIFIED: 增加 padding-bottom 来修复内容被遮挡的BUG --- */
+        .message-display-area { flex-grow: 1; padding: 15px; overflow-y: auto; background: rgba(0,0,0,0.2); border-bottom: 1px solid var(--border-glow-color); padding-bottom: 140px; /* 增加底部内边距 */ scroll-behavior: smooth; }
+
+        /* --- MODIFIED: 修改 p 标签的选择器，并为打字机光标添加样式 --- */
+        .message-display-area .game-narrative { margin: 0; line-height: 1.8; white-space: pre-wrap; word-wrap: break-word; color: var(--text-primary-color); }
+        .message-display-area .game-narrative .typing-cursor { display: inline-block; background-color: var(--accent-cyan); margin-left: 2px; width: 10px; animation: blink 1s infinite; }
+        @keyframes blink { 50% { opacity: 0; } }
+
+        .message-display-area p.user-choice { text-align: right; padding: 8px 12px; margin: 5px 0; background: rgba(0, 183, 255, 0.1); border: 1px solid var(--border-glow-color); border-radius: 4px; color: #fff; text-shadow: 0 0 5px var(--accent-cyan); }
+        .input-bar-container { position: fixed; bottom: 60px; left: 0; right: 0; z-index: 100; display: flex; flex-direction: column; background: var(--bg-panel-glass); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-top: 1px solid var(--border-glow-color); box-shadow: 0 0 20px rgba(0, 183, 255, 0.1); }
+        #branches-choices { width: 100%; padding: 0 10px; box-sizing: border-box; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; max-height: 0; opacity: 0; transition: max-height 0.3s ease-out, opacity 0.2s ease-out, padding 0.3s ease-out; }
+        #branches-choices.active { max-height: 40vh; opacity: 1; padding: 10px; }
+        .branch-option { width: 100%; padding: 12px; font-size: 15px; background-color: rgba(0,0,0,0.3); border: 1px solid var(--border-glow-color); border-radius: 2px; color: var(--text-primary-color); text-align: left; cursor: default; position: relative; }
+        .branch-option::before { content: '>_'; position: absolute; left: 12px; opacity: 0; color: var(--accent-cyan); }
+        .input-area { display: flex; align-items: center; padding: 10px; flex-shrink: 0; }
+        #branches-toggle-btn { flex-shrink: 0; width: 40px; height: 40px; margin-right: 8px; border: 1px solid var(--border-glow-color); border-radius: 2px; background-color: transparent; font-size: 18px; color: var(--accent-cyan); cursor: pointer; transition: background-color 0.2s, transform 0.3s; }
+        #branches-toggle-btn:hover { background-color: rgba(0, 183, 255, 0.15); }
+        #branches-toggle-btn.active { transform: rotate(180deg); }
+        #branches-toggle-btn.hidden { display: none; }
+        .input-area input { flex-grow: 1; border: 1px solid var(--border-glow-color); border-radius: 2px; padding: 10px 15px; font-size: 16px; margin-right: 10px; outline: none; background: rgba(0,0,0,0.3); color: #fff; font-family: var(--font-mono); transition: box-shadow 0.2s; }
+        .input-area input:focus { box-shadow: 0 0 10px var(--accent-cyan); }
+        .input-area button.send-btn { padding: 10px 20px; font-size: 16px; background-color: transparent; color: var(--accent-cyan); border: 1px solid var(--accent-cyan); border-radius: 2px; cursor: pointer; transition: all 0.2s; font-family: var(--font-display); }
+        .input-area button.send-btn:hover { background-color: var(--accent-cyan); color: var(--bg-deep-space); text-shadow: 0 0 5px var(--bg-deep-space); box-shadow: 0 0 15px var(--accent-cyan); }
+        .input-area button.send-btn:disabled { cursor: not-allowed; opacity: 0.5; }
+        .mobile-nav { position: fixed; bottom: 0; left: 0; right: 0; height: 60px; display: flex; justify-content: space-around; z-index: 1500; background: var(--bg-panel-glass); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-top: 1px solid var(--border-glow-color); }
+        .nav-button { background: none; border: none; flex-grow: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; cursor: pointer; color: var(--text-secondary-color); transition: all 0.2s; -webkit-tap-highlight-color: transparent; }
+        .nav-button .icon { font-size: 22px; }
+        .nav-button .label { font-size: 10px; font-family: var(--font-display); letter-spacing: 1px; }
+        .nav-button:hover, .nav-button.active { color: var(--accent-cyan); text-shadow: 0 0 8px var(--accent-cyan); background: linear-gradient(to top, rgba(0,183,255,0.15), transparent); }
+
+        /* --- NEW: 新增 udvar 折叠区域的样式 --- */
+        .system-update-container { margin-top: 20px; border-top: 1px dashed var(--border-glow-color); padding-top: 15px; }
+        .system-update-header { font-family: var(--font-display); color: var(--accent-cyan); cursor: pointer; margin: 0 0 10px 0; user-select: none; transition: text-shadow 0.2s; }
+        .system-update-header:hover { text-shadow: 0 0 8px var(--accent-cyan); }
+        .system-update-header::before { content: '[ + ] '; }
+        .system-update-container.expanded .system-update-header::before { content: '[ - ] '; }
+        .system-update-content { max-height: 0; overflow: hidden; transition: max-height 0.35s ease-in-out; }
+        .system-update-container.expanded .system-update-content { max-height: 500px; /* Or a larger value */ }
+        .system-update-content pre { background-color: rgba(0,0,0,0.3); border: 1px solid rgba(0, 183, 255, 0.2); padding: 10px; margin: 0; font-size: 14px; color: var(--text-secondary-color); white-space: pre-wrap; word-wrap: break-word; border-radius: 2px; }
+
+        /* ... 其余CSS样式无改动 ... */
+        .fullscreen-panel { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 2000; display: flex; flex-direction: column; transform: translateY(100%); transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1); visibility: hidden; background: var(--bg-panel-glass); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-top: 1px solid var(--border-glow-color); }
+        .fullscreen-panel.active { transform: translateY(0); visibility: visible; }
+        .panel-header { flex-shrink: 0; display: flex; justify-content: space-between; align-items: center; padding: 0 15px; height: 56px; border-bottom: 1px solid var(--border-glow-color); }
+        .panel-header h2 { margin: 0; font-size: 22px; font-family: var(--font-display); color: #fff; text-shadow: 0 0 8px var(--accent-cyan); letter-spacing: 2px; }
+        .close-panel-btn { background: none; border: none; font-size: 32px; font-weight: bold; line-height: 1; color: var(--text-secondary-color); cursor: pointer; transition: all 0.2s; }
+        .close-panel-btn:hover { color: var(--accent-magenta); transform: rotate(90deg); }
+        .panel-body { flex-grow: 1; overflow-y: auto; padding: 15px; position: relative; }
+        .role-profile { display: flex; align-items: center; margin-bottom: 20px; }
+        .role-profile img { width: 64px; height: 64px; border-radius: 50%; margin-right: 15px; border: 2px solid var(--border-glow-color); box-shadow: 0 0 10px var(--border-glow-color); }
+        .role-profile h3 { margin: 0; font-size: 24px; color: #fff; font-family: var(--font-display); }
+        .menu-section-title { font-size: 14px; font-family: var(--font-display); color: var(--accent-cyan); margin-bottom: 10px; padding-bottom: 5px; border-bottom: 1px solid var(--border-glow-color); letter-spacing: 1px; margin-top: 20px; }
+        .menu-section-title:first-child { margin-top: 0; }
+        .attribute-list li { display: flex; justify-content: space-between; align-items: baseline; padding: 8px 0; border-bottom: 1px solid rgba(0, 183, 255, 0.1); }
+        .attribute-list li strong { font-size: 20px; color: #fff; font-family: var(--font-display); text-shadow: 0 0 5px var(--accent-cyan); }
+        .attribute-list li small { color: var(--text-secondary-color); }
+        .category-tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 15px; }
+        .category-filter { padding: 8px 15px; border: 1px solid var(--border-glow-color); background-color: transparent; border-radius: 2px; cursor: pointer; color: var(--text-primary-color); transition: all 0.2s; }
+        .category-filter.active, .category-filter:hover { background-color: rgba(0, 183, 255, 0.15); color: #fff; box-shadow: 0 0 8px var(--border-glow-color) inset; }
+        .item-list li { border-bottom: 1px solid rgba(0, 183, 255, 0.1); overflow: hidden; display: block; }
+        .item-list li:last-child { border-bottom: none; }
+        .item-list li.empty-slot .item-name { color: var(--text-secondary-color); font-style: italic; }
+        .item-summary { display: flex; align-items: center; padding: 12px 5px; cursor: pointer; border-left: 4px solid transparent; transition: background-color 0.2s; }
+        .item-summary:hover { background-color: rgba(0, 183, 255, 0.05); }
+        .item-icon { font-size: 24px; margin-right: 15px; width: 40px; text-align: center; }
+        .item-name { flex-grow: 1; font-size: 16px; color: #fff; }
+        .rarity-common .item-summary { border-left-color: #aaa; }
+        .rarity-uncommon .item-summary { border-left-color: #2ecc71; } .rarity-rare .item-summary { border-left-color: #3498db; } .rarity-epic .item-summary { border-left-color: #9b59b6; } .rarity-legendary .item-summary { border-left-color: #e67e22; }
+        .expand-arrow { font-size: 12px; color: #aaa; transition: transform 0.3s ease-in-out; margin-left: auto; padding: 0 10px; }
+        li.expanded .expand-arrow { transform: rotate(90deg); }
+        .item-expansion { max-height: 0; transition: max-height 0.35s ease-in-out; overflow: hidden; }
+        li.expanded .item-expansion { max-height: 600px; }
+        .item-details-content { padding: 15px; background: rgba(0,0,0,0.2); }
+        .item-description { font-size: 14px; color: var(--text-secondary-color); line-height: 1.6; margin: 0 0 15px 0; }
+        .detail-collapsible { margin-top: 10px; border: 1px solid rgba(0, 183, 255, 0.15); border-radius: 2px; background: rgba(0,0,0,0.2); overflow: hidden; }
+        .collapsible-header { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: rgba(0, 183, 255, 0.05); cursor: pointer; transition: background-color 0.2s; }
+        .collapsible-header:hover { background-color: rgba(0, 183, 255, 0.1); }
+        .detail-title { font-size: 13px; font-weight: bold; color: var(--text-primary-color); text-transform: uppercase; letter-spacing: 0.5px; margin: 0; }
+        .sub-expand-arrow { width: 8px; height: 8px; border-right: 2px solid var(--accent-cyan); border-bottom: 2px solid var(--accent-cyan); transform: rotate(45deg); transition: transform 0.3s ease-in-out; }
+        .detail-collapsible.expanded .sub-expand-arrow { transform: rotate(-135deg); }
+        .collapsible-content { max-height: 0; overflow: hidden; transition: max-height 0.3s ease-in-out; padding: 0 12px; }
+        .detail-collapsible.expanded .collapsible-content { max-height: 200px; padding: 10px 12px; }
+        .stat-list li { border-bottom: 1px solid rgba(0, 183, 255, 0.1); }
+        .affix-item { padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid rgba(0, 183, 255, 0.1); }
+        .affix-item:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+        .affix-item strong { display: block; color: #fff; margin-bottom: 5px; font-size: 15px; }
+        .affix-item span { color: var(--text-secondary-color); font-size: 13px; line-height: 1.5; }
+        .action-button-container { padding-top: 15px; border-top: 1px solid rgba(0, 183, 255, 0.1); margin-top: 10px; text-align: right; }
+        .action-button { padding: 8px 18px; font-family: var(--font-display); font-size: 14px; color: #fff; border: 1px solid; border-radius: 2px; cursor: pointer; background: transparent; transition: all 0.2s; }
+        .action-button.equip { border-color: var(--accent-green); }
+        .action-button.unequip { border-color: var(--accent-red); }
+        .action-button.use { border-color: var(--accent-cyan); }
+        .action-button.equip:hover { background-color: var(--accent-green); box-shadow: 0 0 10px var(--accent-green); }
+        .action-button.unequip:hover { background-color: var(--accent-red); box-shadow: 0 0 10px var(--accent-red); }
+        .action-button.use:hover { background-color: var(--accent-cyan); box-shadow: 0 0 10px var(--accent-cyan); color: var(--bg-deep-space); }
+        #contacts-panel .panel-body, #history-panel .panel-body { padding: 0; overflow: hidden; }
+        #contacts-list-view, #contacts-detail-view, #history-list-view, #history-detail-view { position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow-y: auto; padding: 15px; box-sizing: border-box; background: var(--bg-panel-glass); transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1); }
+        #contacts-list-view, #history-list-view { transform: translateX(0); }
+        #contacts-detail-view, #history-detail-view { transform: translateX(100%); }
+        #contacts-panel .panel-body.detail-active #contacts-list-view, #history-panel .panel-body.detail-active #history-list-view { transform: translateX(-100%); }
+        #contacts-panel .panel-body.detail-active #contacts-detail-view, #history-panel .panel-body.detail-active #history-detail-view { transform: translateX(0); }
+        .contacts-list, .history-list { padding: 0; margin: 0; list-style: none; }
+        .contact-list-item { display: flex; align-items: center; gap: 15px; padding: 12px 8px; border-bottom: 1px solid rgba(0, 183, 255, 0.1); cursor: pointer; transition: background-color 0.2s; }
+        .contact-list-item:hover { background-color: rgba(0, 183, 255, 0.05); }
+        .contact-list-info { flex-grow: 1; }
+        .contact-list-info .name { font-size: 18px; color: #fff; display: block; margin-bottom: 4px; }
+        .contact-list-info .identity { font-size: 13px; color: var(--text-secondary-color); }
+        .history-list-item { padding: 15px 10px; border-bottom: 1px solid rgba(0, 183, 255, 0.1); cursor: pointer; transition: background-color 0.2s; }
+        .history-list-item:hover { background-color: rgba(0, 183, 255, 0.05); }
+        .history-list-item h3 { margin: 0; font-size: 16px; color: #fff; font-family: var(--font-display); }
+        .favorability-display { border: 1px solid; padding: 3px 10px; border-radius: 2px; font-size: 12px; font-weight: normal; font-family: var(--font-display); }
+        .fav-trust { border-color: #28a745; color: #28a745; } .fav-friendly { border-color: #3498db; color: #3498db; } .fav-neutral { border-color: #8b949e; color: #8b949e; } .fav-wary { border-color: #f1c40f; color: #f1c40f; } .fav-hostile { border-color: #e74c3c; color: #e74c3c; }
+        .detail-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .detail-header h3 { margin: 0; font-size: 24px; font-family: var(--font-display); color: #fff; }
+        .back-to-list-btn { background: none; border: 1px solid var(--text-secondary-color); color: var(--text-secondary-color); padding: 5px 10px; cursor: pointer; transition: all 0.2s; border-radius: 2px; }
+        .back-to-list-btn:hover { color: var(--accent-cyan); border-color: var(--accent-cyan); }
+        .detail-section { margin-bottom: 25px; }
+        .detail-section-title { font-size: 14px; font-family: var(--font-display); color: var(--accent-cyan); margin-bottom: 15px; padding-bottom: 5px; border-bottom: 1px solid var(--border-glow-color); letter-spacing: 1px; }
+        .detail-section p { margin: 0; line-height: 1.7; color: var(--text-primary-color); }
+        .info-grid { display: grid; grid-template-columns: 100px 1fr; gap: 10px 15px; }
+        .info-grid dt { font-weight: bold; color: var(--text-primary-color); }
+        .info-grid dd { margin: 0; color: var(--text-secondary-color); }
+        .timeline { list-style: none; padding: 0; margin: 0; position: relative; }
+        .timeline:before { content: ''; position: absolute; top: 5px; left: 5px; bottom: 5px; width: 2px; background: var(--border-glow-color); }
+        .timeline-item { position: relative; padding-left: 25px; margin-bottom: 20px; }
+        .timeline-item:before { content: ''; position: absolute; left: 0; top: 5px; width: 10px; height: 10px; border-radius: 50%; background: var(--bg-deep-space); border: 2px solid var(--accent-cyan); box-shadow: 0 0 5px var(--accent-cyan); }
+        .timeline-title { font-weight: bold; color: #fff; margin-bottom: 5px; }
+        .timeline-content { font-size: 14px; color: var(--text-secondary-color); line-height: 1.6; }
+        .settings-list { list-style: none; padding: 0; margin: 0; border-top: 1px solid rgba(0, 183, 255, 0.1); }
+        .settings-list li { padding: 15px 10px; border-bottom: 1px solid rgba(0, 183, 255, 0.1); cursor: pointer; transition: all 0.2s; display: flex; justify-content: space-between; align-items: center; }
+        .settings-list li:hover { background-color: rgba(0, 183, 255, 0.05); color: var(--accent-cyan); }
+        .settings-list li::after { content: '>'; font-size: 16px; color: var(--text-secondary-color); transition: color 0.2s; }
+        .settings-list li:hover::after { color: var(--accent-cyan); }
+        #clear-history:hover { color: var(--accent-red); background-color: rgba(220, 53, 69, 0.05); }
+        #clear-history:hover::after { color: var(--accent-red); }
+    </style>
+</head>
+<body>
+    <!-- HTML 结构 (无改动) -->
+    <div class="chat-container">
+        <div class="message-display-area"></div><div class="input-bar-container"><div id="branches-choices"></div><div class="input-area"><button id="branches-toggle-btn" class="hidden">▲</button><input type="text" placeholder="指令输入..."><button class="send-btn">发送</button></div></div>
+    </div>
+    <div id="role-panel" class="fullscreen-panel">
+        <div class="panel-header"><h2>角色终端</h2><button class="close-panel-btn">×</button></div><div class="panel-body"><div class="role-profile"><img src="" alt="角色头像"><h3></h3></div><div class="menu-section"><h4 class="menu-section-title">核心数据</h4><ul class="attribute-list"></ul></div><div class="menu-section"><h4 class="menu-section-title">装备模组</h4><ul class="item-list" id="equipment-list"></ul></div><div class="menu-section"><h4 class="menu-section-title">技能协议</h4><ul class="item-list" id="skill-list"></ul></div></div>
+    </div>
+    <div id="backpack-panel" class="fullscreen-panel">
+        <div class="panel-header"><h2>储物空间</h2><button class="close-panel-btn">×</button></div><div class="panel-body"><div class="category-tabs"></div><ul class="item-list" id="backpack-item-list"></ul></div>
+    </div>
+    <div id="contacts-panel" class="fullscreen-panel">
+        <div class="panel-header"><h2>关系网络</h2><button class="close-panel-btn">×</button></div><div class="panel-body"><div id="contacts-list-view"></div><div id="contacts-detail-view"></div></div>
+    </div>
+    <div id="history-panel" class="fullscreen-panel">
+        <div class="panel-header"><h2>时空记录</h2><button class="close-panel-btn">×</button></div>
+        <div class="panel-body"><div id="history-list-view"></div><div id="history-detail-view"></div></div>
+    </div>
+    <div id="settings-panel" class="fullscreen-panel">
+        <div class="panel-header"><h2>系统设置</h2><button class="close-panel-btn">×</button></div>
+        <div class="panel-body"><h4 class="menu-section-title">通用</h4><ul class="settings-list"><li id="fullscreen-toggle">切换全屏 (桌面端)</li></ul><h4 class="menu-section-title">数据管理</h4><ul class="settings-list"><li id="clear-history">清空内容</li></ul></div>
+    </div>
+    <nav class="mobile-nav">
+        <button class="nav-button" data-panel="role-panel"><span class="icon">👤</span><span class="label">角色</span></button>
+        <button class="nav-button" data-panel="backpack-panel"><span class="icon">🎒</span><span class="label">背包</span></button>
+        <button class="nav-button" data-panel="contacts-panel"><span class="icon">👥</span><span class="label">人物</span></button>
+        <button class="nav-button" data-panel="history-panel"><span class="icon">📜</span><span class="label">历史</span></button>
+        <button class="nav-button" data-panel="settings-panel"><span class="icon">⚙️</span><span class="label">设置</span></button>
+    </nav>
+
+    <script>
+    // 1. 数据源 (无改动)
+    gamedata = {{get_message_variable::stat_data}}
+
+    // --- 2. 核心架构 (有改动) ---
+    function calculateCharacterAttributes() { const char = gamedata.角色; const skills = gamedata.技能; const items = gamedata.物品; const multBonuses = {}; for (const attrKey in char.属性) { char.属性[attrKey].附加 = 0; char.属性[attrKey].倍率 = 1.0; multBonuses[attrKey] = 0; } const processStats = (statsObject) => { for (const statName in statsObject) { const value = parseInt(statsObject[statName], 10) || 0; if (statName.endsWith('%')) { const baseStatName = statName.slice(0, -1); if (multBonuses.hasOwnProperty(baseStatName)) { multBonuses[baseStatName] += value; } } else { if (char.属性[statName]) { char.属性[statName].附加 += value; } } } }; for (const slotKey in char.装备) { const itemName = char.装备[slotKey]; if (!itemName) continue; const item = items[itemName]; if (item && item.属性) { processStats(item.属性); } } if (char.已学技能) { char.已学技能.forEach(skillName => { const skill = skills[skillName]; if (skill && skill.类型 === 'passive' && skill.属性) { processStats(skill.属性); } }); } for (const attrKey in multBonuses) { if (multBonuses[attrKey] !== 0) { char.属性[attrKey].倍率 = 1 + (multBonuses[attrKey] / 100); } } }
+    function updateGameState(action) { const { type, payload } = action; let stateChanged = false; switch (type) { case 'EQUIP_ITEM': { const { backpackIndex } = payload; const backpackItem = gamedata.背包[backpackIndex]; if (!backpackItem) break; const itemToEquip = gamedata.物品[backpackItem.ID]; if (!itemToEquip || !itemToEquip.槽位) break; const slotKey = Object.keys(equipmentSlotMap).find(key => equipmentSlotMap[key].internal_id === itemToEquip.槽位); if (!slotKey) break; const currentEquippedItemName = gamedata.角色.装备[slotKey]; if (currentEquippedItemName) { gamedata.背包.push({ ID: currentEquippedItemName, 数量: 1 }); } gamedata.角色.装备[slotKey] = backpackItem.ID; gamedata.背包.splice(backpackIndex, 1); stateChanged = true; break; } case 'UNEQUIP_ITEM': { const { slot } = payload; const equippedItemName = gamedata.角色.装备[slot]; if (!equippedItemName) break; gamedata.背包.push({ ID: equippedItemName, 数量: 1 }); gamedata.角色.装备[slot] = null; stateChanged = true; break; } } if (stateChanged) { if (type === 'EQUIP_ITEM' || type === 'UNEQUIP_ITEM') { calculateCharacterAttributes(); } renderAll(); } }
+
+    // --- MODIFIED: 修改 renderAll, 拆分出主文本渲染逻辑 ---
+    function renderAll() {
+        if(typeof insertOrAssignVariables === 'function') {
+            insertOrAssignVariables({stat_data: gamedata}, {type: "message"});
+        }
+        renderGameTextAndUpdates(); // 新增的函数调用
+        renderCharacterInfo();
+        renderEquipment();
+        renderSkills();
+        renderBackpack();
+        renderBranches();
+    }
+
+    // --- 3. 渲染实现 (有改动) ---
+    // --- NEW: 优化显示效果的 "打字机" 函数 ---
+    let isTyping = false; // 全局锁，防止多个打字机同时运行
+    function typewriter(element, text, speed = 15) {
+        return new Promise(async (resolve) => {
+            if (isTyping) { // 如果正在打字，立即显示全部内容
+                element.innerHTML = text.replace(/\n/g, '<br>'); // 简单处理换行
+                isTyping = false;
+                resolve();
+                return;
+            }
+            isTyping = true;
+            element.innerHTML = ''; // 清空元素
+            const cursor = document.createElement('span');
+            cursor.className = 'typing-cursor';
+            element.appendChild(cursor);
+
+            const area = document.querySelector('.message-display-area');
+
+            for (let i = 0; i < text.length; i++) {
+                // 允许用户点击跳过打字动画
+                let skipTyping = false;
+                const skipListener = () => { skipTyping = true; };
+                document.body.addEventListener('click', skipListener, { once: true });
+
+                if (skipTyping) {
+                    document.body.removeEventListener('click', skipListener);
+                    break;
+                }
+
+                cursor.insertAdjacentText('beforebegin', text[i]);
+                area.scrollTop = area.scrollHeight; // 边打字边滚动
+                await new Promise(res => setTimeout(res, speed));
+            }
+
+            // 显示完整内容
+            element.innerHTML = text; // 使用textContent来正确处理换行
+            //element.removeChild(cursor);
+            area.scrollTop = area.scrollHeight; // 确保最后滚动到底部
+            isTyping = false;
+            resolve();
+        });
+    }
+
+    // --- NEW: 专门负责渲染主文本区域的函数 ---
+    function renderGameTextAndUpdates() {
+        const displayArea = document.querySelector('.message-display-area');
+        displayArea.innerHTML = ''; // 清空现有内容
+
+        // 1. 创建并渲染游戏主日志 (解决换行问题)
+        if (gamedata.初始日志) {
+            const narrativeP = document.createElement('p');
+            narrativeP.className = 'game-narrative';
+            narrativeP.textContent = gamedata.初始日志; // 使用 textContent 可以让 white-space: pre-wrap 正确处理 \n
+            displayArea.appendChild(narrativeP);
+            typewriter(narrativeP, gamedata.初始日志); // 调用打字机效果
+        }
+
+        // 2. 检查并渲染可折叠的 udvar 区域
+        if (gamedata.udvar && gamedata.udvar.trim() !== '') {
+            const container = document.createElement('div');
+            container.className = 'system-update-container';
+
+            const header = document.createElement('h4');
+            header.className = 'system-update-header';
+            header.textContent = '系统变量更新';
+
+            const content = document.createElement('div');
+            content.className = 'system-update-content';
+
+            const pre = document.createElement('pre');
+            pre.textContent = gamedata.udvar;
+            content.appendChild(pre);
+
+            container.appendChild(header);
+            container.appendChild(content);
+            displayArea.appendChild(container);
+
+            header.addEventListener('click', () => {
+                container.classList.toggle('expanded');
+            });
+        }
+
+        // 3. 滚动到最新内容
+        displayArea.scrollTop = displayArea.scrollHeight;
+    }
+
+
+    const equipmentSlotMap = { 武器: { name: "武器", icon: "🗡️", internal_id: "weapon" }, 身体: { name: "身体", icon: "👕", internal_id: "body"}, 饰品: { name: "饰品", icon: "💍", internal_id: "accessory" } }; const categoryNameMap = { weapon: "武器", armor: "护甲", accessory: "饰品", consumable: "消耗品", key: "关键物品", material: "材料" }; const slotToCategoryMap = { "武器": 'weapon', "身体": 'armor', "饰品": 'accessory' };
+    function createItemLi(itemName, itemData, options = {}) { const { quantity = 1, isEquipped = false, backpackIndex = -1, slot = '' } = options; const li = document.createElement('li'); li.dataset.id = itemName; if (itemData.类型) li.dataset.category = itemData.类型; if (backpackIndex > -1) li.dataset.backpackIndex = backpackIndex; if (slot) li.dataset.slot = slot; if (itemData.稀有度) li.classList.add(`rarity-${itemData.稀有度}`); let actionButtonHtml = ''; if (isEquipped) { actionButtonHtml = `<button class="action-button unequip">卸下</button>`; } else if (itemData.槽位) { actionButtonHtml = `<button class="action-button equip">装备</button>`; } else { actionButtonHtml = `<button class="action-button use">使用</button>`; } if (actionButtonHtml) actionButtonHtml = `<div class="action-button-container">${actionButtonHtml}</div>`; let collapsibleModulesHtml = ''; if (itemData.属性 && Object.keys(itemData.属性).length > 0) { const statsHtml = Object.entries(itemData.属性).map(([name, value]) => { const isPercent = name.endsWith('%'); const displayName = isPercent ? name.slice(0, -1) : name; const displayValue = isPercent ? `+${value}%` : `+${value}`; return `<li><span>${displayName}</span><span class="stat-value">${displayValue}</span></li>`; }).join(''); if (statsHtml) collapsibleModulesHtml += `<div class="detail-collapsible"><div class="collapsible-header"><h5 class="detail-title">数值加成</h5><span class="sub-expand-arrow"></span></div><div class="collapsible-content"><ul class="stat-list">${statsHtml}</ul></div></div>`; } if (itemData.特殊词条 && itemData.特殊词条.length > 0) { const affixesListHtml = itemData.特殊词条.map(affix => `<div class="affix-item"><strong>${affix.名称}</strong><span>${affix.描述}</span></div>`).join(''); collapsibleModulesHtml += `<div class="detail-collapsible expanded"><div class="collapsible-header"><h5 class="detail-title">特殊词条</h5><span class="sub-expand-arrow"></span></div><div class="collapsible-content">${affixesListHtml}</div></div>`; } li.innerHTML = `<div class="item-summary"><div class="item-icon">${itemData.图标}</div><div class="item-name">${itemName}</div>${quantity > 1 ? `<div class="item-quantity">x${quantity}</div>` : ''}<div class="expand-arrow">▶</div></div><div class="item-expansion"><div class="item-details-content"><p class="item-description">${itemData.描述 || ''}</p>${collapsibleModulesHtml}${actionButtonHtml}</div></div>`; return li; }
+    function createSkillLi(skillName, skillData) { const li = document.createElement('li'); li.classList.add(`skill-type-${skillData.类型}`); const typeTag = skillData.类型 === 'passive' ? '<div class="skill-type-tag passive">被动</div>' : '<div class="skill-type-tag active">主动</div>'; let detailsHtml = ''; if (skillData.属性 && Object.keys(skillData.属性).length > 0) { const statsHtml = Object.entries(skillData.属性).map(([name, value]) => { const isPercent = name.endsWith('%'); const displayName = isPercent ? name.slice(0, -1) : name; const displayValue = isPercent ? `+${value}%` : `+${value}`; return `<li><span>${displayName}</span><span class="stat-value">${displayValue}</span></li>`; }).join(''); if (statsHtml) { detailsHtml += `<div class="detail-collapsible expanded"><div class="collapsible-header"><h5 class="detail-title">被动效果</h5><span class="sub-expand-arrow"></span></div><div class="collapsible-content"><ul class="stat-list">${statsHtml}</ul></div></div>`; } } if (skillData.特殊词条 && skillData.特殊词条.length > 0) { const affixesListHtml = skillData.特殊词条.map(affix => `<div class="affix-item"><strong>${affix.名称}</strong><span>${affix.描述}</span></div>`).join(''); detailsHtml += `<div class="detail-collapsible expanded"><div class="collapsible-header"><h5 class="detail-title">特殊词条</h5><span class="sub-expand-arrow"></span></div><div class="collapsible-content">${affixesListHtml}</div></div>`; } li.innerHTML = `<div class="item-summary"><div class="item-icon">${skillData.图标}</div><div class="item-name">${skillName}</div>${typeTag}<div class="expand-arrow">▶</div></div><div class="item-expansion"><div class="item-details-content"><p class="item-description">${skillData.描述 || ''}</p>${detailsHtml}</div></div>`; return li; }
+    function renderCharacterInfo() { const char = gamedata.角色; document.querySelector('#role-panel .role-profile img').src = char.头像; document.querySelector('#role-panel .role-profile h3').textContent = char.名称; const attributeList = document.querySelector('#role-panel .attribute-list'); attributeList.innerHTML = ''; Object.entries(char.属性).forEach(([key, value]) => { const li = document.createElement('li'); const total = Math.floor((value.基础 + value.附加) * value.倍率); let breakdown = `[${value.基础}`; if (value.附加 > 0) breakdown += ` + ${value.附加}`; breakdown += `]`; if (value.倍率 !== 1.0) breakdown += ` × ${value.倍率.toFixed(2)}`; li.innerHTML = `<span>${key}</span><span><strong>${total}</strong> <small>${breakdown}</small></span>`; attributeList.appendChild(li); }); }
+    function renderEquipment() { const equipmentList = document.getElementById('equipment-list'); equipmentList.innerHTML = ''; const equipmentOrder = ['武器', '身体', '饰品']; equipmentOrder.forEach(slotKey => { const itemName = gamedata.角色.装备[slotKey]; if (itemName && gamedata.物品[itemName]) { equipmentList.appendChild(createItemLi(itemName, gamedata.物品[itemName], { isEquipped: true, slot: slotKey })); } else { const slotInfo = equipmentSlotMap[slotKey] || { name: '未知', icon: '❓' }; const li = document.createElement('li'); li.className = 'empty-slot'; li.dataset.slot = slotKey; li.innerHTML = `<div class="item-summary"><div class="item-icon">${slotInfo.icon}</div><div class="item-name">[ ${slotInfo.name}：空 ]</div></div>`; equipmentList.appendChild(li); } }); }
+    function renderBackpack() { const categoryTabsContainer = document.querySelector('#backpack-panel .category-tabs'); const backpackItemList = document.getElementById('backpack-item-list'); const currentActiveCategory = categoryTabsContainer.querySelector('.active')?.dataset.category; categoryTabsContainer.innerHTML = ''; backpackItemList.innerHTML = ''; if (gamedata.背包.length === 0) { backpackItemList.innerHTML = '<li>储物空间为空...</li>'; return; } const categories = [...new Set(gamedata.背包.map(item => gamedata.物品[item.ID].类型))].sort(); if (categories.length === 0) return; let activeCategory = currentActiveCategory && categories.includes(currentActiveCategory) ? currentActiveCategory : categories[0]; categories.forEach(category => { const button = document.createElement('button'); button.className = 'category-filter'; if (category === activeCategory) button.classList.add('active'); button.dataset.category = category; button.textContent = categoryNameMap[category] || category; categoryTabsContainer.appendChild(button); }); gamedata.背包.forEach((backpackItem, index) => { const itemName = backpackItem.ID; const itemData = gamedata.物品[itemName]; if (itemData) { backpackItemList.appendChild(createItemLi(itemName, itemData, { quantity: backpackItem.数量, isEquipped: false, backpackIndex: index })); } }); filterBackpackItems(activeCategory); }
+    function filterBackpackItems(category) { document.querySelectorAll('#backpack-item-list > li').forEach(item => { item.style.display = item.dataset.category === category ? 'block' : 'none'; }); }
+    function renderSkills() { const skillList = document.getElementById('skill-list'); skillList.innerHTML = ''; const learnedSkills = gamedata.角色.已学技能; if (!learnedSkills || learnedSkills.length === 0) { skillList.innerHTML = '<li class="empty-slot"><div class="item-summary"><div class="item-name">[ 未加载任何技能协议 ]</div></div></li>'; return; } learnedSkills.forEach(skillName => { const skillData = gamedata.技能[skillName]; if (skillData) { skillList.appendChild(createSkillLi(skillName, skillData)); } }); }
+    function getFavorabilityInfo(score) { if (score > 150) return { text: '信赖', class: 'fav-trust' }; if (score > 50) return { text: '友好', class: 'fav-friendly' }; if (score > -50) return { text: '中立', class: 'fav-neutral' }; if (score > -150) return { text: '警惕', class: 'fav-wary' }; return { text: '敌对', class: 'fav-hostile' }; }
+    function renderContactsList() { const listContainer = document.getElementById('contacts-list-view'); const contacts = gamedata.人物; const list = document.createElement('ul'); list.className = 'contacts-list'; if (Object.keys(contacts).length === 0) { list.innerHTML = '<li>尚未建立任何联系。</li>'; } else { for (const name in contacts) { const contact = contacts[name]; const favorability = getFavorabilityInfo(contact.好感度); const li = document.createElement('li'); li.className = 'contact-list-item'; li.dataset.contactId = name; li.innerHTML = `<div class="contact-list-info"><span class="name">${name}</span><span class="identity">${contact.身份}</span></div><span class="favorability-display ${favorability.class}">${favorability.text}</span>`; list.appendChild(li); } } listContainer.innerHTML = ''; listContainer.appendChild(list); document.querySelector('#contacts-panel .panel-body').classList.remove('detail-active'); }
+    function renderContactDetails(contactName) { const contact = gamedata.人物[contactName]; if (!contact) return; const detailContainer = document.getElementById('contacts-detail-view'); const playerName = gamedata.角色.名称; const favorability = getFavorabilityInfo(contact.好感度); const eventHistoryHtml = contact.事件回顾.map(event => `<li class="timeline-item"><div class="timeline-title">${event.标题}</div><p class="timeline-content">${event.内容.replace(/\{\{user\}\}/g, playerName)}</p></li>`).join(''); detailContainer.innerHTML = `<div class="detail-header"><h3>${contactName}</h3><button class="back-to-list-btn" id="back-to-contacts-list">← 返回</button></div><div class="detail-section"><h4 class="detail-section-title">基本信息</h4><dl class="info-grid"><dt>身份背景</dt><dd>${contact.身份}</dd><dt>性格</dt><dd>${contact.性格}</dd></dl></div><div class="detail-section"><h4 class="detail-section-title">外貌描述</h4><p>${contact.外貌}</p></div><div class="detail-section"><h4 class="detail-section-title">好感度与关系</h4><dl class="info-grid"><dt>好感度</dt><dd><span class="favorability-display ${favorability.class}">${contact.好感度} (${favorability.text})</span></dd><dt>关系</dt><dd>${contact.关系.replace(/\{\{user\}\}/g, playerName)}</dd></dl></div><div class="detail-section"><h4 class="detail-section-title">事件回顾</h4><ul class="timeline">${eventHistoryHtml}</ul></div>`; document.querySelector('#contacts-panel .panel-body').classList.add('detail-active'); }
+    function renderHistoryList() { const listContainer = document.getElementById('history-list-view'); listContainer.innerHTML = ''; if (!gamedata.历史 || gamedata.历史.length === 0) { listContainer.innerHTML = '<li>无历史记录。</li>'; return; } const list = document.createElement('ul'); list.className = 'history-list'; [...gamedata.历史].reverse().forEach((entry, index) => { const originalIndex = gamedata.历史.length - 1 - index; const li = document.createElement('li'); li.className = 'history-list-item'; li.dataset.historyIndex = originalIndex; li.innerHTML = `<h3>记录 ${entry.章节} - ${entry.标题}</h3>`; list.appendChild(li); }); listContainer.appendChild(list); document.querySelector('#history-panel .panel-body').classList.remove('detail-active'); }
+    function renderHistoryDetail(index) { const entry = gamedata.历史[index]; if (!entry) return; const detailContainer = document.getElementById('history-detail-view'); detailContainer.innerHTML = `<div class="detail-header"><h3>记录 ${entry.章节} - ${entry.标题}</h3><button class="back-to-list-btn" id="back-to-history-list">← 返回</button></div><div class="detail-section"><p>${entry.内容}</p></div>`; document.querySelector('#history-panel .panel-body').classList.add('detail-active'); }
+    function renderBranches() { const toggleBtn = document.getElementById('branches-toggle-btn'); const choicesContainer = document.getElementById('branches-choices'); choicesContainer.innerHTML = ''; const branches = gamedata.分支选项; if (branches && branches.length > 0) { toggleBtn.classList.remove('hidden'); branches.forEach(branchText => { const button = document.createElement('button'); button.className = 'branch-option'; button.textContent = branchText; choicesContainer.appendChild(button); }); } else { toggleBtn.classList.add('hidden'); choicesContainer.classList.remove('active'); toggleBtn.classList.remove('active'); } }
+
+    // --- 4. 界面交互逻辑 (有改动) ---
+    const allPanels = document.querySelectorAll('.fullscreen-panel'); const navButtons = document.querySelectorAll('.nav-button'); const branchesToggleBtn = document.getElementById('branches-toggle-btn'); const branchesChoices = document.getElementById('branches-choices'); let activePanel = null; let activeNavButton = null;
+    function closeAllPanels() { if (activePanel) { activePanel.classList.remove('active'); activePanel = null; } if (activeNavButton) { activeNavButton.classList.remove('active'); activeNavButton = null; } }
+    function openPanel(panelId) { closeAllPanels(); const panelToOpen = document.getElementById(panelId); const navButton = document.querySelector(`.nav-button[data-panel="${panelId}"]`); if(panelToOpen) { panelToOpen.classList.add('active'); activePanel = panelToOpen; } if(navButton) { navButton.classList.add('active'); activeNavButton = navButton; } }
+    navButtons.forEach(button => { button.addEventListener('click', () => { const panelId = button.dataset.panel; if (activeNavButton === button) { closeAllPanels(); } else { if (panelId === 'contacts-panel') { renderContactsList(); } else if (panelId === 'history-panel') { renderHistoryList(); } openPanel(panelId); } }); });
+    document.querySelectorAll('.close-panel-btn').forEach(button => { button.addEventListener('click', closeAllPanels); });
+    branchesToggleBtn.addEventListener('click', () => { branchesChoices.classList.toggle('active'); branchesToggleBtn.classList.toggle('active'); });
+    document.querySelector('#backpack-panel .category-tabs').addEventListener('click', function(event) { const target = event.target; if (target.tagName !== 'BUTTON') return; this.querySelector('.active')?.classList.remove('active'); target.classList.add('active'); document.querySelector('#backpack-panel li.expanded')?.classList.remove('expanded'); filterBackpackItems(target.dataset.category); });
+    document.body.addEventListener('click', function(event) { const target = event.target; const inputEl = document.querySelector('.input-area input'); const contactItem = target.closest('.contact-list-item'); if (contactItem) { const contactId = contactItem.dataset.contactId; if (contactId) { renderContactDetails(contactId); } return; } if (target.id === 'back-to-contacts-list') { document.querySelector('#contacts-panel .panel-body').classList.remove('detail-active'); return; } const historyItem = target.closest('.history-list-item'); if (historyItem) { const index = parseInt(historyItem.dataset.historyIndex, 10); if (!isNaN(index)) { renderHistoryDetail(index); } return; } if (target.id === 'back-to-history-list') { document.querySelector('#history-panel .panel-body').classList.remove('detail-active'); return; } const branchOption = target.closest('.branch-option'); if (branchOption) { inputEl.value = branchOption.textContent; inputEl.focus(); branchesChoices.classList.remove('active'); branchesToggleBtn.classList.remove('active'); return; } const parentLi = target.closest('li'); if (!parentLi) return; if (target.id === 'fullscreen-toggle' || target.id === 'clear-history') { return; } if (parentLi.classList.contains('empty-slot') && parentLi.closest('#equipment-list')) { const slot = parentLi.dataset.slot; const category = slotToCategoryMap[slot]; if (category) { event.preventDefault(); openPanel('backpack-panel'); const categoryTabs = document.querySelector('#backpack-panel .category-tabs'); const targetTab = categoryTabs.querySelector(`button[data-category="${category}"]`); if (targetTab) { categoryTabs.querySelector('.active')?.classList.remove('active'); targetTab.classList.add('active'); filterBackpackItems(category); } } return; } if (target.matches('.action-button.equip')) { const backpackIndex = parseInt(parentLi.dataset.backpackIndex, 10); if (!isNaN(backpackIndex)) { updateGameState({ type: 'EQUIP_ITEM', payload: { backpackIndex: backpackIndex } }); } return; } if (target.matches('.action-button.unequip')) { const slot = parentLi.dataset.slot; if (slot) { updateGameState({ type: 'UNEQUIP_ITEM', payload: { slot: slot } }); } return; } if (target.matches('.action-button.use')) { const itemName = parentLi.dataset.id; inputEl.value += `{{user}}使用了${itemName}`; inputEl.focus(); closeAllPanels(); return; } const summary = target.closest('.item-summary'); if (summary) { const list = parentLi.closest('.item-list'); if (!list) return; if (!parentLi.classList.contains('expanded')) { list.querySelectorAll('li.expanded').forEach(li => li.classList.remove('expanded')); } parentLi.classList.toggle('expanded'); return; } const collapsibleHeader = target.closest('.collapsible-header'); if (collapsibleHeader) { const parentCollapsible = collapsibleHeader.closest('.detail-collapsible'); if (parentCollapsible) { parentCollapsible.classList.toggle('expanded'); } } });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAllPanels(); });
+    const fullscreenButton = document.getElementById('fullscreen-toggle');
+    function toggleFullscreen() { if (!document.fullscreenElement && !document.webkitFullscreenElement) { const element = document.documentElement; if (element.requestFullscreen) { element.requestFullscreen(); } else if (element.webkitRequestFullscreen) { element.webkitRequestFullscreen(); } } else { if (document.exitFullscreen) { document.exitFullscreen(); } else if (document.webkitExitFullscreen) { document.webkitExitFullscreen(); } } }
+    function updateFullscreenButtonText() { if (document.fullscreenElement || document.webkitFullscreenElement) { fullscreenButton.textContent = '退出全屏 (桌面端)'; } else { fullscreenButton.textContent = '切换全屏 (桌面端)'; } }
+    fullscreenButton.addEventListener('click', toggleFullscreen);
+    document.addEventListener('fullscreenchange', updateFullscreenButtonText);
+    document.addEventListener('webkitfullscreenchange', updateFullscreenButtonText);
+    document.getElementById('clear-history').addEventListener('click', () => { if(confirm("确定要清空所有内容记录吗？此操作不可逆。")) { alert('清空内容待实现'); } });
+
+    // --- 解析 generate() 返回文本的标签 (无改动) ---
+    let parsedResult = { gametxt: '', branches: '', sm: '', UpdateVariable: '' };
+    function extractTagContent(str, tag) {
+        const match = str.match(new RegExp(`<${tag}>([\\s\\S]*?)<\\/${tag}>`, 'i'));
+        return match ? match[1].trim() : '';
+    }
+    function parseGenerateResult(str) {
+        return {
+            gametxt: extractTagContent(str, 'gametxt'),
+            branches: extractTagContent(str, 'branches'),
+            sm: extractTagContent(str, 'sm'),
+            UpdateVariable: extractTagContent(str, 'UpdateVariable'),
+        };
+    }
+
+    // --- [MODIFIED] Send button -> call generate() and receive result ---
+    const sendBtn = document.querySelector('.send-btn');
+    const inputEl = document.querySelector('.input-area input');
+    sendBtn.addEventListener('click', async () => {
+        const text = inputEl.value;
+        if (typeof generate !== 'function') {
+            console.warn('generate 函数未定义');
+            return;
+        }
+        if (!text.trim()) { return; }
+
+        sendBtn.disabled = true;
+        sendBtn.textContent = '生成中...';
+        inputEl.disabled = true;
+
+        try {
+            let result = await generate({
+                user_input: text,
+            });
+
+            // 匹配从最后一个 <gametxt> 到 </UpdateVariable> 的内容
+            const match = result.match(/<gametxt>(?![\s\S]*<gametxt>)[\s\S]*?<\/UpdateVariable>/i);
+            if (match) {
+                result = match[0];
+            } else {
+                toastr.error('服务器返回的数据格式不完整，缺少必要标签。', '数据格式错误');
+                return;
+            }
+            console.log('generate 返回的正式内容:', result);
+            const tags = parseGenerateResult(result);
+            parsedResult = tags;
+            console.log('解析后的标签内容:', parsedResult);
+
+            let branchesArray = [];
+            if (parsedResult.branches) {
+                try {
+                    const parsed = JSON.parse(parsedResult.branches);
+                    if (Array.isArray(parsed)) { branchesArray = parsed; }
+                    else { console.error('<branches> 内容不是一个有效的数组:', parsedResult.branches); return ;}
+                } catch (e) {
+                    console.error('解析 <branches> 标签失败:', parsedResult.branches, e);
+                    toastr.error('服务器返回的分支选项格式错误，请检查控制台获取更多信息。', '分支标签解析错误');
+                    return ;
+                }
+            }
+            let summaryObject=null;
+            if (parsedResult.sm) {
+                try {
+                    summaryObject = JSON.parse(parsedResult.sm);
+
+                } catch (e) {
+                    console.error('解析 <sm> 标签失败:', parsedResult.sm, e);
+                    toastr.error('服务器返回的内容记录格式错误，请检查控制台获取更多信息。', '内容记录标签解析错误');
+                    return ;
+                    //gamedata.历史.push({ 章节: gamedata.历史.length + 1, 标题: '解析错误', 内容: parsedResult.sm });
+                }
+            }
+            // 更新 gamedata, 逻辑不变
+            gamedata.历史.push({
+                    章节: gamedata.历史.length + 1,
+                    标题: summaryObject.标题 || '无标题',
+                    内容: summaryObject.内容 || ''
+            });
+            gamedata.初始日志 = parsedResult.gametxt;
+            gamedata.udvar = parsedResult.UpdateVariable; // 假设udvar来自UpdateVariable标签
+            gamedata.分支选项 = branchesArray;
+            // 实装变量更新，调用mvu的接口
+            if (gamedata.udvar && gamedata.udvar.trim() !== '') {
+                await waitGlobalInitialized('Mvu');
+                old_data = Mvu.getMvuData({ type: 'message', message_id: 'latest' });
+                old_data.stat_data = gamedata
+                const new_data = await Mvu.parseMessage(gamedata.udvar, old_data);
+                await Mvu.replaceMvuData(new_data, { type: 'message', message_id: 'latest' });
+                const updated_data = Mvu.getMvuData({ type: 'message', message_id: 'latest' });
+                gamedata = updated_data.stat_data;
+            }
+            // --- MODIFIED: 统一调用 renderAll() 进行渲染, 逻辑更清晰 ---
+            renderAll();
+
+        } catch (err) {
+            console.error('调用 generate 函数时发生严重错误:', err);
+            toastr.error('与服务器通信时发生错误，请检查控制台获取更多信息。' + err.message, '通信错误');
+        } finally {
+            sendBtn.disabled = false;
+            sendBtn.textContent = '发送';
+            inputEl.disabled = false;
+            inputEl.value = '';
+            inputEl.focus();
+        }
+    });
+
+    // --- 5. 应用程序启动 (有改动) ---
+    document.addEventListener('DOMContentLoaded', () => {
+        // --- MODIFIED: 统一调用 renderAll 来初始化所有界面 ---
+        calculateCharacterAttributes();
+        renderAll();
+    });
+    </script>
+</body>
+</html>
+```

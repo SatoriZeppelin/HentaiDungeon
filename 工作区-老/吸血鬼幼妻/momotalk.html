@@ -1,0 +1,600 @@
+<div style="background-color: #EBF4FD; padding: 20px; border-radius: 10px; box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.2); font-family: 'Custom Font', Tahoma, Geneva, Verdana, sans-serif; position: relative; overflow: hidden;">
+    <div style="background-color: #F19DAA; padding: 5px; text-align: center; border-radius: 10px 10px 0 0; position: absolute; top: 0; left: 0; right: 0;">
+        <img src="https://files.catbox.moe/iwfus6.png" alt="Logo" style="max-width: 100%; width: 120px; margin: 0 auto; cursor: pointer;" class="logo">
+    </div>
+    <div style="padding-top: 60px; padding-bottom: 20px;" id="content">
+        正文
+    </div>
+    
+    <!-- 底部输入框 -->
+    <div style="background-color: #FFFFFF; border-top: 2px solid #E9ECEF; padding: 15px; border-radius: 0 0 10px 10px; margin-top: 20px; margin-left: -20px; margin-right: -20px; margin-bottom: -20px;">
+        <div style="display: flex; gap: 10px; align-items: center;">
+            <button onclick="toggleMenu()" style="background-color: transparent; border: none; padding: 8px; cursor: pointer; display: flex; flex-direction: column; justify-content: center; align-items: center; width: 40px; height: 40px;">
+                <div style="width: 20px; height: 2px; background-color: #666666; margin: 2px 0; transition: all 0.3s;"></div>
+                <div style="width: 20px; height: 2px; background-color: #666666; margin: 2px 0; transition: all 0.3s;"></div>
+                <div style="width: 20px; height: 2px; background-color: #666666; margin: 2px 0; transition: all 0.3s;"></div>
+            </button>
+            <input type="text" id="messageInput" placeholder="输入消息..." style="flex: 1; padding: 12px; border: 2px solid #E9ECEF; border-radius: 8px; font-size: 14px; outline: none; transition: border-color 0.3s;">
+            <button onclick="sendMessage()" style="background-color: #007BFF; color: white; border: none; padding: 12px 24px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: bold; transition: background-color 0.3s;">发送</button>
+        </div>
+    </div>
+</div>
+
+<style>
+@font-face {
+    font-family: 'Custom Font';
+    src: url('https://files.catbox.moe/k7q8m6.ttf') format('truetype');
+}
+.message-bubble {
+    position: relative;
+    background-color: #4F5A6C;
+    color: white;
+    padding: 8px;
+    border-radius: 10px;
+    display: inline-block;
+    max-width: 100%;
+    word-wrap: break-word;
+    margin-bottom: 3px;
+}
+
+.annotation {
+    position: relative;
+    display: inline-block;
+    cursor: pointer;
+}
+
+.annotation::after {
+    content: attr(data-annotation);
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 8px;
+    background-color: #2196F3;
+    color: white;
+    border-radius: 10px;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s, visibility 0.3s;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    width: 100%;
+    z-index: 1;
+    font-size: 14px;
+    text-align: center;
+    line-height: 1.6;
+}
+
+.annotation:hover::after {
+    opacity: 1;
+    visibility: visible;
+}
+
+@media screen and (max-width: 600px) {
+    .logo {
+        width: 100px;
+    }
+}
+.user-message-bubble {
+    position: relative;
+    background-color: #5C88C1;
+    color: white;
+    padding: 8px;
+    border-radius: 10px;
+    display: inline-block;
+    max-width: 100%;
+    word-wrap: break-word;
+    margin-bottom: 3px;
+}
+.user-message {
+    font-size: 14px;
+    line-height: 1.6;
+    word-wrap: break-word;
+}
+.message-bubble {
+    position: relative;
+    background-color: #4F5A6C;
+    color: white;
+    padding: 8px;
+    border-radius: 10px;
+    display: inline-block;
+    max-width: 100%;
+    word-wrap: break-word;
+    margin-bottom: 3px;
+}
+
+.bubble-tail {
+    position: absolute;
+    top: 5px;
+    left: -5px;
+    width: 0;
+    height: 0;
+    border-style: solid;
+    border-width: 0 8px 8px 0;
+    border-color: transparent #4F5A6C transparent transparent;
+    border-radius: 0 0 70% 0;
+    transform: rotate(20deg);
+}
+.logo {
+    transition: transform 0.2s;
+}
+
+.logo:active {
+    transform: scale(0.9);
+}
+.narrator-message {
+    font-size: 13px;
+    line-height: 1.4;
+    word-wrap: break-word;
+}
+.narrator-text {
+    position: relative;
+    display: inline-block;
+    cursor: pointer;
+}
+
+.narrator-text::after {
+    content: attr(data-annotation);
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 8px;
+    background-color: rgba(70, 81, 87, 0.8);
+    color: white;
+    border-radius: 10px;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s, visibility 0.3s;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    width: max-content;
+    max-width: 300px;
+    z-index: 1;
+    font-size: 12px;
+    text-align: center;
+    line-height: 1.4;
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+}
+
+.narrator-text:hover::after {
+    opacity: 1;
+    visibility: visible;
+}
+.user-bubble-tail {
+    position: absolute;
+    top: 5px;
+    right: -5px;
+    width: 0;
+    height: 0;
+    border-style: solid;
+    border-width: 0 0 8px 8px;
+    border-color: transparent transparent transparent #478CC2;
+    border-radius: 0 0 0 70%;
+    transform: rotate(-20deg);
+}
+
+.user-message {
+    font-size: 14px;
+    line-height: 1.6;
+    word-wrap: break-word;
+}
+
+.bond-event-bubble {
+    position: relative;
+    background-color: #FE92A4;
+    color: white;
+    padding: 10px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: transform 0.3s;
+}
+
+.bond-event-bubble:active {
+    transform: scale(0.95);
+}
+.bond-event-message {
+    font-size: 14px;
+    line-height: 1.6;
+    word-wrap: break-word;
+}
+
+.heart-shape {
+    position: absolute;
+    top: 50%;
+    right: 10px;
+    width: 50px;
+    height: 50px;
+    background-color: #FFD1DB;
+    transform: translate(0, -50%) rotate(-45deg);
+    z-index: 0;
+}
+
+.heart-shape:before,
+.heart-shape:after {
+    content: "";
+    position: absolute;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background-color: #FFD1DB;
+}
+
+.heart-shape:before {
+    top: -25px;
+    left: 0;
+}
+
+.heart-shape:after {
+    top: 0;
+    left: 25px;
+}
+
+.message-bubble-hikari {
+    position: relative;
+    background-color: #4F5A6C;
+    color: white;
+    padding: 8px;
+    border-radius: 10px;
+    display: inline-block;
+    max-width: 100%;
+    word-wrap: break-word;
+    margin-bottom: 3px;
+}
+
+.bubble-tail-hikari {
+    content: "";
+    position: absolute;
+    bottom: -5px;
+    left: 5px;
+    width: 0;
+    height: 0;
+    border-style: solid;
+    border-width: 8px 8px 0 0;
+    border-color: #4F5A6C transparent transparent transparent;
+    transform: rotate(10deg);
+}
+
+.bubble-tail-nozomi {
+    position: absolute;
+    top: -2px;
+    left: 0px;
+    width: 0;
+    height: 0;
+    border-style: solid;
+    border-width: 0 8px 8px 0;
+    border-color: transparent #4F5A6C transparent transparent;
+    border-radius: 0 0 70% 0;
+    transform: rotate(30deg);
+}
+</style>
+
+<script>
+// 普拉娜的表情映射
+const pranaEmotions = {
+    '平静': 'epj1rl.png',
+    '期待': 'qi5txm.png',
+    '挑眉': 'iyhelx.png',
+    '微笑': 'm3elzh.png',
+    '汗颜': '0rqtct.png',
+    '严肃': 'e8ak18.png',
+    '犹豫': '39wg1u.png',
+    '惊讶': 'jnnhni.png',
+    '训斥': '8wqmme.png',
+    '不乐': 'zx34s4.png',
+    '羞涩': 'u5hgyp.png',
+    '害羞': 'atnoj2.png',
+    '开心': '9g0cd7.png',
+    '高兴': 'megz3u.png',
+    '幸福': '57cnv6.png',
+    '生气': 'ts6one.png',
+    '恐吓': '1sprgm.png',
+    '脸红': 'xi761w.png',
+    '向正看': '572vfi.png',
+    '向左看': 'j0mvpd.png',
+    '向右看': 'ur3dfi.png',
+    '闭上眼睛': '1nq53g.png',
+    '难以启齿': 'l6acgy.png',
+    '睁大眼睛': 'iepoiv.png'
+};
+
+// 显示表情的函数
+function showEmotion(emotionName) {
+    const emotionFile = pranaEmotions[emotionName];
+    if (emotionFile) {
+        const imageUrl = `https://files.catbox.moe/${emotionFile}`;
+        console.log(`显示表情: ${emotionName} - ${imageUrl}`);
+        return imageUrl;
+    } else {
+        console.warn(`未找到表情: ${emotionName}`);
+        return null;
+    }
+}
+
+// 解析对话格式的函数
+function parseDialogue(input) {
+    // 匹配格式：<名字|表情|对话内容>
+    const dialogueMatch = input.match(/<([^|]+)\|([^|]+)\|([^>]+)>/);
+    
+    if (dialogueMatch) {
+        return {
+            type: 'dialogue',
+            name: dialogueMatch[1].trim(),
+            emotion: dialogueMatch[2].trim(),
+            content: dialogueMatch[3].trim()
+        };
+    }
+    
+    // 匹配格式：<{{user}}|对话内容>
+    const userMatch = input.match(/<\{\{user\}\}\|([^>]+)>/);
+    
+    if (userMatch) {
+        return {
+            type: 'dialogue',
+            name: '{{user}}',
+            emotion: '无',
+            content: userMatch[1].trim()
+        };
+    }
+    
+    // 匹配格式：<表情|表情名>
+    const emotionMatch = input.match(/<表情\|([^>]+)>/);
+    
+    if (emotionMatch) {
+        return {
+            type: 'emotion',
+            emotion: emotionMatch[1].trim()
+        };
+    }
+    
+    // 匹配格式：<旁白|内容>
+    const narratorMatch = input.match(/<旁白\|([^>]+)>/);
+    
+    if (narratorMatch) {
+        return {
+            type: 'narrator',
+            content: narratorMatch[1].trim()
+        };
+    }
+    
+    // 匹配格式：<角色名|对话内容> (两段式，适用于其他角色)
+    const twoPartMatch = input.match(/<([^|]+)\|([^>]+)>/);
+    
+    if (twoPartMatch) {
+        return {
+            type: 'dialogue',
+            name: twoPartMatch[1].trim(),
+            emotion: '无',
+            content: twoPartMatch[2].trim()
+        };
+    }
+    
+    // 如果不匹配格式，返回默认值
+    return {
+        type: 'dialogue',
+        name: '普拉娜',
+        emotion: '平静',
+        content: input.trim()
+    };
+}
+
+// 创建表情显示的函数
+function createEmotionDisplay(emotion) {
+    const avatarUrl = showEmotion(emotion);
+    
+    return `
+        <div style="margin-left: 60px; margin-bottom: 15px; margin-top: 15px;">
+            <img src="${avatarUrl}" alt="${emotion}" style="width: 50%; max-width: 10em; aspect-ratio: 1; border-radius: 15px; object-fit: cover; box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.2);">
+        </div>
+    `;
+}
+
+// 创建旁白显示的函数
+function createNarratorDisplay(content) {
+    const formattedContent = content
+        .replace(/\n/g, '<br>')
+        .replace(/ /g, '&nbsp;');
+    
+    return `
+        <div style="display: flex; justify-content: center; margin-bottom: 15px; margin-top: 15px;">
+            <div style="background-color: #DCE6E8; color: #465157; padding: 6px 10px; border-radius: 10px; width: 80%; text-align: center;">
+                <div class="narrator-message">
+                    ${formattedContent}
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+// 创建单个对话气泡的函数
+function createDialogueBubble(dialogue, showAvatar = true, showName = true) {
+    // 将换行符转换为HTML的<br>标签，并保持空格
+    const formattedContent = dialogue.content
+        .replace(/\n/g, '<br>')
+        .replace(/ /g, '&nbsp;');
+    
+    // 检查是否为用户消息
+    const isUser = dialogue.name === '{{user}}';
+    // 检查是否为普拉娜
+    const isPrana = dialogue.name === '普拉娜';
+    
+    if (isUser) {
+        // 用户消息：右对齐，蓝色背景
+        return `
+            <div style="display: flex; justify-content: flex-end; margin-bottom: 15px; margin-top: 15px;">
+                <div style="display: flex; flex-direction: column; max-width: calc(100% - 70px); align-items: flex-end;">
+                    ${showName ? `<div style="font-size: 12px; color: #666666; margin-bottom: 5px; font-weight: bold;">
+                        {{user}}
+                    </div>` : ''}
+                    <div style="display: inline-block; background-color: #5C88C1; color: white; padding: 5px; border-radius: 10px; box-shadow: 0px 2px 8px rgba(0, 0, 0, 0.1); line-height: 1.6; font-size: 14px; word-wrap: break-word; margin: 0; vertical-align: top;">
+                        ${formattedContent}
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+    
+    // 如果是其他角色（不是用户也不是普拉娜），空出头像位置
+    if (!isPrana) {
+        return `
+            <div style="display: flex; align-items: flex-start; gap: 10px; margin-bottom: 15px; margin-top: 15px;">
+                <div style="flex-shrink: 0; width: 50px; height: 50px;">
+                    <!-- 空出头像位置 -->
+                </div>
+                <div style="display: flex; flex-direction: column; max-width: calc(100% - 70px);">
+                    ${showName ? `<div style="font-size: 12px; color: #666666; margin-bottom: 5px; font-weight: bold;">
+                        ${dialogue.name}
+                    </div>` : ''}
+                    <div style="display: inline-block; background-color: #FFFFFF; color: #333333; padding: 5px; border-radius: 10px; box-shadow: 0px 2px 8px rgba(0, 0, 0, 0.1); line-height: 1.6; font-size: 14px; word-wrap: break-word; margin: 0; vertical-align: top;">
+                        ${formattedContent}
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+    
+    // 获取头像URL（普拉娜消息）
+    const avatarUrl = showEmotion(dialogue.emotion);
+    
+    // 根据是否显示头像来决定布局
+    if (showAvatar) {
+        return `
+            <div style="display: flex; align-items: flex-start; gap: 10px; margin-bottom: 15px; margin-top: 15px;">
+                <div style="flex-shrink: 0;">
+                    <img src="${avatarUrl}" alt="${dialogue.emotion}" style="width: 50px; height: 50px; border-radius: 50%; object-fit: cover; box-shadow: 0px 2px 6px rgba(0, 0, 0, 0.15);">
+                </div>
+                <div style="display: flex; flex-direction: column; max-width: calc(100% - 70px);">
+                    ${showName ? `<div style="font-size: 12px; color: #666666; margin-bottom: 5px; font-weight: bold;">
+                        ${dialogue.name}
+                    </div>` : ''}
+                    <div style="display: inline-block; background-color: #FFFFFF; color: #333333; padding: 5px; border-radius: 10px; box-shadow: 0px 2px 8px rgba(0, 0, 0, 0.1); line-height: 1.6; font-size: 14px; word-wrap: break-word; margin: 0; vertical-align: top;">
+                        ${formattedContent}
+                    </div>
+                </div>
+            </div>
+        `;
+    } else {
+        // 不显示头像时，只显示对话框，并添加左边距对齐
+        return `
+            <div style="margin-left: 60px; margin-bottom: 15px; margin-top: 5px;">
+                <div style="display: inline-block; background-color: #FFFFFF; color: #333333; padding: 5px; border-radius: 10px; box-shadow: 0px 2px 8px rgba(0, 0, 0, 0.1); line-height: 1.6; font-size: 14px; word-wrap: break-word; margin: 0; vertical-align: top; max-width: calc(100% - 70px);">
+                    ${formattedContent}
+                </div>
+            </div>
+        `;
+    }
+}
+
+// 定义全局的updateContent函数，支持多段对话
+window.updateContent = function(input) {
+    const contentElement = document.getElementById('content');
+    if (contentElement) {
+        // 按行分割输入内容
+        const lines = input.trim().split('\n');
+        let allDialogues = '';
+        let lastDialogue = null;
+        
+        // 处理每一行
+        lines.forEach(line => {
+            line = line.trim();
+            if (line) {
+                // 解析每行的内容格式
+                const parsed = parseDialogue(line);
+                
+                if (parsed.type === 'emotion') {
+                    // 如果是表情显示，创建表情显示
+                    allDialogues += createEmotionDisplay(parsed.emotion);
+                    // 表情显示不影响对话记录
+                } else if (parsed.type === 'narrator') {
+                    // 如果是旁白，创建旁白显示
+                    allDialogues += createNarratorDisplay(parsed.content);
+                    // 旁白影响对话记录，重置lastDialogue
+                    lastDialogue = null;
+                } else {
+                    // 如果是对话，按原逻辑处理
+                    const dialogue = parsed;
+                    
+                    // 判断是否需要显示头像和名字
+                    let showAvatar = true;
+                    let showName = true;
+                    
+                    if (lastDialogue && lastDialogue.type === 'dialogue') {
+                        // 如果名字和表情都相同，则不显示头像和名字
+                        if (lastDialogue.name === dialogue.name && lastDialogue.emotion === dialogue.emotion) {
+                            showAvatar = false;
+                            showName = false;
+                        }
+                        // 如果只有名字相同但表情不同，显示头像但不显示名字
+                        else if (lastDialogue.name === dialogue.name && lastDialogue.emotion !== dialogue.emotion) {
+                            showAvatar = true;
+                            showName = false;
+                        }
+                    }
+                    
+                    // 创建对话气泡并添加到总内容中
+                    allDialogues += createDialogueBubble(dialogue, showAvatar, showName);
+                    
+                    // 更新上一个对话记录
+                    lastDialogue = dialogue;
+                }
+            }
+        });
+        
+        contentElement.innerHTML = allDialogues;
+    }
+};
+
+// 发送消息功能
+function sendMessage() {
+    const input = document.getElementById('messageInput');
+    const message = input.value.trim();
+    
+    if (message) {
+        // 获取当前内容
+        const contentElement = document.getElementById('content');
+        const currentContent = contentElement.innerHTML;
+        
+        // 添加用户消息
+        const userMessage = `<{{user}}|${message}>`;
+        
+        // 重新渲染内容，添加新消息
+        const lines = [];
+        // 这里可以存储历史消息，现在简单地添加到当前内容
+        window.updateContent(getCurrentMessages() + '\n' + userMessage);
+        
+        // 清空输入框
+        input.value = '';
+    }
+}
+
+// 页面加载完成后显示示例内容
+document.addEventListener('DOMContentLoaded', function() {
+    window.updateContent(`
+<普拉娜|平静|老师，我来啦>
+<普拉娜|平静|老师，我来啦！！！！>
+<{{user}}|普拉娜？>
+<旁白|我喝了一口水>
+<普拉娜|平静|老师？>
+<表情|生气>
+<普拉娜|生气|老师，我是普拉娜啊>
+    `);
+    
+    // 添加回车键发送消息功能
+    const input = document.getElementById('messageInput');
+    input.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            sendMessage();
+        }
+    });
+    
+    // 输入框获得焦点时改变边框颜色
+    input.addEventListener('focus', function() {
+        this.style.borderColor = '#007BFF';
+    });
+    
+    input.addEventListener('blur', function() {
+        this.style.borderColor = '#E9ECEF';
+    });
+});
+</script>

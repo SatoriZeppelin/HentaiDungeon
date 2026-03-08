@@ -1,0 +1,126 @@
+    /* 加载界面 */
+    .loading-screen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: #000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      transition: opacity 1s ease-out, visibility 1s ease-out, transform 1s ease-out, filter 1s ease-out;
+      gap: 30px;
+      opacity: 1;
+      transform: scale(1);
+      filter: blur(0);
+    }
+
+    .loading-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: scale(1.1);
+      filter: blur(10px);
+    }
+
+    /* Logo */
+    .loading-logo {
+      max-width: 40%;
+      max-height: 200px;
+      object-fit: contain;
+    }
+
+    /* 托莉娜搬砖中文字 */
+    .loading-subtitle {
+      color: #fff;
+      font-size: clamp(20px, 4vw, 28px);
+      font-family: "Microsoft YaHei", "Noto Sans SC", "PingFang SC", sans-serif;
+      text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+      margin-top: -10px;
+    }
+
+    /* 加载条容器 */
+    .loading-progress {
+      width: 500px;
+      max-width: 80%;
+      height: 8px;
+      position: relative;
+      margin: 20px 0;
+      padding: 2px;
+      background: linear-gradient(145deg, var(--gold-1), var(--gold-3) 22%, var(--gold-5) 40%, var(--gold-2) 62%, var(--gold-4) 80%, var(--gold-1));
+      clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 10px 100%, 0 50%);
+      box-shadow:
+        0 0 10px rgba(212, 175, 55, 0.6),
+        inset 0 0 10px rgba(255, 255, 255, 0.1);
+    }
+
+    /* 凹槽边框（凹陷效果） */
+    .loading-progress-groove {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: calc(100% - 4px);
+      height: calc(100% - 4px);
+      background: rgba(0, 0, 0, 0.6);
+      clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 50%, calc(100% - 8px) 100%, 8px 100%, 0 50%);
+      box-shadow:
+        inset 0 2px 4px rgba(0, 0, 0, 0.8),
+        inset 0 -1px 2px rgba(0, 0, 0, 0.4),
+        0 1px 2px rgba(0, 0, 0, 0.3);
+    }
+
+    /* 加载条背景容器 */
+    .loading-progress-bg {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 50%, calc(100% - 8px) 100%, 8px 100%, 0 50%);
+    }
+
+    /* 加载条（完整宽度，通过遮罩控制显示） */
+    .loading-progress-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg,
+        #00ff00 0%,
+        #00ff00 33.33%,
+        #ffff00 33.33%,
+        #ffff00 66.66%,
+        #ff0000 66.66%,
+        #ff0000 100%);
+      background-size: 300% 100%;
+      background-position: 100% 0;
+      transition: background-position 0.3s ease;
+      clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 50%, calc(100% - 8px) 100%, 8px 100%, 0 50%);
+      box-shadow: 0 0 10px rgba(255, 255, 0, 0.4);
+    }
+
+    /* 遮罩层（控制加载条显示范围） */
+    .loading-progress-mask {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      clip-path: inset(0 100% 0 0);
+      transition: clip-path 0.3s ease;
+    }
+
+    /* 当前加载资源名称 */
+    .loading-resource-name {
+      color: #fff;
+      font-size: clamp(14px, 2.5vw, 18px);
+      font-family: "Microsoft YaHei", "Noto Sans SC", "PingFang SC", sans-serif;
+      text-shadow: 0 0 8px rgba(255, 255, 255, 0.5);
+      margin-top: 10px;
+      text-align: center;
+      min-height: 24px;
+    }

@@ -1,0 +1,2669 @@
+```html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>战术指挥中心 - 完整版</title>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --frame-gold: linear-gradient(145deg, #e6c27a, #b38b3d, #634d1a);
+            --gold-border: #8b7320;
+            --paper-bg: #e4d5b7;
+            --hp-red: #b32424;
+            --exp-blue: #2a6bb3;
+            --ap-glow: #d2691e;
+            --ink-black: #1a150e;
+            --sidebar-width: 100px;
+            --star-gold: #ffd700;
+            --star-empty: #4a4a4a;
+            --ornate-dark: #3d2b1f;
+            --ornate-gold: #c9a227;
+            --phase-player-start: #2d5a8a;
+            --phase-player-end: #1e3d5c;
+            --phase-enemy-start: #8a2d2d;
+            --phase-enemy-end: #5c1e1e;
+            --phase-enemy-action: #6b2222;
+            --phase-round: #4a3c8a;
+        }
+
+        * { box-sizing: border-box; }
+
+        html, body {
+            height: 100%;
+            width: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+        }
+        body {
+            background-color: #2a1f15;
+            color: var(--ink-black);
+            font-family: "Kaiti", "STKaiti", serif;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ========== 装饰性外框通用样式 ========== */
+        .ornate-frame {
+            position: relative;
+            background: linear-gradient(135deg, #4a3728 0%, #2d1f14 50%, #4a3728 100%);
+            border: 3px solid var(--ornate-dark);
+            box-shadow:
+                0 0 0 1px var(--ornate-gold),
+                0 0 0 4px var(--ornate-dark),
+                0 0 0 5px var(--ornate-gold),
+                0 0 20px rgba(0,0,0,0.7),
+                inset 0 0 40px rgba(0,0,0,0.4);
+            padding: 18px;
+        }
+
+        .ornate-frame::before {
+            content: '';
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            right: 8px;
+            bottom: 8px;
+            border: 1px solid rgba(201, 162, 39, 0.25);
+            pointer-events: none;
+        }
+
+        /* 四角镂空花纹 */
+        .corner-ornament {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .corner-ornament svg {
+            width: 100%;
+            height: 100%;
+            fill: var(--ornate-gold);
+            filter: drop-shadow(0 0 2px rgba(201, 162, 39, 0.4));
+        }
+
+        .corner-tl { top: -3px; left: -3px; }
+        .corner-tr { top: -3px; right: -3px; transform: scaleX(-1); }
+        .corner-bl { bottom: -3px; left: -3px; transform: scaleY(-1); }
+        .corner-br { bottom: -3px; right: -3px; transform: scale(-1, -1); }
+
+        /* 边缘装饰线 */
+        .edge-decoration {
+            position: absolute;
+            background: linear-gradient(90deg, transparent, var(--ornate-gold), transparent);
+            height: 1px;
+            pointer-events: none;
+        }
+
+        .edge-top { top: 15px; left: 55px; right: 55px; }
+        .edge-bottom { bottom: 15px; left: 55px; right: 55px; }
+
+        .edge-decoration.vertical {
+            width: 1px;
+            height: auto;
+            background: linear-gradient(180deg, transparent, var(--ornate-gold), transparent);
+        }
+
+        .edge-left { left: 15px; top: 55px; bottom: 55px; }
+        .edge-right { right: 15px; top: 55px; bottom: 55px; }
+
+        /* ========== 分隔装饰 ========== */
+        .section-divider {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 5px 0;
+            position: relative;
+        }
+
+        .divider-line {
+            flex: 1;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--ornate-gold) 20%, var(--ornate-gold) 80%, transparent);
+            position: relative;
+        }
+
+        .divider-line::before,
+        .divider-line::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 6px;
+            height: 6px;
+            background: var(--ornate-gold);
+            border-radius: 50%;
+        }
+
+        .divider-line::before { left: 15%; }
+        .divider-line::after { right: 15%; }
+
+        .divider-ornament {
+            width: 60px;
+            height: 30px;
+            margin: 0 15px;
+            fill: var(--ornate-gold);
+            filter: drop-shadow(0 0 4px rgba(201, 162, 39, 0.5));
+        }
+
+        /* ========== 正文区域 ========== */
+        .story-section {
+            position: relative;
+        }
+
+        .story-container {
+            width: 100%;
+            background: var(--frame-gold);
+            padding: 10px;
+            display: flex;
+            gap: 0;
+            border-radius: 6px;
+        }
+
+        .story-sidebar {
+            width: var(--sidebar-width);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            gap: 8px;
+            padding-top: 8px;
+            z-index: 500;
+        }
+
+        .story-side-btn {
+            width: 80px;
+            height: 45px;
+            border: 3px solid var(--gold-border);
+            border-radius: 10px;
+            background: #1a150e;
+            cursor: pointer;
+            overflow: hidden;
+            position: relative;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--paper-bg);
+            box-shadow: 0 3px 6px rgba(0,0,0,0.5);
+            font-size: 11px;
+            font-weight: bold;
+        }
+        .story-side-btn:hover {
+            transform: scale(1.1) translateX(8px);
+            box-shadow: 0 0 18px var(--ap-glow);
+            z-index: 10;
+        }
+        .story-side-btn.active {
+            border-color: #fff;
+            box-shadow: 0 0 22px var(--ap-glow);
+            transform: translateX(10px);
+        }
+        .story-side-btn span {
+            font-size: 10px;
+            text-align: center;
+        }
+
+        .sidebar-section-title {
+            color: var(--paper-bg);
+            font-size: 10px;
+            font-weight: bold;
+            text-align: center;
+            padding: 6px 0 3px 0;
+            border-top: 1px solid rgba(228,213,183,0.3);
+            margin-top: 4px;
+        }
+        .sidebar-section-title:first-child {
+            border-top: none;
+            margin-top: 0;
+        }
+
+        .story-panel {
+            flex: 1;
+            background: var(--paper-bg);
+            background-image: url("https://www.transparenttextures.com/patterns/paper-fibers.png");
+            border: 2px solid #5c4d10;
+            border-radius: 10px;
+            position: relative;
+            min-height: 450px;
+            overflow: hidden;
+        }
+
+        .story-content {
+            padding: 20px 25px;
+            line-height: 1.25;
+            text-align: justify;
+            overflow-y: auto;
+            min-height: 400px;
+            height: 100%;
+        }
+        .story-content::-webkit-scrollbar { width: 8px; }
+        .story-content::-webkit-scrollbar-track { background: rgba(0,0,0,0.05); border-radius: 4px; }
+        .story-content::-webkit-scrollbar-thumb { background: var(--gold-border); border-radius: 4px; }
+        .story-content::-webkit-scrollbar-thumb:hover { background: #a68b2a; }
+
+        .story-content.font-small { font-size: 14px; }
+        .story-content.font-medium { font-size: 16px; }
+        .story-content.font-large { font-size: 19px; }
+
+        .story-content.font-kaiti { font-family: "Kaiti", "STKaiti", "楷体", serif; }
+        .story-content.font-songti { font-family: "Songti", "STSong", "宋体", serif; }
+        .story-content.font-heiti { font-family: "Heiti", "STHeiti", "黑体", sans-serif; }
+        .story-content.font-fangsong { font-family: "FangSong", "STFangsong", "仿宋", serif; }
+        .story-content.font-yahei { font-family: "Microsoft YaHei", "微软雅黑", sans-serif; }
+
+        /* ========== 状态栏区域：占满视口、不溢出、无滚动条 ========== */
+        .battle-section {
+            position: relative;
+            flex: 1;
+            min-height: 0;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        .battle-section.ornate-frame {
+            padding: 10px;
+        }
+
+        .game-interface {
+            width: 100%;
+            flex: 1;
+            min-height: 0;
+            overflow: hidden;
+            background: var(--frame-gold);
+            position: relative;
+            display: flex;
+            padding: 10px;
+            border-radius: 6px;
+        }
+
+        .sidebar {
+            width: var(--sidebar-width);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 18px;
+            z-index: 500;
+        }
+
+        .side-btn {
+            width: 80px; height: 80px;
+            border: 3px solid var(--gold-border);
+            border-radius: 16px;
+            background: #1a150e;
+            cursor: pointer;
+            overflow: hidden;
+            position: relative;
+            transition: transform 0.35s cubic-bezier(0.25, 0.1, 0.25, 1), box-shadow 0.35s ease, border-color 0.3s ease;
+            display: flex; align-items: center; justify-content: center;
+            color: var(--paper-bg);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.5);
+        }
+        .side-btn:hover { transform: scale(1.08) translateX(8px); box-shadow: 0 0 22px var(--ap-glow); z-index: 10; }
+        .side-btn.active { border-color: #fff; box-shadow: 0 0 28px var(--ap-glow); transform: translateX(10px); }
+        .side-btn img { width: 100%; height: 100%; object-fit: cover; }
+        .side-btn.empty { opacity: 0.2; cursor: not-allowed; filter: grayscale(1); }
+        .side-btn span { font-size: 11px; position: absolute; bottom: 0; width: 100%; background: rgba(0,0,0,0.8); text-align: center; padding: 2px 0; }
+        .sidebar-toggle-btn { flex-shrink: 0; }
+        .sidebar-settings-btn { flex-shrink: 0; margin-top: 4px; }
+        .sidebar { position: relative; }
+        .sidebar-popup {
+            position: absolute;
+            left: 100%;
+            top: 50%;
+            transform: translateY(-50%);
+            margin-left: 12px;
+            border-radius: 18px;
+            background: var(--paper-bg);
+            background-image: url("https://www.transparenttextures.com/patterns/paper-fibers.png");
+            border: 3px solid var(--gold-border);
+            box-shadow: 0 8px 28px rgba(0,0,0,0.4);
+            padding: 12px;
+            z-index: 600;
+            display: none;
+        }
+        .sidebar-popup.open { display: block; }
+        .sidebar-char-popup .sidebar-popup-grid { display: flex; flex-direction: column; gap: 8px; align-items: center; }
+        .sidebar-char-popup .sidebar-popup-avatar { width: 80px; height: 80px; border-radius: 16px; border: 3px solid var(--gold-border); object-fit: cover; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; display: block; }
+        .sidebar-char-popup .sidebar-popup-avatar:hover { transform: scale(1.05); box-shadow: 0 0 14px var(--ap-glow); }
+        .sidebar-char-popup .sidebar-popup-avatar.empty { opacity: 0.35; cursor: not-allowed; filter: grayscale(0.8); }
+        .sidebar-misc-popup .sidebar-popup-list { display: flex; flex-direction: column; gap: 8px; align-items: center; }
+        .sidebar-misc-popup .sidebar-popup-item {
+            width: 80px; height: 80px;
+            border-radius: 16px;
+            border: 3px solid var(--gold-border);
+            background: #1a150e;
+            color: var(--paper-bg);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 11px;
+            transition: transform 0.2s, box-shadow 0.2s;
+            padding: 0;
+        }
+        .sidebar-misc-popup .sidebar-popup-item:hover { transform: scale(1.05); box-shadow: 0 0 18px var(--ap-glow); }
+        .sidebar-misc-popup .sidebar-popup-item i { flex-shrink: 0; }
+
+        .main-stage {
+            flex: 1;
+            background: var(--paper-bg);
+            background-image: url("https://www.transparenttextures.com/patterns/paper-fibers.png");
+            border: 2px solid #5c4d10;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border-radius: 10px;
+            height: 100%;
+        }
+        .main-stage-battle { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+        .main-stage-story { display: none; flex: 1; flex-direction: column; min-height: 0; overflow: hidden; }
+        .main-stage-story-text { flex: 0 0 80%; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
+        .main-stage-story-text .story-panel { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+        .main-stage-story-text .story-content { flex: 1; min-height: 0; overflow-y: auto; }
+        .main-stage-story-divider { flex-shrink: 0; height: 3px; background: linear-gradient(90deg, transparent, var(--gold-border) 15%, var(--gold-border) 85%, transparent); }
+        .main-stage-story-input { flex: 0 0 20%; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 12px; background: rgba(0,0,0,0.05); }
+        .main-stage-story-input-field { width: 100%; max-width: 560px; padding: 12px 20px; font-size: 16px; border: 2px solid var(--gold-border); border-radius: 10px; background: var(--paper-bg); color: var(--ink-black); font-family: inherit; outline: none; }
+        .main-stage-story-input-field::placeholder { color: #888; }
+        .main-stage-story-input-field:focus { border-color: #a68b2a; box-shadow: 0 0 0 3px rgba(139,115,32,0.2); }
+        /* 默认屏蔽正文区，只保留战斗区 */
+        .story-section { display: none !important; }
+        .section-divider { display: none !important; }
+        body.main-stage-story-mode .main-stage-battle { display: none !important; }
+        body.main-stage-story-mode .main-stage-story { display: flex !important; }
+
+        .battle-area { flex: 1; min-height: 0; padding: 20px; display: grid; grid-template-columns: 1fr auto 1fr; gap: 20px; align-items: center; }
+        .faction-grid { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 20px; min-height: 0; }
+
+        .battle-slot {
+            background: rgba(255,255,255,0.45);
+            border: 3px solid var(--gold-border);
+            padding: 12px;
+            box-shadow: inset 0 0 15px rgba(0,0,0,0.1);
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+        }
+        .slot-header { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
+        .slot-name { font-weight: bold; font-size: 16px; }
+        .slot-bar-wrap { height: 18px; background: #111; border-radius: 9px; position: relative; overflow: hidden; border: 1px solid #000; }
+        .slot-bar-fill { height: 100%; transition: width 0.8s ease-out; }
+        .slot-bar-text { position: absolute; width:100%; text-align:center; font-size:11px; color:#fff; line-height:18px; font-weight:bold; text-shadow:1px 1px #000; z-index: 2; }
+
+        /* 原始 .slot-body */
+        .slot-body {
+            flex: 1;
+            display: flex;
+            gap: 10px;
+            min-height: 0;
+            flex-direction: row;
+            align-items: stretch;
+        }
+
+        /* 原始 .portrait-mini */
+        .portrait-mini {
+            width: calc(50% - 5px);
+            height: auto;
+            min-height: 120px;
+            max-height: 200px;
+            border: 2px solid #4a3c1a;
+            object-fit: cover;
+            object-position: top center;
+            border-radius: 4px;
+            flex-shrink: 0;
+        }
+
+        /* 原始 .slot-content */
+        .slot-content {
+            width: calc(50% - 5px);
+            flex: none;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+
+        /* AP 球：数量=AP，未使用=蓝色，已使用=无色，黑边；底下为行动按钮 */
+        .ap-balls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center; flex: 1; min-height: 0; }
+        .ap-ball { width: 28px; height: 28px; border-radius: 50%; border: 2px solid #000; cursor: default; pointer-events: none; flex-shrink: 0; box-sizing: border-box; }
+        .ap-ball.unused { background: #2196f3; }
+        .ap-ball.used { background: rgba(255,255,255,0.6); }
+        .ap-action-row { flex-shrink: 0; margin-top: 8px; width: 100%; display: flex; justify-content: center; }
+        .ap-action-btn { padding: 6px 20px; font-size: 14px; font-weight: bold; border: 2px solid #000; border-radius: 8px; background: var(--gold-border); color: #1a150e; cursor: pointer; font-family: inherit; }
+        .ap-action-btn:hover { filter: brightness(1.1); }
+
+        .enemy-slot { background: rgba(255,255,255,0.45); border: 3px solid var(--gold-border); padding: 12px; box-shadow: inset 0 0 15px rgba(0,0,0,0.1); border-radius: 10px; display: flex; flex-direction: column; }
+        .enemy-slot.target-selectable { border-color: #e65100; box-shadow: 0 0 12px rgba(230,81,0,0.6); cursor: pointer; animation: target-pulse 1s ease-in-out infinite; }
+        @keyframes target-pulse { 50% { box-shadow: 0 0 18px rgba(230,81,0,0.9); } }
+        .enemy-header { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
+        .enemy-name-slot { font-weight: bold; font-size: 16px; color: var(--hp-red); }
+        /* 原始 .enemy-body */
+        .enemy-body {
+            flex: 1;
+            display: flex;
+            gap: 10px;
+            min-height: 0;
+            flex-direction: row;
+            align-items: stretch;
+        }
+        /* 原始 .enemy-buff-area */
+        .enemy-buff-area {
+            width: calc(50% - 5px);
+            flex: none;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            overflow-y: auto;
+            min-height: 0;
+        }
+        .enemy-buff-area::-webkit-scrollbar { width: 4px; }
+        .enemy-buff-area::-webkit-scrollbar-track { background: rgba(0,0,0,0.05); border-radius: 2px; }
+        .enemy-buff-area::-webkit-scrollbar-thumb { background: var(--gold-border); border-radius: 2px; }
+        .enemy-buff-item { background: linear-gradient(to right, rgba(139,0,0,0.08), transparent); border-left: 3px solid var(--hp-red); padding: 6px 8px; border-radius: 0 4px 4px 0; font-size: 11px; color: #5c3a21; }
+        .enemy-intent { padding: 8px 10px; background: rgba(179,36,36,0.08); border: 1px dashed var(--hp-red); border-radius: 6px; font-size: 13px; color: var(--hp-red); font-weight: bold; text-align: center; flex-shrink: 0; }
+
+        /* ===== 行动顺序栏 - 自适应宽度修改 ===== */
+
+        .turn-order-row {
+            padding: 10px 20px;
+            background: rgba(0,0,0,0.1);
+            border-top: 3px double var(--gold-border);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-shrink: 0;
+            flex-wrap: nowrap;
+        }
+
+        /* 覆盖内联样式，确保容器填满剩余空间 */
+        #turn-order-container {
+            display: flex !important;
+            gap: 10px !important;
+            flex: 1 1 0% !important;
+            min-width: 0 !important;
+        }
+
+        .order-slot {
+            flex: 1 1 0%;
+            min-width: 0;
+            background: linear-gradient(to bottom, rgba(255,255,255,0.8), rgba(228,213,183,0.5));
+            border: 2px solid var(--gold-border);
+            border-radius: 10px;
+            padding: 8px 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 2px 2px 8px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .order-num {
+            width: 28px;
+            height: 28px;
+            min-width: 28px;
+            background: var(--frame-gold);
+            color: #fff;
+            border: 2px solid #4a3c1a;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            font-weight: bold;
+            text-shadow: 1px 1px #000;
+            flex-shrink: 0;
+        }
+
+        .order-select {
+            flex: 1 1 0%;
+            min-width: 0;
+            width: 100%;
+            border: none;
+            font-family: "Kaiti", serif;
+            font-weight: bold;
+            font-size: 15px;
+            color: #4a3c1a;
+            cursor: pointer;
+            background: transparent;
+            outline: none;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* ========== 侧边抽屉 ========== */
+        .drawer-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: 0;
+            background: var(--paper-bg);
+            background-image: url("https://www.transparenttextures.com/patterns/paper-fibers.png");
+            z-index: 400;
+            transition: width 0.5s cubic-bezier(0.25, 0.1, 0.25, 1);
+            overflow: hidden;
+            box-shadow: 30px 0 70px rgba(0,0,0,0.5);
+            display: flex;
+            flex-direction: column;
+        }
+        .drawer-overlay::after { content: ''; position: absolute; top: 0; right: 0; width: 15px; height: 100%; background: linear-gradient(to right, transparent, rgba(0,0,0,0.1), #b38b3d, #634d1a); pointer-events: none; }
+        .drawer-overlay.open { width: 1380px; }
+
+        #drawer-content {
+            flex: 1;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        /* 调整后的三列布局 - 全部固定宽度 */
+        .char-detail-grid { display: grid; grid-template-columns: 340px 430px 430px; gap: 20px; padding: 20px; height: 100%; width: 1320px; box-sizing: border-box; overflow: hidden; }
+        .col-base { display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
+        .col-base::-webkit-scrollbar { width: 8px; }
+        .col-base::-webkit-scrollbar-track { background: rgba(0,0,0,0.05); border-radius: 4px; }
+        .col-base::-webkit-scrollbar-thumb { background: var(--gold-border); border-radius: 4px; }
+        .col-base::-webkit-scrollbar-thumb:hover { background: #a68b2a; }
+
+        /* 头像宽度不变，高度增加到480 */
+        .portrait-xl { width: 100%; height: 520px; border: 6px solid var(--gold-border); object-fit: cover; border-radius: 12px; box-shadow: 0 12px 25px rgba(0,0,0,0.4); flex-shrink: 0; }
+        .char-name-box { font-size: 2em; font-weight: bold; text-align: center; border-bottom: 3px double var(--gold-border); padding-bottom: 6px; flex-shrink: 0; }
+        .star-rating { display: flex; justify-content: center; align-items: flex-end; gap: 5px; padding: 6px 0; background: linear-gradient(to right, transparent, rgba(139,115,32,0.15), transparent); flex-shrink: 0; }
+        .star { transition: all 0.3s ease; filter: drop-shadow(0 0 2px rgba(0,0,0,0.3)); }
+        .star.small { width: 18px; height: 18px; }
+        .star.large { width: 28px; height: 28px; }
+        .star.filled { color: var(--star-gold); filter: drop-shadow(0 0 8px rgba(255,215,0,0.8)); animation: starGlow 2s ease-in-out infinite; }
+        .star.empty { color: var(--star-empty); opacity: 0.4; }
+        @keyframes starGlow { 0%, 100% { filter: drop-shadow(0 0 8px rgba(255,215,0,0.8)); } 50% { filter: drop-shadow(0 0 15px rgba(255,215,0,1)); } }
+        .char-outfit { text-align: center; font-size: 14px; color: #5c4d10; font-weight: bold; flex-shrink: 0; }
+        .status-bars { background: rgba(0,0,0,0.06); padding: 10px; border-radius: 8px; border: 1px solid rgba(0,0,0,0.1); flex-shrink: 0; }
+        .bar-row { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
+        .bar-row:last-child { margin-bottom: 0; }
+        .bar-label { font-size: 12px; font-weight: bold; color: #4a3c1a; min-width: 24px; text-align: center; }
+        .bar-wrap { flex: 1; height: 22px; background: #111; border-radius: 11px; position: relative; overflow: hidden; border: 1px solid #000; }
+        .bar-fill { height: 100%; transition: width 0.8s ease-out; }
+        .bar-text { position: absolute; width: 100%; text-align: center; font-size: 11px; color: #fff; line-height: 22px; z-index: 2; font-weight: bold; text-shadow: 1px 1px #000; }
+
+        .col-stats { display: flex; flex-direction: column; gap: 10px; overflow-y: auto; padding-right: 5px; }
+        .col-stats::-webkit-scrollbar { width: 8px; }
+        .col-stats::-webkit-scrollbar-track { background: rgba(0,0,0,0.05); border-radius: 4px; }
+        .col-stats::-webkit-scrollbar-thumb { background: var(--gold-border); border-radius: 4px; }
+        .col-stats::-webkit-scrollbar-thumb:hover { background: #a68b2a; }
+
+        .attr-list { display: flex; flex-direction: column; gap: 5px; flex-shrink: 0; }
+        .attr-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 12px; background: rgba(255,255,255,0.7); border: 1px solid var(--gold-border); border-radius: 5px; font-weight: bold; font-size: 13px; }
+        .attr-label { display: flex; align-items: center; gap: 6px; }
+        .skill-slots { display: flex; flex-direction: column; gap: 6px; }
+        .skill-card { background: rgba(255,255,255,0.5); border: 1px solid var(--gold-border); padding: 8px 10px; border-radius: 5px; }
+        .skill-name { font-weight: bold; font-size: 13px; color: #5c3a21; border-bottom: 1px solid rgba(139,115,32,0.3); display: flex; justify-content: space-between; margin-bottom: 3px; padding-bottom: 3px; }
+        .skill-desc { font-size: 11px; color: #555; line-height: 1.35; }
+
+        .col-extra { display: flex; flex-direction: column; gap: 10px; height: 100%; overflow: hidden; }
+        .relic-slots { display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; }
+        .relic-card { background: radial-gradient(circle at top left, #fff, #fdf5e6); border: 2px solid var(--gold-border); padding: 10px; border-radius: 6px; }
+        .relic-name { font-weight: bold; font-size: 14px; color: #8b4513; margin-bottom: 3px; }
+        .relic-effect { font-size: 11px; color: #555; }
+
+        .buff-container { flex: 1; background: rgba(0,0,0,0.03); border: 1px solid var(--gold-border); padding: 10px; border-radius: 8px; display: flex; flex-direction: column; gap: 6px; overflow-y: auto; min-height: 0; }
+        .buff-container::-webkit-scrollbar { width: 8px; }
+        .buff-container::-webkit-scrollbar-track { background: rgba(0,0,0,0.05); border-radius: 4px; }
+        .buff-container::-webkit-scrollbar-thumb { background: var(--gold-border); border-radius: 4px; }
+        .buff-container::-webkit-scrollbar-thumb:hover { background: #a68b2a; }
+        .buff-title { font-weight: bold; color: #2d5a27; font-size: 13px; padding-bottom: 5px; border-bottom: 1px solid rgba(45,90,39,0.2); flex-shrink: 0; }
+        .buff-item { background: linear-gradient(to right, #fff, #fafaf5); border-left: 4px solid #2d5a27; padding: 6px 10px; border-radius: 0 5px 5px 0; font-size: 11px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+        .buff-name { font-weight: bold; color: #2d5a27; margin-bottom: 2px; }
+        .buff-effect { color: #555; font-size: 10px; line-height: 1.3; }
+
+        /* ========== 战斗记录抽屉样式 ========== */
+        .battle-drawer-wrapper {
+            height: 100%;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .battle-drawer-header {
+            font-size: 26px;
+            font-weight: bold;
+            border-bottom: 3px solid var(--gold-border);
+            padding: 25px 35px 15px 35px;
+            flex-shrink: 0;
+            background: linear-gradient(to bottom, rgba(139,115,32,0.1), transparent);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #4a3c1a;
+            letter-spacing: 3px;
+        }
+        .settings-drawer-header {
+            justify-content: space-between;
+        }
+        .settings-fullscreen-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 44px;
+            height: 44px;
+            border: 2px solid var(--gold-border);
+            border-radius: 10px;
+            background: rgba(26,21,14,0.6);
+            color: #4a3c1a;
+            cursor: pointer;
+            transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.2s ease;
+        }
+        .settings-fullscreen-btn:hover {
+            background: rgba(139,115,32,0.2);
+            box-shadow: 0 2px 12px rgba(0,0,0,0.2);
+        }
+        .settings-fullscreen-btn:active { transform: scale(0.96); }
+
+        .drawer-close-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border: 2px solid var(--gold-border);
+            border-radius: 10px;
+            background: rgba(26,21,14,0.6);
+            color: #4a3c1a;
+            cursor: pointer;
+            transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.2s ease;
+            flex-shrink: 0;
+        }
+        .drawer-close-btn:hover {
+            background: rgba(179,36,36,0.25);
+            border-color: var(--hp-red);
+            color: var(--hp-red);
+            box-shadow: 0 2px 12px rgba(0,0,0,0.2);
+        }
+        .drawer-close-btn:active { transform: scale(0.96); }
+        .battle-drawer-header.with-close { justify-content: space-between; }
+        .map-header.with-close, .bag-header.with-close { display: flex; align-items: center; justify-content: space-between; }
+
+        .battle-drawer-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px 35px 35px 35px;
+            font-size: 14px;
+            line-height: 1.9;
+        }
+        .battle-drawer-content::-webkit-scrollbar { width: 8px; }
+        .battle-drawer-content::-webkit-scrollbar-track { background: rgba(0,0,0,0.05); border-radius: 4px; }
+        .battle-drawer-content::-webkit-scrollbar-thumb { background: var(--gold-border); border-radius: 4px; }
+        .battle-drawer-content::-webkit-scrollbar-thumb:hover { background: #a68b2a; }
+
+        /* 设置抽屉：与文本区左侧一致；字号/字体标题跟随文本区字号；按钮为上浮悬浮 */
+        .settings-drawer-section { margin-bottom: 24px; }
+        .settings-drawer-section:last-child { margin-bottom: 0; }
+        .settings-drawer-options { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+        .battle-drawer-content .sidebar-section-title { color: #4a3c1a; border-top-color: rgba(74,60,26,0.2); margin-top: 8px; padding-top: 8px; transition: font-size 0.3s ease; }
+        .battle-drawer-content .sidebar-section-title:first-child { border-top: none; margin-top: 0; padding-top: 0; }
+        .battle-drawer-content.settings-font-small .sidebar-section-title { font-size: 14px; }
+        .battle-drawer-content.settings-font-medium .sidebar-section-title { font-size: 16px; }
+        .battle-drawer-content.settings-font-large .sidebar-section-title { font-size: 19px; }
+        .battle-drawer-content .settings-drawer-options .story-side-btn { transition: transform 0.3s cubic-bezier(0.25, 0.1, 0.25, 1), box-shadow 0.3s ease, border-color 0.25s ease; }
+        .battle-drawer-content .settings-drawer-options .story-side-btn:hover { transform: translateY(-8px) scale(1.03); box-shadow: 0 8px 20px rgba(0,0,0,0.25); }
+        .battle-drawer-content .settings-drawer-options .story-side-btn.active { transform: translateY(-2px); }
+
+        /* 战斗阶段块样式 */
+        .phase-block {
+            margin-bottom: 15px;
+            border-radius: 10px;
+            overflow: hidden;
+            background: rgba(255,255,255,0.5);
+            border: 1px solid var(--gold-border);
+        }
+        .phase-title {
+            padding: 10px 15px;
+            font-weight: 700;
+            font-size: 16px;
+            letter-spacing: 2px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--gold-border);
+            border-left: 5px solid var(--gold-border);
+            background: linear-gradient(to right, rgba(139,115,32,0.25), transparent);
+        }
+        .phase-title-icon {
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+        .phase-content {
+            padding: 12px 15px;
+            font-size: 13px;
+            line-height: 1.8;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            color: #5c3a21;
+        }
+
+        .phase-player-start .phase-title { border-left-color: #4a8ecc; color: #2d5a8a; background: linear-gradient(to right, rgba(45,90,138,0.15), transparent); }
+        .phase-player-end .phase-title { border-left-color: #3a7ab5; color: #1e3d5c; background: linear-gradient(to right, rgba(30,61,92,0.15), transparent); }
+        .phase-enemy-start .phase-title { border-left-color: #cc4a4a; color: #8a2d2d; background: linear-gradient(to right, rgba(138,45,45,0.15), transparent); }
+        .phase-enemy-action .phase-title { border-left-color: #b53a3a; color: #6b2222; background: linear-gradient(to right, rgba(107,34,34,0.15), transparent); }
+        .phase-enemy-end .phase-title { border-left-color: #a03030; color: #5c1e1e; background: linear-gradient(to right, rgba(92,30,30,0.15), transparent); }
+        .phase-round .phase-title { border-left-color: #8a7acc; color: #4a3c8a; background: linear-gradient(to right, rgba(74,60,138,0.15), transparent); }
+
+        .phase-player-start .phase-content { border-left: 3px solid rgba(74,142,204,0.5); margin-left: 5px; padding-left: 12px; }
+        .phase-player-end .phase-content { border-left: 3px solid rgba(58,122,181,0.5); margin-left: 5px; padding-left: 12px; }
+        .phase-enemy-start .phase-content { border-left: 3px solid rgba(204,74,74,0.5); margin-left: 5px; padding-left: 12px; }
+        .phase-enemy-action .phase-content { border-left: 3px solid rgba(181,58,58,0.5); margin-left: 5px; padding-left: 12px; }
+        .phase-enemy-end .phase-content { border-left: 3px solid rgba(160,48,48,0.5); margin-left: 5px; padding-left: 12px; }
+        .phase-round .phase-content { border-left: 3px solid rgba(138,122,204,0.5); margin-left: 5px; padding-left: 12px; }
+
+        .char-name { font-weight: bold; color: #2e7d32; }
+        .enemy-name { font-weight: bold; color: var(--hp-red); }
+
+        .map-wrapper { padding: 15px; height: 100%; width: 100%; display: flex; flex-direction: column; overflow: hidden; }
+        .map-header { font-size: 28px; font-weight: bold; margin-bottom: 25px; text-align: center; color: #4a3c1a; letter-spacing: 5px; flex-shrink: 0; }
+        .map-grid-16 { display: grid; grid-template-columns: repeat(16, 1fr); grid-template-rows: repeat(3, 140px); gap: 15px; align-items: center; flex: 1; overflow-y: auto; }
+        .map-grid-16::-webkit-scrollbar { width: 8px; }
+        .map-grid-16::-webkit-scrollbar-track { background: rgba(0,0,0,0.05); border-radius: 4px; }
+        .map-grid-16::-webkit-scrollbar-thumb { background: var(--gold-border); border-radius: 4px; }
+        .map-grid-16::-webkit-scrollbar-thumb:hover { background: #a68b2a; }
+
+        .node-circle { width: 57.5px; height: 57.5px; border: 3px solid var(--ink-black); border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.4); cursor: pointer; transition: 0.3s; position: relative; }
+        .node-circle:hover { transform: scale(1.15); background: #fff; z-index: 10; }
+        .node-circle.current { background: var(--ink-black) !important; color: white !important; transform: scale(1.3); box-shadow: 0 0 25px var(--ap-glow); }
+        .node-circle.reachable { border-color: var(--ap-glow); border-width: 4px; animation: nodePulse 2s infinite; }
+        .node-circle.passed { opacity: 0.35; filter: grayscale(0.8); cursor: not-allowed; pointer-events: none; }
+        .node-circle.future { cursor: not-allowed; pointer-events: none; }
+        .node-type-label { position: absolute; bottom: -25px; font-size: 10px; white-space: nowrap; color: #5c4d10; font-weight: bold; }
+        .map-legend { display: flex; gap: 20px; justify-content: center; padding: 15px; background: rgba(0,0,0,0.05); border-radius: 10px; margin-top: 35px; flex-shrink: 0; flex-wrap: wrap; }
+        .legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: bold; }
+        @keyframes nodePulse { 0% { box-shadow: 0 0 0 0 rgba(210,105,30,0.7); } 70% { box-shadow: 0 0 0 12px rgba(210,105,30,0); } 100% { box-shadow: 0 0 0 0 rgba(210,105,30,0); } }
+
+        .bag-wrapper {
+            height: 100%;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .bag-header {
+            font-size: 26px;
+            font-weight: bold;
+            border-bottom: 3px solid var(--gold-border);
+            padding: 25px 35px 15px 35px;
+            flex-shrink: 0;
+        }
+
+        .bag-list {
+            flex: 1;
+            padding: 15px 35px 35px 35px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            overflow-y: auto;
+        }
+        .bag-list::-webkit-scrollbar { width: 8px; }
+        .bag-list::-webkit-scrollbar-track { background: rgba(0,0,0,0.05); border-radius: 4px; }
+        .bag-list::-webkit-scrollbar-thumb { background: var(--gold-border); border-radius: 4px; }
+        .bag-list::-webkit-scrollbar-thumb:hover { background: #a68b2a; }
+
+        .bag-row { background: rgba(255,255,255,0.6); border: 1px solid var(--gold-border); padding: 15px 25px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; font-size: 16px; flex-shrink: 0; }
+
+        .bottom-ctrl { height: 100px; border-top: 2px solid var(--gold-border); display: flex; align-items: center; justify-content: space-between; padding: 0 60px; flex-shrink: 0; }
+        .turn-info-btn { font-size: 26px; font-weight: bold; color: #4a3c1a; cursor: pointer; padding: 8px 20px; border: 2px solid transparent; border-radius: 8px; transition: all 0.3s; background: transparent; }
+        .turn-info-btn:hover { background: rgba(139,115,32,0.15); border-color: var(--gold-border); }
+        .confirm-btn { background: var(--frame-gold); padding: 14px 140px; font-size: 2em; font-weight: bold; color: #fff; border: 4px solid #4a3c1a; cursor: pointer; text-shadow: 1px 1px 2px #000; box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+
+        .action-popup { position: fixed; background: #1a150e; color: #e4d5b7; border: 2px solid #c5b358; z-index: 2000; display: none; min-width: 200px; box-shadow: 5px 5px 30px #000; }
+        .action-opt { padding: 14px 20px; cursor: pointer; border-bottom: 1px solid #333; font-size: 15px; }
+        .action-opt:hover { background: #c5b358; color: #000; }
+        .action-opt.disabled { opacity: 0.4; cursor: not-allowed; text-decoration: line-through; }
+        .action-opt.disabled:hover { background: transparent; color: #e4d5b7; }
+        /* ========== 响应式移动端适配 ========== */
+
+        /* --- ≤1440px 大平板/小桌面 --- */
+        @media (max-width: 1440px) {
+            .drawer-overlay.open { width: calc(100% - 2px); }
+            .char-detail-grid { grid-template-columns: 280px 1fr 1fr; width: 100%; }
+            .map-wrapper { width: 100%; }
+            .bag-wrapper { width: 100%; }
+            .battle-drawer-wrapper { width: 100%; }
+        }
+
+        /* --- ≤1024px 平板竖屏 --- */
+        @media (max-width: 1024px) {
+            .game-interface { height: auto; min-height: 700px; }
+            .char-detail-grid { grid-template-columns: 240px 1fr; width: 100%; }
+            .col-extra { grid-column: 1 / -1; }
+            .portrait-xl { height: 400px; }
+            .confirm-btn { padding: 14px 80px; font-size: 1.6em; }
+            .map-grid-16 {
+                grid-template-columns: repeat(16, 65px);
+                grid-template-rows: repeat(3, 110px);
+                overflow-x: auto;
+                padding-bottom: 30px;
+            }
+            .node-circle { width: 48px; height: 48px; }
+        }
+
+        /* --- ≤768px 手机横屏/小平板（主要重排断点） --- */
+        @media (max-width: 768px) {
+            body { padding: 6px; gap: 10px; }
+
+            .ornate-frame { padding: 8px; border-width: 2px; }
+            .ornate-frame::before { top: 5px; left: 5px; right: 5px; bottom: 5px; }
+            .corner-ornament { width: 28px; height: 28px; }
+            .edge-top, .edge-bottom { left: 32px; right: 32px; }
+            .edge-left, .edge-right { top: 32px; bottom: 32px; }
+            .section-divider { padding: 3px 0; }
+            .divider-ornament { width: 40px; height: 20px; margin: 0 8px; }
+
+            /* 正文区域 */
+            .story-container { flex-direction: column; gap: 0; }
+            .story-sidebar {
+                width: 100%;
+                flex-direction: row;
+                flex-wrap: wrap;
+                justify-content: center;
+                align-items: center;
+                padding: 6px 4px;
+                gap: 4px;
+            }
+            .sidebar-section-title {
+                width: auto; border-top: none;
+                border-left: 1px solid rgba(228,213,183,0.3);
+                margin-top: 0; padding: 2px 8px; font-size: 9px;
+            }
+            .sidebar-section-title:first-child { border-left: none; }
+            .story-side-btn { width: 46px; height: 30px; font-size: 9px; border-radius: 6px; border-width: 2px; }
+            .story-side-btn:hover { transform: scale(1.05) translateX(0); }
+            .story-side-btn.active { transform: none; }
+            .story-side-btn span { font-size: 9px; }
+            .story-panel { min-height: 320px; }
+            .story-content { padding: 14px 16px; min-height: 300px; }
+
+            /* 状态栏主框架 */
+            .game-interface {
+                flex-direction: column;
+                height: auto;
+                min-height: auto;
+                padding: 8px;
+            }
+            .sidebar {
+                width: 100%;
+                flex-direction: row;
+                justify-content: center;
+                flex-wrap: wrap;
+                gap: 6px;
+                padding: 6px 0;
+            }
+            .side-btn {
+                width: 50px; height: 50px;
+                border-radius: 10px; border-width: 2px;
+                box-shadow: 0 3px 6px rgba(0,0,0,0.4);
+            }
+            .side-btn:hover { transform: scale(1.08) translateX(0); }
+            .side-btn.active { transform: none; box-shadow: 0 0 15px var(--ap-glow); }
+            .side-btn span { font-size: 8px; padding: 1px 0; }
+            .sidebar-settings-btn { margin-top: 0; }
+            .main-stage { border-radius: 8px; }
+
+            /* 战斗区 */
+            .battle-area {
+                grid-template-columns: 1fr;
+                gap: 8px;
+                padding: 8px;
+            }
+            .battle-area > div:nth-child(2) {
+                display: flex; justify-content: center; padding: 4px 0;
+            }
+            .battle-area > div:nth-child(2) i { width: 36px !important; height: 36px !important; }
+
+            .faction-grid {
+                grid-template-columns: 1fr 1fr;
+                grid-template-rows: auto auto;
+                height: auto;
+                gap: 8px;
+            }
+
+            .battle-slot, .enemy-slot {
+                padding: 8px; border-radius: 8px; border-width: 2px;
+            }
+            .slot-header { margin-bottom: 4px; }
+            .slot-name { font-size: 13px; }
+            .slot-bar-wrap { height: 14px; }
+            .slot-bar-text { font-size: 9px; line-height: 14px; }
+
+            /* ★ 核心修改：战斗槽内保持横排，头像固定为血条宽度的一半 */
+            .slot-body {
+                gap: 6px;
+                flex-direction: row;
+                align-items: stretch;
+            }
+            .portrait-mini {
+                width: calc(50% - 3px);
+                height: auto;
+                min-height: 80px;
+                max-height: 130px;
+                object-fit: cover;
+                object-position: top center;
+                border-radius: 4px;
+                flex-shrink: 0;
+            }
+            .slot-content {
+                width: calc(50% - 3px);
+                flex: none;
+            }
+
+            /* 敌人槽同理保持横排 */
+            .enemy-body {
+                gap: 6px;
+                flex-direction: row;
+                align-items: stretch;
+            }
+            .enemy-body .portrait-mini {
+                width: calc(50% - 3px);
+                height: auto;
+                min-height: 80px;
+                max-height: 130px;
+            }
+            .enemy-buff-area {
+                width: calc(50% - 3px);
+                flex: none;
+            }
+
+            /* AP球 */
+            .ap-balls { gap: 4px; }
+            .ap-ball { width: 24px; height: 24px; }
+            .ap-action-btn { padding: 5px 16px; font-size: 13px; }
+
+            .enemy-name-slot { font-size: 13px; }
+            .enemy-buff-item { padding: 4px 6px; font-size: 10px; }
+            .enemy-intent { padding: 5px 6px; font-size: 11px; }
+
+            /* 回合顺序条 */
+            .turn-order-row {
+                padding: 8px 10px;
+                gap: 6px;
+                flex-wrap: wrap;
+            }
+            .turn-order-row > div:first-child {
+                font-size: 13px; width: 100%; text-align: center;
+            }
+            #turn-order-container {
+                display: grid !important;
+                grid-template-columns: 1fr 1fr;
+                gap: 6px;
+                width: 100%;
+            }
+            .order-slot { padding: 6px 8px; gap: 6px; border-radius: 6px; }
+            .order-num { width: 22px; height: 22px; font-size: 11px; }
+            .order-select { font-size: 12px; min-height: 28px; }
+
+            /* 底部控制栏 */
+            .bottom-ctrl {
+                height: auto;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 8px;
+                padding: 10px 12px;
+            }
+            .turn-info-btn {
+                font-size: 14px; padding: 8px 12px;
+                text-align: center; width: 100%;
+                border: 1px solid var(--gold-border);
+                border-radius: 6px;
+            }
+            #gold-display { font-size: 16px; text-align: center; }
+            .confirm-btn {
+                padding: 12px 0; font-size: 1.3em;
+                border-width: 3px; width: 100%; text-align: center;
+            }
+
+            /* 抽屉面板 */
+            .drawer-overlay.open { width: 100%; }
+
+            /* ★ 核心修改：角色详情抽屉 - 保持全身比例 */
+            .char-detail-grid {
+                grid-template-columns: 1fr;
+                width: 100%; height: auto;
+                padding: 12px; gap: 12px;
+                overflow-y: auto;
+            }
+            .col-base { overflow-y: visible; }
+            .portrait-xl {
+                width: 100%;
+                height: auto;
+                aspect-ratio: 2 / 3;
+                max-height: 70vh;
+                border-width: 4px; border-radius: 8px;
+                object-fit: cover;
+                object-position: top center;
+            }
+            .char-name-box { font-size: 1.5em; }
+            .star-rating { gap: 3px; }
+            .star.small { width: 14px; height: 14px; }
+            .star.large { width: 22px; height: 22px; }
+            .status-bars { padding: 8px; }
+            .bar-row { gap: 4px; margin-bottom: 6px; }
+            .bar-label { font-size: 11px; min-width: 20px; }
+            .bar-wrap { height: 18px; }
+            .bar-text { font-size: 10px; line-height: 18px; }
+
+            .col-stats { overflow-y: visible; padding-right: 0; }
+            .attr-row { padding: 4px 10px; font-size: 12px; }
+            .skill-card { padding: 6px 8px; }
+            .skill-name { font-size: 12px; }
+            .skill-desc { font-size: 10px; }
+            .col-extra { overflow: visible; }
+            .relic-card { padding: 8px; }
+            .relic-name { font-size: 12px; }
+            .relic-effect { font-size: 10px; }
+            .buff-container { min-height: 100px; }
+
+            .battle-drawer-header { padding: 15px 16px 10px; font-size: 20px; gap: 8px; letter-spacing: 2px; }
+            .battle-drawer-content { padding: 10px 16px 16px; font-size: 13px; line-height: 1.7; }
+            .phase-title { padding: 8px 10px; font-size: 14px; gap: 6px; }
+            .phase-title-icon { font-size: 15px; }
+            .phase-content { padding: 8px 10px; font-size: 12px; line-height: 1.7; }
+
+            .map-header { font-size: 20px; margin-bottom: 15px; letter-spacing: 3px; }
+            .map-grid-16 {
+                grid-template-columns: repeat(16, 56px);
+                grid-template-rows: repeat(3, 90px);
+                gap: 6px; overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                padding-bottom: 28px;
+            }
+            .node-circle { width: 40px; height: 40px; border-width: 2px; }
+            .node-circle.current { transform: scale(1.2); }
+            .node-type-label { font-size: 8px; bottom: -20px; }
+            .map-legend { gap: 8px; padding: 10px; margin-top: 20px; flex-wrap: wrap; }
+            .legend-item { font-size: 10px; gap: 3px; }
+
+            .bag-header { padding: 15px 16px 10px; font-size: 20px; }
+            .bag-list { padding: 10px 16px 16px; gap: 8px; }
+            .bag-row { padding: 10px 14px; font-size: 13px; border-radius: 6px; flex-wrap: wrap; gap: 6px; }
+
+            .action-popup { min-width: 170px; max-width: 85vw; }
+            .action-opt { padding: 12px 16px; font-size: 14px; }
+        }
+
+        /* --- ≤480px 手机竖屏 --- */
+        @media (max-width: 480px) {
+            body { padding: 4px; gap: 6px; }
+
+            .ornate-frame { padding: 5px; }
+            .ornate-frame::before { display: none; }
+            .corner-ornament { width: 18px; height: 18px; }
+            .edge-decoration { display: none; }
+
+            .story-content { padding: 10px 12px; min-height: 250px; }
+            .story-content.font-small { font-size: 13px; }
+            .story-content.font-medium { font-size: 15px; }
+            .story-content.font-large { font-size: 17px; }
+            .story-side-btn { width: 38px; height: 26px; border-radius: 4px; }
+
+            .game-interface { padding: 5px; }
+            .side-btn { width: 42px; height: 42px; border-radius: 8px; }
+            .sidebar-settings-btn { margin-top: 0; }
+
+            .faction-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 6px;
+            }
+
+            .battle-slot, .enemy-slot { padding: 6px; }
+
+            /* ★ 保持横排布局，头像占血条一半宽度 */
+            .slot-body {
+                flex-direction: row;
+                gap: 4px;
+            }
+            .portrait-mini {
+                width: calc(50% - 2px);
+                height: auto;
+                min-height: 65px;
+                max-height: 110px;
+                object-position: top center;
+            }
+            .slot-content {
+                width: calc(50% - 2px);
+                flex: none;
+            }
+
+            .enemy-body {
+                flex-direction: row;
+                gap: 4px;
+            }
+            .enemy-body .portrait-mini {
+                width: calc(50% - 2px);
+                height: auto;
+                min-height: 65px;
+                max-height: 110px;
+            }
+            .enemy-buff-area {
+                width: calc(50% - 2px);
+                flex: none;
+            }
+
+            .slot-name { font-size: 11px; }
+            .slot-bar-wrap { height: 12px; }
+            .slot-bar-text { font-size: 8px; line-height: 12px; }
+            .enemy-name-slot { font-size: 11px; }
+
+            .ap-slot { font-size: 9px; min-height: 28px; }
+            .target-sel { font-size: 6px; max-width: 55%; }
+
+            .enemy-buff-item { padding: 3px 5px; font-size: 9px; border-left-width: 2px; }
+            .enemy-intent { padding: 4px 5px; font-size: 9px; }
+
+            /* 回合顺序 */
+            #turn-order-container {
+                grid-template-columns: 1fr 1fr !important;
+                gap: 4px !important;
+            }
+            .order-slot { padding: 4px 6px; gap: 4px; }
+            .order-num { width: 18px; height: 18px; font-size: 10px; border-width: 1px; }
+            .order-select { font-size: 10px; min-height: 26px; }
+
+            /* 底部控制 */
+            .bottom-ctrl { padding: 8px; gap: 6px; }
+            .turn-info-btn { font-size: 12px; padding: 6px 8px; }
+            #gold-display { font-size: 14px; }
+            .confirm-btn { padding: 10px 0; font-size: 1.1em; border-width: 2px; }
+
+            /* ★ 角色详情：用 aspect-ratio 保持全身比例 */
+            .char-detail-grid { padding: 8px; gap: 8px; }
+            .portrait-xl {
+                width: 100%;
+                height: auto;
+                aspect-ratio: 2 / 3;
+                max-height: 65vh;
+                border-width: 3px;
+                object-fit: cover;
+                object-position: top center;
+            }
+            .char-name-box { font-size: 1.3em; padding-bottom: 4px; }
+            .char-outfit { font-size: 12px; }
+            .attr-row { padding: 3px 8px; font-size: 11px; }
+            .skill-name { font-size: 11px; }
+            .skill-desc { font-size: 9px; }
+            .relic-name { font-size: 11px; }
+            .relic-effect { font-size: 9px; }
+            .buff-title { font-size: 11px; }
+            .buff-name { font-size: 10px; }
+            .buff-effect { font-size: 9px; }
+
+            .battle-drawer-header { font-size: 17px; padding: 12px 12px 8px; }
+            .battle-drawer-content { padding: 8px 12px 12px; font-size: 12px; }
+            .phase-title { font-size: 12px; padding: 6px 8px; border-left-width: 3px; }
+            .phase-content { font-size: 11px; padding: 6px 8px; }
+
+            .map-header { font-size: 17px; margin-bottom: 10px; }
+            .map-grid-16 {
+                grid-template-columns: repeat(16, 48px);
+                grid-template-rows: repeat(3, 76px);
+                gap: 4px;
+            }
+            .node-circle { width: 34px; height: 34px; }
+            .node-type-label { font-size: 7px; bottom: -17px; }
+            .map-legend { gap: 6px; padding: 8px; margin-top: 12px; }
+            .legend-item { font-size: 9px; }
+
+            .bag-header { font-size: 17px; padding: 12px 12px 8px; }
+            .bag-row { padding: 8px 10px; font-size: 12px; }
+
+            .action-popup { min-width: 150px; }
+            .action-opt { padding: 10px 12px; font-size: 13px; }
+        }
+
+        /* --- ≤360px 超小屏幕 --- */
+        @media (max-width: 360px) {
+            .ornate-frame { padding: 3px; border-width: 1px; box-shadow: 0 0 0 1px var(--ornate-gold), 0 0 10px rgba(0,0,0,0.5); }
+            .corner-ornament { display: none; }
+
+            .story-side-btn { width: 32px; height: 22px; font-size: 8px; border-width: 1px; }
+            .story-content { padding: 8px 10px; }
+
+            .side-btn { width: 36px; height: 36px; }
+            .sidebar-settings-btn { margin-top: 0; }
+            .battle-area { padding: 4px; }
+            .faction-grid { gap: 4px; }
+            .battle-slot, .enemy-slot { padding: 4px; border-width: 1px; }
+
+            /* ★ 超小屏也保持横排，头像占一半 */
+            .slot-body { flex-direction: row; gap: 3px; }
+            .portrait-mini {
+                width: calc(50% - 2px);
+                min-height: 55px;
+                max-height: 90px;
+            }
+            .slot-content { width: calc(50% - 2px); flex: none; }
+
+            .enemy-body { flex-direction: row; gap: 3px; }
+            .enemy-body .portrait-mini {
+                width: calc(50% - 2px);
+                min-height: 55px;
+                max-height: 90px;
+            }
+            .enemy-buff-area { width: calc(50% - 2px); flex: none; }
+
+            .ap-ball { width: 20px; height: 20px; }
+
+            .turn-order-row { padding: 5px 6px; }
+            #turn-order-container { gap: 3px !important; }
+            .order-slot { padding: 3px 4px; }
+            .order-num { width: 16px; height: 16px; font-size: 9px; }
+            .order-select { font-size: 9px; min-height: 22px; }
+
+            .bottom-ctrl { padding: 5px 4px; gap: 4px; }
+            .turn-info-btn { font-size: 10px; padding: 4px 6px; }
+            #gold-display { font-size: 12px; }
+            .confirm-btn { padding: 8px 0; font-size: 0.9em; }
+
+            /* ★ 角色详情全身比例 */
+            .portrait-xl {
+                aspect-ratio: 2 / 3;
+                max-height: 60vh;
+            }
+
+            .map-grid-16 { grid-template-columns: repeat(16, 42px); grid-template-rows: repeat(3, 65px); }
+            .node-circle { width: 28px; height: 28px; }
+        }
+
+        /* --- 触屏设备优化 --- */
+        @media (hover: none) and (pointer: coarse) {
+            .side-btn:hover { transform: none; box-shadow: 0 6px 12px rgba(0,0,0,0.5); }
+            .side-btn.active { box-shadow: 0 0 20px var(--ap-glow); }
+            .story-side-btn:hover { transform: none; }
+            .node-circle:hover { transform: none; }
+            .node-circle.current { transform: scale(1.15); }
+            .node-circle.reachable:active { transform: scale(1.1); background: rgba(210,105,30,0.2); }
+
+            .ap-slot { min-height: 38px; }
+            .action-opt { padding: 14px 18px; min-height: 46px; }
+            .order-select { min-height: 36px; }
+            .confirm-btn { min-height: 48px; }
+            .turn-info-btn { min-height: 38px; }
+
+            .story-content { -webkit-overflow-scrolling: touch; }
+            .map-grid-16 { -webkit-overflow-scrolling: touch; }
+            .char-detail-grid { -webkit-overflow-scrolling: touch; }
+            .battle-drawer-content { -webkit-overflow-scrolling: touch; }
+            .buff-container { -webkit-overflow-scrolling: touch; }
+            .bag-list { -webkit-overflow-scrolling: touch; }
+        }
+
+        /* --- 横屏手机 --- */
+        @media (max-height: 500px) and (orientation: landscape) {
+            .game-interface { min-height: auto; }
+            .faction-grid { grid-template-columns: 1fr 1fr; height: auto; }
+
+            .slot-body { flex-direction: row; gap: 4px; }
+            .portrait-mini { width: calc(50% - 2px); height: auto; min-height: 55px; max-height: 90px; }
+            .slot-content { width: calc(50% - 2px); flex: none; }
+            .enemy-body { flex-direction: row; gap: 4px; }
+            .enemy-body .portrait-mini { width: calc(50% - 2px); height: auto; min-height: 55px; max-height: 90px; }
+            .enemy-buff-area { width: calc(50% - 2px); flex: none; }
+
+            .portrait-xl { height: auto; aspect-ratio: 2 / 3; max-height: 60vh; }
+            .story-panel { min-height: 200px; }
+            .story-content { min-height: 180px; }
+            .bottom-ctrl { padding: 6px 10px; }
+            .confirm-btn { padding: 8px 40px; font-size: 1em; }
+        }
+
+        /* ========== 开局/主界面阶段切换 ========== */
+        body.stage-opening #opening-stage { display: block; }
+        body.stage-opening #main-stage { display: none !important; }
+        body.stage-main #opening-stage { display: none !important; }
+        body.stage-main #main-stage { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+        #opening-stage {
+            position: fixed; inset: 0; overflow: auto;
+            background: #2a1f15; color: var(--ink-black);
+            font-family: "Kaiti", "STKaiti", serif;
+            padding: 15px; box-sizing: border-box;
+        }
+        /* 开局界面样式（作用域 #opening-stage） */
+        #opening-stage .ornate-frame { position: relative; background: linear-gradient(135deg, #4a3728 0%, #2d1f14 50%, #4a3728 100%); border: 3px solid var(--ornate-dark); box-shadow: 0 0 0 1px var(--ornate-gold), 0 0 0 4px var(--ornate-dark), 0 0 0 5px var(--ornate-gold), 0 0 20px rgba(0,0,0,0.7), inset 0 0 40px rgba(0,0,0,0.4); padding: 18px; width: 100%; }
+        #opening-stage .ornate-frame::before { content: ''; position: absolute; top: 8px; left: 8px; right: 8px; bottom: 8px; border: 1px solid rgba(201,162,39,0.25); pointer-events: none; }
+        #opening-stage .inner-panel { width: 100%; background: var(--frame-gold); padding: 10px; border-radius: 6px; }
+        #opening-stage .inner-container { background: var(--paper-bg); background-image: url("https://www.transparenttextures.com/patterns/paper-fibers.png"); border: 2px solid #5c4d10; border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; }
+        #opening-stage .progress-bar { display: flex; gap: 8px; padding: 18px 28px 14px; background: linear-gradient(to bottom, rgba(139,115,32,0.15), transparent); border-bottom: 2px solid var(--gold-border); flex-shrink: 0; }
+        #opening-stage .progress-step { flex: 1; height: 10px; background: rgba(0,0,0,0.12); border-radius: 5px; position: relative; overflow: hidden; border: 1px solid rgba(139,115,32,0.3); transition: all 0.4s; }
+        #opening-stage .progress-step.active { background: var(--frame-gold); box-shadow: 0 0 8px var(--ap-glow); }
+        #opening-stage .progress-step.completed { background: linear-gradient(90deg, #2d5a27, #4a8b40); }
+        #opening-stage .progress-label { position: absolute; top: -20px; left: 50%; transform: translateX(-50%); font-size: 10px; font-weight: bold; color: #5c4d10; white-space: nowrap; }
+        #opening-stage .content-area { padding: 22px 28px; }
+        #opening-stage .page { display: none; animation: fadeIn 0.4s ease; }
+        #opening-stage .page.active { display: block; }
+        #opening-stage .page-title { font-size: 24px; font-weight: bold; text-align: center; margin-bottom: 18px; color: #4a3c1a; border-bottom: 2px double var(--gold-border); padding-bottom: 10px; }
+        #opening-stage .selection-hint { text-align: center; color: #8b4513; font-size: 13px; margin-bottom: 14px; }
+        #opening-stage .character-sections { display: flex; flex-direction: column; gap: 18px; overflow: visible; }
+        #opening-stage .character-section { background: rgba(255,255,255,0.25); border: 2px solid rgba(139,115,32,0.35); border-radius: 10px; padding: 14px; overflow: visible; }
+        #opening-stage .character-section.placeholder-section { background: rgba(0,0,0,0.03); border-style: dashed; }
+        #opening-stage .section-title { font-size: 15px; font-weight: bold; color: #5c4d10; margin-bottom: 10px; padding-bottom: 7px; border-bottom: 1px dashed var(--gold-border); display: flex; align-items: center; gap: 8px; }
+        #opening-stage .section-title::before { content: '◆'; color: var(--ap-glow); }
+        #opening-stage .placeholder-section .section-title { color: #999; }
+        #opening-stage .character-row-wrapper { overflow-x: auto; overflow-y: visible; padding-bottom: 6px; padding-top: 10px; margin-top: -10px; }
+        #opening-stage .character-row { display: flex; gap: 10px; width: max-content; }
+        #opening-stage .char-card { position: relative; z-index: 1; width: 110px; background: rgba(255,255,255,0.65); border: 3px solid var(--gold-border); border-radius: 10px; padding: 9px; cursor: pointer; transition: all 0.3s ease; text-align: center; flex-shrink: 0; }
+        #opening-stage .char-card:hover { z-index: 20; transform: translateY(-4px); box-shadow: 0 6px 14px rgba(0,0,0,0.18); }
+        @keyframes opening-slam {
+            0% { transform: translateY(-3px); box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+            45% { transform: translateY(5px) scale(1.02); box-shadow: 0 12px 24px rgba(0,0,0,0.28); }
+            65% { transform: translateY(1px) scale(0.98); box-shadow: 0 6px 16px rgba(0,0,0,0.22); }
+            100% { transform: translateY(2px) scale(1); box-shadow: 0 0 16px rgba(255,215,0,0.5), 0 6px 14px rgba(0,0,0,0.2); }
+        }
+        #opening-stage .char-card.selected { border-color: var(--star-gold); background: rgba(255,215,0,0.18); animation: opening-slam 0.35s ease-out forwards; }
+        #opening-stage .char-card.disabled { opacity: 0.3; cursor: not-allowed; pointer-events: none; }
+        #opening-stage .char-card.placeholder { background: rgba(0,0,0,0.04); border-style: dashed; cursor: default; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 140px; }
+        #opening-stage .char-avatar { width: 72px; height: 72px; object-fit: cover; object-position: top; border-radius: 7px; border: 2px solid #4a3c1a; margin: 0 auto 6px; display: block; }
+        #opening-stage .char-name { font-weight: bold; font-size: 12px; color: #4a3c1a; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        #opening-stage .char-type { font-size: 9px; color: #666; line-height: 1.2; height: 2.4em; overflow: hidden; }
+        #opening-stage .option-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+        #opening-stage .option-grid.four-col { grid-template-columns: repeat(4, 1fr); }
+        #opening-stage .option-card { background: rgba(255,255,255,0.65); border: 3px solid var(--gold-border); border-radius: 12px; padding: 20px 16px; cursor: pointer; transition: all 0.3s ease; text-align: center; }
+        #opening-stage .option-card:hover { transform: scale(1.03); box-shadow: 0 6px 20px rgba(0,0,0,0.12); }
+        #opening-stage .option-card.selected { border-color: var(--star-gold); background: rgba(255,215,0,0.18); animation: opening-slam 0.35s ease-out forwards; }
+        #opening-stage .option-icon { width: 44px; height: 44px; margin: 0 auto 10px; color: var(--gold-border); }
+        #opening-stage .option-title { font-size: 16px; font-weight: bold; color: #4a3c1a; margin-bottom: 5px; }
+        #opening-stage .option-desc { font-size: 10px; color: #666; line-height: 1.35; }
+        #opening-stage .area-grid-wrapper { display: flex; flex-direction: column; gap: 16px; }
+        #opening-stage .area-main-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+        #opening-stage .area-monster-hint { font-size: 9px; color: #8b4513; margin-top: 6px; padding-top: 5px; border-top: 1px dotted rgba(139,115,32,0.4); line-height: 1.3; }
+        #opening-stage .fate-card-wrapper { display: flex; justify-content: center; }
+        #opening-stage .fate-card { width: 280px; background: radial-gradient(ellipse at center, rgba(75,0,130,0.08) 0%, rgba(255,255,255,0.5) 70%); border: 3px solid #6b4c9a; border-radius: 16px; padding: 22px 20px; cursor: pointer; transition: all 0.4s ease; text-align: center; position: relative; overflow: hidden; }
+        #opening-stage .fate-card:hover { transform: scale(1.05); box-shadow: 0 0 30px rgba(147,112,219,0.35); border-color: #9370db; }
+        #opening-stage .fate-card.selected { border-color: #9370db; background: radial-gradient(ellipse at center, rgba(147,112,219,0.15) 0%, rgba(255,255,255,0.6) 70%); animation: opening-slam 0.35s ease-out forwards; }
+        #opening-stage .custom-input { width: 100%; padding: 10px 14px; font-size: 14px; font-family: "Kaiti", serif; border: 2px solid var(--gold-border); border-radius: 7px; background: rgba(255,255,255,0.85); margin-top: 14px; }
+        #opening-stage .bottom-bar { display: flex; justify-content: space-between; align-items: center; padding: 14px 28px; background: linear-gradient(to top, rgba(139,115,32,0.12), transparent); border-top: 2px solid var(--gold-border); flex-shrink: 0; gap: 16px; }
+        #opening-stage .selection-summary { flex: 1; display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
+        #opening-stage .summary-item { background: rgba(0,0,0,0.07); padding: 5px 10px; border-radius: 5px; font-size: 11px; border: 1px solid rgba(139,115,32,0.25); white-space: nowrap; }
+        #opening-stage .summary-label { color: #8b7320; font-weight: bold; }
+        #opening-stage .summary-value { color: #4a3c1a; margin-left: 3px; }
+        #opening-stage .nav-buttons { display: flex; gap: 10px; flex-shrink: 0; }
+        #opening-stage .nav-btn { padding: 9px 24px; font-size: 14px; font-weight: bold; border: 3px solid var(--gold-border); border-radius: 8px; cursor: pointer; transition: all 0.3s ease; font-family: "Kaiti", serif; }
+        #opening-stage .nav-btn.prev { background: rgba(255,255,255,0.75); color: #4a3c1a; }
+        #opening-stage .nav-btn.next { background: var(--frame-gold); color: #fff; text-shadow: 1px 1px 2px rgba(0,0,0,0.3); }
+        #opening-stage .nav-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.18); }
+        #opening-stage .nav-btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
+        #opening-stage .nav-btn.start { background: linear-gradient(145deg, #8b0000, #5c0000); padding: 10px 44px; font-size: 16px; letter-spacing: 3px; }
+        #opening-stage .status-line { font-size: 11px; text-align: center; color: #2d5a27; font-weight: bold; min-height: 16px; padding: 4px 0 8px; }
+        #opening-stage .status-line.error { color: #8b0000; }
+        #opening-stage .play-mode-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 20px; }
+        #opening-stage .play-mode-title { font-size: 15px; font-weight: bold; color: #5c4d10; margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px dashed var(--gold-border); }
+    </style>
+</head>
+<body class="stage-main">
+
+<div id="opening-stage">
+    <div class="ornate-frame">
+        <div class="inner-panel">
+            <div class="inner-container">
+                <div class="progress-bar">
+                    <div class="progress-step active" id="opening-step1"><span class="progress-label">角色</span></div>
+                    <div class="progress-step" id="opening-step2"><span class="progress-label">难度</span></div>
+                    <div class="progress-step" id="opening-step3"><span class="progress-label">区域</span></div>
+                    <div class="progress-step" id="opening-step4"><span class="progress-label">祝福</span></div>
+                </div>
+                <div class="content-area">
+                    <div class="page active" id="opening-page1">
+                        <div class="page-title">✦ 选择初始角色 ✦</div>
+                        <div class="selection-hint">选择2名角色组成初始队伍</div>
+                        <div class="character-sections" id="opening-characterSections"></div>
+                    </div>
+                    <div class="page" id="opening-page2">
+                        <div class="page-title">✦ 选择冒险难度 ✦</div>
+                        <div class="option-grid" id="opening-diffGrid">
+                            <div class="option-card" data-difficulty="休闲" data-uid="17"><div class="option-icon"><i data-lucide="smile" style="width:100%;height:100%"></i></div><div class="option-title">休闲模式</div><div class="option-desc">怪物生命100%，伤害60%<br>更高的色情行动概率<br>享受剧情与画面</div></div>
+                            <div class="option-card" data-difficulty="普通" data-uid="14"><div class="option-icon"><i data-lucide="shield" style="width:100%;height:100%"></i></div><div class="option-title">普通模式</div><div class="option-desc">均衡战斗体验<br>中等色情行动概率<br>推荐首次游玩</div></div>
+                            <div class="option-card" data-difficulty="困难" data-uid="18"><div class="option-icon"><i data-lucide="skull" style="width:100%;height:100%"></i></div><div class="option-title">困难模式</div><div class="option-desc">怪物+20%生命与伤害<br>更低色情行动概率<br>追求极限挑战</div></div>
+                        </div>
+                        <div class="play-mode-row" id="opening-playModeRow">
+                            <div class="option-card" data-playmode="普通模式"><div class="option-icon"><i data-lucide="rotate-ccw" style="width:100%;height:100%"></i></div><div class="option-title">普通模式</div><div class="option-desc">允许回退上一层<br>允许任意时候存档与读档<br>禁用成就<br>适合大部分游玩情况</div></div>
+                            <div class="option-card" data-playmode="铁人模式"><div class="option-icon"><i data-lucide="lock" style="width:100%;height:100%"></i></div><div class="option-title">铁人模式</div><div class="option-desc">不允许回退上一层<br>只能使用自动储存<br>启用成就<br>适合于想要挑战自己的玩家</div></div>
+                        </div>
+                    </div>
+                    <div class="page" id="opening-page3">
+                        <div class="page-title">✦ 选择起始区域 ✦</div>
+                        <div class="area-grid-wrapper">
+                            <div class="area-main-grid">
+                                <div class="option-card" data-area="艾尔瑟斯森林"><div class="option-icon"><i data-lucide="trees" style="width:100%;height:100%"></i></div><div class="option-title">艾尔瑟斯森林</div><div class="option-desc">古老密林深处的腐化蔓延<br>妖异的花香与黏稠的藤蔓</div><div class="area-monster-hint">精灵(友方) · 腐化植物 · 腐化动物 · 触手</div></div>
+                                <div class="option-card" data-area="格里莫瓦王国旧都"><div class="option-icon"><i data-lucide="landmark" style="width:100%;height:100%"></i></div><div class="option-title">格里莫瓦旧都</div><div class="option-desc">覆灭王国的残骸与白骨<br>徘徊的亡魂与觊觎的盗墓者</div><div class="area-monster-hint">亡灵 · 野兽 · 寻宝者</div></div>
+                                <div class="option-card" data-area="拉文斯庄园"><div class="option-icon"><i data-lucide="castle" style="width:100%;height:100%"></i></div><div class="option-title">拉文斯庄园</div><div class="option-desc">永夜笼罩的贵族宅邸<br>优雅的猎食者与忠诚的仆从</div><div class="area-monster-hint">吸血鬼贵族 · 仆从 · 活化物品</div></div>
+                                <div class="option-card" data-area="地狱边缘"><div class="option-icon"><i data-lucide="flame" style="width:100%;height:100%"></i></div><div class="option-title">地狱边缘</div><div class="option-desc">炼狱与现世的交界裂隙<br>恶魔与堕落者的欲望乐园</div><div class="area-monster-hint">恶魔 · 堕落天使 · 魔化生物</div></div>
+                            </div>
+                            <div class="fate-card-wrapper"><div class="fate-card" data-area="随机" id="opening-fateCard"><div class="option-icon"><i data-lucide="sparkles" style="width:100%;height:100%"></i></div><div class="option-title">✦ 命运抉择 ✦</div><div class="option-desc">将目的地交由星辰裁决<br>命运的丝线将引导你的脚步</div></div></div>
+                        </div>
+                        <input type="text" class="custom-input" id="opening-customArea" placeholder="或者输入你想探索的自定义区域...">
+                    </div>
+                    <div class="page" id="opening-page4">
+                        <div class="page-title">✦ 选择初始祝福 ✦</div>
+                        <div class="option-grid four-col">
+                            <div class="option-card" data-blessing="200金币"><div class="option-icon"><i data-lucide="coins" style="width:100%;height:100%"></i></div><div class="option-title">财富之赐</div><div class="option-desc">获得200金币<br></div></div>
+                            <div class="option-card" data-blessing="角色升级"><div class="option-icon"><i data-lucide="arrow-up-circle" style="width:100%;height:100%"></i></div><div class="option-title">成长之光</div><div class="option-desc">随机一名角色提升2级<br></div></div>
+                            <div class="option-card" data-blessing="随机遗物"><div class="option-icon"><i data-lucide="sparkles" style="width:100%;height:100%"></i></div><div class="option-title">神秘馈赠</div><div class="option-desc">获得一件随机遗物<br></div></div>
+                            <div class="option-card" data-blessing="第三成员"><div class="option-icon"><i data-lucide="users" style="width:100%;height:100%"></i></div><div class="option-title">命运邂逅</div><div class="option-desc">获得随机第三名队员<br></div></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="bottom-bar">
+                    <div class="selection-summary" id="opening-summary"></div>
+                    <div class="nav-buttons">
+                        <button class="nav-btn prev" id="opening-prevBtn" disabled>← 上一步</button>
+                        <button class="nav-btn next" id="opening-nextBtn" disabled>下一步 →</button>
+                    </div>
+                </div>
+                <div class="status-line" id="opening-statusLine"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="main-stage">
+<!-- 正文区域 -->
+<div class="story-section ornate-frame">
+    <!-- 四角镂空花纹 -->
+    <div class="corner-ornament corner-tl">
+        <svg viewBox="0 0 100 100">
+            <path d="M0,0 L40,0 C35,5 30,10 25,20 C20,30 15,35 10,40 L10,25 C15,20 20,15 25,10 C30,5 35,3 40,0 M0,0 L0,40 C5,35 10,30 20,25 C30,20 35,15 40,10 L25,10 C20,15 15,20 10,25 C5,30 3,35 0,40" />
+            <circle cx="8" cy="8" r="4" />
+            <path d="M15,0 Q20,15 35,20 M0,15 Q15,20 20,35" stroke="currentColor" fill="none" stroke-width="1.5" />
+            <path d="M50,0 C45,10 40,15 30,25 L30,30 C40,20 45,15 50,5 Z" />
+            <path d="M0,50 C10,45 15,40 25,30 L30,30 C20,40 15,45 5,50 Z" />
+        </svg>
+    </div>
+    <div class="corner-ornament corner-tr">
+        <svg viewBox="0 0 100 100">
+            <path d="M0,0 L40,0 C35,5 30,10 25,20 C20,30 15,35 10,40 L10,25 C15,20 20,15 25,10 C30,5 35,3 40,0 M0,0 L0,40 C5,35 10,30 20,25 C30,20 35,15 40,10 L25,10 C20,15 15,20 10,25 C5,30 3,35 0,40" />
+            <circle cx="8" cy="8" r="4" />
+            <path d="M15,0 Q20,15 35,20 M0,15 Q15,20 20,35" stroke="currentColor" fill="none" stroke-width="1.5" />
+            <path d="M50,0 C45,10 40,15 30,25 L30,30 C40,20 45,15 50,5 Z" />
+            <path d="M0,50 C10,45 15,40 25,30 L30,30 C20,40 15,45 5,50 Z" />
+        </svg>
+    </div>
+    <div class="corner-ornament corner-bl">
+        <svg viewBox="0 0 100 100">
+            <path d="M0,0 L40,0 C35,5 30,10 25,20 C20,30 15,35 10,40 L10,25 C15,20 20,15 25,10 C30,5 35,3 40,0 M0,0 L0,40 C5,35 10,30 20,25 C30,20 35,15 40,10 L25,10 C20,15 15,20 10,25 C5,30 3,35 0,40" />
+            <circle cx="8" cy="8" r="4" />
+            <path d="M15,0 Q20,15 35,20 M0,15 Q15,20 20,35" stroke="currentColor" fill="none" stroke-width="1.5" />
+            <path d="M50,0 C45,10 40,15 30,25 L30,30 C40,20 45,15 50,5 Z" />
+            <path d="M0,50 C10,45 15,40 25,30 L30,30 C20,40 15,45 5,50 Z" />
+        </svg>
+    </div>
+    <div class="corner-ornament corner-br">
+        <svg viewBox="0 0 100 100">
+            <path d="M0,0 L40,0 C35,5 30,10 25,20 C20,30 15,35 10,40 L10,25 C15,20 20,15 25,10 C30,5 35,3 40,0 M0,0 L0,40 C5,35 10,30 20,25 C30,20 35,15 40,10 L25,10 C20,15 15,20 10,25 C5,30 3,35 0,40" />
+            <circle cx="8" cy="8" r="4" />
+            <path d="M15,0 Q20,15 35,20 M0,15 Q15,20 20,35" stroke="currentColor" fill="none" stroke-width="1.5" />
+            <path d="M50,0 C45,10 40,15 30,25 L30,30 C40,20 45,15 50,5 Z" />
+            <path d="M0,50 C10,45 15,40 25,30 L30,30 C20,40 15,45 5,50 Z" />
+        </svg>
+    </div>
+    <!-- 边缘装饰线 -->
+    <div class="edge-decoration edge-top"></div>
+    <div class="edge-decoration edge-bottom"></div>
+    <div class="edge-decoration vertical edge-left"></div>
+    <div class="edge-decoration vertical edge-right"></div>
+
+    <div class="story-container">
+        <div class="story-sidebar" id="story-sidebar">
+            <div class="sidebar-section-title">字号</div>
+            <div class="story-side-btn" onclick="setFontSize('small')" id="font-small"><i data-lucide="type" size="14"></i><span>小</span></div>
+            <div class="story-side-btn active" onclick="setFontSize('medium')" id="font-medium"><i data-lucide="type" size="18"></i><span>中</span></div>
+            <div class="story-side-btn" onclick="setFontSize('large')" id="font-large"><i data-lucide="type" size="22"></i><span>大</span></div>
+            <div class="sidebar-section-title">字体</div>
+            <div class="story-side-btn active" onclick="setFontFamily('kaiti')" id="font-kaiti"><span>楷体</span></div>
+            <div class="story-side-btn" onclick="setFontFamily('songti')" id="font-songti"><span>宋体</span></div>
+            <div class="story-side-btn" onclick="setFontFamily('heiti')" id="font-heiti"><span>黑体</span></div>
+            <div class="story-side-btn" onclick="setFontFamily('fangsong')" id="font-fangsong"><span>仿宋</span></div>
+            <div class="story-side-btn" onclick="setFontFamily('yahei')" id="font-yahei"><span>雅黑</span></div>
+        </div>
+        <div class="story-panel">
+            <div id="story-content" class="story-content font-medium font-kaiti"></div>
+        </div>
+    </div>
+</div>
+
+<!-- 分隔装饰 -->
+<div class="section-divider">
+    <div class="divider-line"></div>
+    <svg class="divider-ornament" viewBox="0 0 100 50">
+        <path d="M50,5 L55,15 L65,15 L57,22 L60,32 L50,26 L40,32 L43,22 L35,15 L45,15 Z" />
+        <path d="M20,25 Q30,20 40,25 Q30,30 20,25" />
+        <path d="M80,25 Q70,20 60,25 Q70,30 80,25" />
+        <circle cx="10" cy="25" r="3" />
+        <circle cx="90" cy="25" r="3" />
+        <path d="M5,20 Q10,25 5,30" fill="none" stroke="currentColor" stroke-width="1.5" />
+        <path d="M95,20 Q90,25 95,30" fill="none" stroke="currentColor" stroke-width="1.5" />
+    </svg>
+    <div class="divider-line"></div>
+</div>
+
+<!-- 状态栏区域 -->
+<div class="battle-section ornate-frame">
+    <!-- 四角镂空花纹 -->
+    <div class="corner-ornament corner-tl">
+        <svg viewBox="0 0 100 100">
+            <path d="M0,0 L40,0 C35,5 30,10 25,20 C20,30 15,35 10,40 L10,25 C15,20 20,15 25,10 C30,5 35,3 40,0 M0,0 L0,40 C5,35 10,30 20,25 C30,20 35,15 40,10 L25,10 C20,15 15,20 10,25 C5,30 3,35 0,40" />
+            <circle cx="8" cy="8" r="4" />
+            <path d="M15,0 Q20,15 35,20 M0,15 Q15,20 20,35" stroke="currentColor" fill="none" stroke-width="1.5" />
+            <path d="M50,0 C45,10 40,15 30,25 L30,30 C40,20 45,15 50,5 Z" />
+            <path d="M0,50 C10,45 15,40 25,30 L30,30 C20,40 15,45 5,50 Z" />
+        </svg>
+    </div>
+    <div class="corner-ornament corner-tr">
+        <svg viewBox="0 0 100 100">
+            <path d="M0,0 L40,0 C35,5 30,10 25,20 C20,30 15,35 10,40 L10,25 C15,20 20,15 25,10 C30,5 35,3 40,0 M0,0 L0,40 C5,35 10,30 20,25 C30,20 35,15 40,10 L25,10 C20,15 15,20 10,25 C5,30 3,35 0,40" />
+            <circle cx="8" cy="8" r="4" />
+            <path d="M15,0 Q20,15 35,20 M0,15 Q15,20 20,35" stroke="currentColor" fill="none" stroke-width="1.5" />
+            <path d="M50,0 C45,10 40,15 30,25 L30,30 C40,20 45,15 50,5 Z" />
+            <path d="M0,50 C10,45 15,40 25,30 L30,30 C20,40 15,45 5,50 Z" />
+        </svg>
+    </div>
+    <div class="corner-ornament corner-bl">
+        <svg viewBox="0 0 100 100">
+            <path d="M0,0 L40,0 C35,5 30,10 25,20 C20,30 15,35 10,40 L10,25 C15,20 20,15 25,10 C30,5 35,3 40,0 M0,0 L0,40 C5,35 10,30 20,25 C30,20 35,15 40,10 L25,10 C20,15 15,20 10,25 C5,30 3,35 0,40" />
+            <circle cx="8" cy="8" r="4" />
+            <path d="M15,0 Q20,15 35,20 M0,15 Q15,20 20,35" stroke="currentColor" fill="none" stroke-width="1.5" />
+            <path d="M50,0 C45,10 40,15 30,25 L30,30 C40,20 45,15 50,5 Z" />
+            <path d="M0,50 C10,45 15,40 25,30 L30,30 C20,40 15,45 5,50 Z" />
+        </svg>
+    </div>
+    <div class="corner-ornament corner-br">
+        <svg viewBox="0 0 100 100">
+            <path d="M0,0 L40,0 C35,5 30,10 25,20 C20,30 15,35 10,40 L10,25 C15,20 20,15 25,10 C30,5 35,3 40,0 M0,0 L0,40 C5,35 10,30 20,25 C30,20 35,15 40,10 L25,10 C20,15 15,20 10,25 C5,30 3,35 0,40" />
+            <circle cx="8" cy="8" r="4" />
+            <path d="M15,0 Q20,15 35,20 M0,15 Q15,20 20,35" stroke="currentColor" fill="none" stroke-width="1.5" />
+            <path d="M50,0 C45,10 40,15 30,25 L30,30 C40,20 45,15 50,5 Z" />
+            <path d="M0,50 C10,45 15,40 25,30 L30,30 C20,40 15,45 5,50 Z" />
+        </svg>
+    </div>
+    <!-- 边缘装饰线 -->
+    <div class="edge-decoration edge-top"></div>
+    <div class="edge-decoration edge-bottom"></div>
+    <div class="edge-decoration vertical edge-left"></div>
+    <div class="edge-decoration vertical edge-right"></div>
+
+    <div class="game-interface">
+        <div class="sidebar" id="sidebar"></div>
+        <div class="main-stage">
+            <div id="drawer" class="drawer-overlay">
+                <div id="drawer-content"></div>
+            </div>
+            <div class="main-stage-battle">
+                <div class="battle-area">
+                    <div class="faction-grid" id="player-grid"></div>
+                    <div style="color:var(--gold-border); filter: drop-shadow(0 0 10px rgba(0,0,0,0.5));"><i data-lucide="swords" size="70"></i></div>
+                    <div class="faction-grid" id="enemy-grid"></div>
+                </div>
+                <div class="bottom-ctrl">
+                    <div id="turn-info" class="turn-info-btn" onclick="toggleDrawer('battle')"></div>
+                    <div id="gold-display" style="font-size:22px; font-weight:bold; color:#8b4513;"></div>
+                </div>
+            </div>
+            <div class="main-stage-story" id="main-stage-story">
+                <div class="main-stage-story-text" id="main-stage-story-text"></div>
+                <div class="main-stage-story-divider"></div>
+                <div class="main-stage-story-input">
+                    <input type="text" id="main-stage-story-input-field" class="main-stage-story-input-field" placeholder="输入消息..." onkeydown="if(event.key==='Enter'){ event.preventDefault(); submitStoryInput(); }" />
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="action-popup" class="action-popup"></div>
+</div><!-- /#main-stage -->
+
+<script>
+    const CATBOX_BASE = "https://files.catbox.moe/";
+    let state = { turn: "", players: [], enemies: [], map: null, activeDrawer: null, turnOrder: [0, 1, 2, 3], battleInfo: "", storyText: "", mainStageMode: 'battle', sidebarPopup: null, selectingTargetFor: null };
+    let currentFontSize = 'medium';
+    let currentFontFamily = 'kaiti';
+
+    // ========== SillyTavern 交互（按 简单示例.html 的步骤：检查环境 / 接收 / 发送） ==========
+    // 第一步：检查环境（与简单示例 checkEnvironment 对应）
+    function checkIfInIframe() {
+        return window.self !== window.top;
+    }
+    function checkTavernHelper() {
+        if (window.parent && window.parent.TavernHelper) {
+            if (typeof window.parent.TavernHelper.generate === 'function') return true;
+        }
+        return false;
+    }
+    /** 检查环境：是否在 iframe 中且存在 TavernHelper.generate（简单示例同款） */
+    function checkEnvironment() {
+        if (window.self === window.top) return false;
+        if (!window.parent || !window.parent.TavernHelper) return false;
+        return typeof window.parent.TavernHelper.generate === 'function';
+    }
+
+    // 第二步：发送给 LLM（与简单示例 sendMessage → TavernHelper.generate 对应）
+    /** 将内容作为用户输入发给 AI（优先 TavernHelper.generate，否则回退到填写输入框） */
+    async function sendToST(userInput) {
+        if (!userInput || !String(userInput).trim()) return;
+        if (checkEnvironment()) {
+            try {
+                const params = {
+                    user_input: String(userInput).trim(),
+                    should_stream: true,
+                    disable_extras: true
+                };
+                await window.parent.TavernHelper.generate(params);
+            } catch (e) {
+                console.error('[主正则组] 发送失败:', e);
+                fallbackSetTextarea(userInput);
+            }
+        } else {
+            fallbackSetTextarea(userInput);
+        }
+    }
+    function fallbackSetTextarea(text) {
+        const area = window.parent && window.parent.document && window.parent.document.querySelector('#send_textarea');
+        if (area) {
+            area.value = text;
+            area.dispatchEvent(new Event('input', { bubbles: true }));
+            area.focus();
+        } else {
+            alert('未在 SillyTavern iframe 中，请手动复制：\n\n' + text);
+        }
+    }
+
+    // 第三步：接收 LLM 回复（与简单示例 setupStreamListener + js_message_complete 对应）
+    /** 监听流式片段与完整消息，收到完整回复后解析 <状态栏> 并刷新界面 */
+    function setupSTMessageListener() {
+        if (typeof window.eventOn !== 'function') return;
+        let accumulatedContent = '';
+        window.eventOn('js_stream_token_received_incrementally', function (chunk) {
+            accumulatedContent += chunk;
+        });
+        window.eventOn('js_message_complete', function (fullContent) {
+            var text = (typeof fullContent === 'string' ? fullContent : accumulatedContent || '').trim();
+            accumulatedContent = '';
+            if (text) {
+                parse(text);
+                render();
+            }
+        });
+    }
+
+    // ========== 开局界面（开局.html 并入） ==========
+    const OPENING_CHARACTER_DATA = {
+        "幻界": [
+            { name: "达芙妮", type: "战斗大师·近战输出", avatar: "https://files.catbox.moe/jqe8hk.png" },
+            { name: "岚", type: "漫游枪侠·远程输出", avatar: "https://files.catbox.moe/l5zuez.png" },
+            { name: "黯", type: "魔枪舞者·高敏输出", avatar: "https://files.catbox.moe/sjtzl5.png" },
+            { name: "夜露", type: "魅魔术师·魔法输出", avatar: "https://files.catbox.moe/kxlnsd.png" },
+            { name: "丝伊德•白", type: "繁茂姬骑·坦克输出", avatar: "https://files.catbox.moe/m8icmf.png" },
+            { name: "月见遥", type: "变貌大妃·控制削弱", avatar: "https://files.catbox.moe/cac41b.png" },
+            { name: "艾丽卡", type: "权天使·治疗坦克", avatar: "https://files.catbox.moe/632fzp.png" },
+        ],
+        "OC": [
+            { name: "普罗安妲", type: "支援术士·辅助治疗", avatar: "https://files.catbox.moe/prrsi5.png" },
+            { name: "清漓", type: "剑仙·持续输出", avatar: "https://files.catbox.moe/9stlm0.png" },
+        ],
+        "更多角色": [],
+    };
+
+    /** 效果公式求值：ef 为机器可算式，如 "Int*0.4" 或 "Int*0.4|Str*1"（| 分隔多段）。ctx 含 Int,Str,Agi,Sta,Def,Luk,Cha,Hp,MAXHp,Lv 等数值 */
+    function calcEf(ef, ctx) {
+        if (!ef || typeof ef !== 'string') return [0];
+        var parts = ef.split('|');
+        function evalOne(s) {
+            s = s.trim();
+            if (!s) return 0;
+            var expr = s.replace(/\b(Int|Str|Agi|Sta|Def|Luk|Cha|Hp|MAXHp|Lv)\b/gi, function(m) { var v = ctx[m]; return (v != null && v !== '') ? Number(v) : 0; });
+            try { return Function('"use strict";return (' + expr + ')')(); } catch (e) { return 0; }
+        }
+        return parts.map(evalOne);
+    }
+
+    /** Buff/Debuff 状态规范世界书（唯一准则）。公式 ef 中可写 buff 施加，格式：Buff名:层数:目标（目标可选，如 自身,目标） */
+    const BUFF_DEBUFF_SPEC = {
+        durationBased: [
+            "力量强化", "敏捷强化", "智力强化", "防御强化", "幸运强化", "魅力强化",
+            "力量削弱", "敏捷削弱", "智力削弱", "防御削弱", "虚弱", "脆弱", "嘲讽"
+        ],
+        stackBased: [
+            "燃烧", "流血", "重伤", "中毒", "再生", "护盾"
+        ],
+        triggerBased: [
+            "疲劳", "焕发", "眩晕", "沉默", "缴械", "混乱"
+        ],
+        erotic: { roundDec: ["发情", "羞耻"], clothing: ["轻微破损", "中度破损", "严重破损"], semen: ["精液附着"] },
+        permanent: []
+    };
+    const BUFF_RULES = {
+        "疲劳": "回合开始时当前回合AP减少等同于层数，然后层数-1，上限3层。怪物无AP不享受。",
+        "焕发": "回合开始时当前回合AP增加等同于层数，然后层数-1，上限3层。怪物不享受。",
+        "燃烧": "回合结束时受到层数伤害，层数-5。施加时层数=智力*0.2向下取整。",
+        "流血": "回合结束时受到层数伤害，层数-5。施加时层数=敏捷*0.2向下取整。",
+        "重伤": "回合结束时受到层数伤害，层数-5。施加时层数=力量*0.2向下取整。",
+        "中毒": "回合结束时受到层数伤害，层数-5。施加时层数=耐力*0.2向下取整。",
+        "再生": "回合结束时恢复层数生命，层数-5。施加时层数=智力*0.2向下取整。",
+        "护盾": "受到伤害时1层抵1点，上限999层。",
+        "虚弱": "造成的所有伤害-20%。", "脆弱": "受到的所有伤害+20%。",
+        "眩晕": "回合开始时本回合无法行动，层数-1，上限3层。",
+        "沉默": "回合开始时本回合无法使用魔法技能，层数-1，上限3层。",
+        "缴械": "回合开始时本回合无法使用物理技能，层数-1，上限3层。",
+        "混乱": "回合开始时本回合所有技能目标随机，层数-1，上限3层。"
+    };
+
+    /** AP 规则：等级上限 Lv.5；按等级基础 AP = 2(1-2级)/3(3-4级)/4(5级)；可被换装/遗物/buff 增减；每回合开始时回复至 AP 上限 */
+    const AP_SPEC = {
+        maxLevel: 5,
+        desc: "等级上限：Lv.5。等级1-2：基础AP=2；等级3-4：基础AP=3；等级5：基础AP=4。可通过换装、遗物、buff等增加或减少AP。每回合开始时将角色当前AP回复至AP上限。",
+        baseApByLevel: [0, 2, 2, 3, 3, 4]  // index 0 不用，1~5 对应等级
+    };
+    function getBaseApByLevel(lv) {
+        var level = Math.max(1, Math.min(AP_SPEC.maxLevel, parseInt(lv, 10) || 1));
+        return AP_SPEC.baseApByLevel[level];
+    }
+
+    /** 技能槽位与习得路径（Skill Worldbook）：6 个固定槽位。Lv.1 技能1(基础技)+技能2(特色技)；Lv.2 强化1；Lv.3 技能3(大招)；Lv.4 强化2；Lv.5 强化3。技能4～6 可通过随机事件/神秘商店/遗物共鸣/职业进阶获得。AP 不可由技能恢复；每回合每技能仅能使用一次；效果须明确数值。 */
+    const SKILL_SPEC = {
+        slotCount: 6,
+        maxLevel: 5,
+        learnPath: { 1: "技能1(基础技)、技能2(特色技)", 2: "强化技能1", 3: "习得技能3(强力技/大招)", 4: "强化技能2", 5: "强化技能3" },
+        slot4To6Source: "随机事件、神秘商店、遗物共鸣或职业进阶任务",
+        rules: "AP强约束(单场固定不再生)；每回合每技能限用一次；至少挂钩一属性；Lv.2/4/5 强化；效果明确到具体数值。"
+    };
+
+    /** 生成符合 <角色N> 格式的文本块（Lv.1 初始），s 为 CHARACTER_ARCHIVE 中单条，仅输出 4 个技能槽 */
+    function buildRoleBlock(s) {
+        var baseAp = getBaseApByLevel(1);
+        var b = "名称: " + s.name + "\n换装: 常服\n头像: " + s.avatar + "\n等级: 1\n经验: 0\n最大经验: 100\nHp: " + (s.baseHp != null ? s.baseHp : 50) + "\nMAXHp: " + (s.baseMaxHp != null ? s.baseMaxHp : 50) + "\n力量: " + s.base.str + "\n敏捷: " + s.base.agi + "\n智力: " + s.base.int + "\n耐力: " + s.base.sta + "\n防御: " + s.base.def + "\n幸运: " + s.base.luk + "\n魅力: " + s.base.cha + "\n行动: " + baseAp + "\nBUFF: 无\n";
+        for (var i = 0; i < SKILL_SPEC.slotCount; i++) {
+            var sk = s.skills[i];
+            b += "技能" + (i+1) + ": " + (sk && sk.n ? sk.n : "") + "\n消耗" + (i+1) + ": " + (sk && sk.ap ? sk.ap : "") + "\n效果" + (i+1) + ": " + (sk && sk.ef ? sk.ef : "") + "\n";
+        }
+        b += "遗物1: \n遗物效果1: \n遗物2: \n遗物效果2: ";
+        return b;
+    }
+
+    /** 角色档案：名称、基础属性、属性成长、技能体系；ef 为可计算公式（机器语言），用 calcEf(ef, ctx) 求值 */
+    const CHARACTER_ARCHIVE = {
+        "艾丽卡": {
+            name: "艾丽卡", job: "权天使",
+            summary: "手持神圣大剑的幼小天使，以献祭自身活力为代价守护同伴的神圣治愈者。",
+            base: { str: 8, agi: 6, int: 14, sta: 12, def: 8, luk: 5, cha: 7 },
+            growth: "每级: 智力+3, 耐力+3, 防御+2, 力量+1", growthMap: { int: 3, sta: 3, def: 2, str: 1 },
+            skills: [
+                { n: "圣炎附魔", ap: "1", ef: "Int*0.4|Str*1", learned: 1, upgrade: 2 },
+                { n: "神罚天降", ap: "1", ef: "Int*0.4", learned: 1, upgrade: 4 },
+                { n: "救赎", ap: "3", ef: "MAXHp*0.5|MAXHp*0.5|疲劳:1:自身,目标", learned: 3, upgrade: 5 },
+                { n: "", ap: "", ef: "" }, { n: "", ap: "", ef: "" }, { n: "", ap: "", ef: "" }
+            ], avatar: "632fzp.png", toRoleBlock: function () { return buildRoleBlock(this); }
+        },
+        "普罗安妲": {
+            name: "普罗安妲", job: "支援术士",
+            summary: "治愈教会的无口大司书，以各项支援法术援助队友的同时削弱敌方。",
+            base: { str: 4, agi: 6, int: 24, sta: 4, def: 2, luk: 7, cha: 8 },
+            growth: "每级: 智力+8", growthMap: {int: 8},
+            skills: [
+                { n: "圣典·恩赐", ap: "1", ef: "0", learned: 1, upgrade: 2 },
+                { n: "圣典·净化", ap: "1", ef: "0", learned: 1, upgrade: 4 },
+                { n: "圣言·回响", ap: "3", ef: "Int*0.75|Int*0.5", learned: 3, upgrade: 5 },
+                { n: "", ap: "", ef: "" }
+            ], avatar: "prrsi5.png", toRoleBlock: function () { return buildRoleBlock(this); }
+        },
+        "月见遥": {
+            name: "月见遥", job: "变貌大妃",
+            summary: "以绝世容颜与无尽好奇心通过幻术与人心博弈的优雅观察者。",
+            base: { str: 4, agi: 10, int: 14, sta: 8, def: 4, luk: 9, cha: 9 },
+            growth: "每级: 智力+5, 敏捷+2, 耐力+1.5, 力量+0.5, 防御+0.5", growthMap: { int: 5, agi: 2, sta: 1.5, str: 0.5, def: 0.5 },
+            skills: [
+                { n: "镜花水月", ap: "1", ef: "Int*0.8", learned: 1, upgrade: 2 },
+                { n: "虚妄护盾", ap: "1", ef: "Int*1.5", learned: 1, upgrade: 4 },
+                { n: "大妃的魔宴", ap: "3", ef: "Int*2.5", learned: 3, upgrade: 5 },
+                { n: "", ap: "", ef: "" }, { n: "", ap: "", ef: "" }, { n: "", ap: "", ef: "" }
+            ], avatar: "cac41b.png", toRoleBlock: function () { return buildRoleBlock(this); }
+        },
+        "清漓": {
+            name: "清漓", job: "剑仙",
+            summary: "承载古老血脉的龙族少女，以温婉如水的笑容与凌厉剑势守护同伴的小队之心。",
+            base: { str: 12, agi: 10, int: 6, sta: 8, def: 4, luk: 10, cha: 8 },
+            growth: "每级: 力量+3.5, 敏捷+3, 耐力+2, 防御+1", growthMap: { str: 3.5, agi: 3, sta: 2, def: 1 },
+            skills: [
+                { n: "灵犀剑诀", ap: "1", ef: "Str*0.5|Str*0.5", learned: 1, upgrade: 2 },
+                { n: "福泽", ap: "0", ef: "0", learned: 1, upgrade: 4 },
+                { n: "剑势·沧澜", ap: "3", ef: "Str*0.8", learned: 3, upgrade: 5 },
+                { n: "", ap: "", ef: "" }, { n: "", ap: "", ef: "" }, { n: "", ap: "", ef: "" }
+            ], avatar: "9stlm0.png", toRoleBlock: function () { return buildRoleBlock(this); }
+        },
+        "丝伊德•白": {
+            name: "丝伊德•白", job: "繁茂姬骑",
+            summary: "身负淫纹与母职的绝色骑士，以堕落的肉体孕育力量，驾驭魔物武装的战场苗床。",
+            base: { str: 8, agi: 6, int: 10, sta: 14, def: 6, luk: 6, cha: 8 },
+            growth: "每级: 耐力+4, 智力+3, 力量+2, 防御+1", growthMap: { sta: 4, int: 3, str: 2, def: 1 },
+            skills: [
+                { n: "碧血魔剑", ap: "1", ef: "Str*0.6+Int*0.6", learned: 1, upgrade: 2 },
+                { n: "母体反哺", ap: "1", ef: "Int*0.5+Sta*0.5", learned: 1, upgrade: 4 },
+                { n: "全武装形态·姬骑解禁", ap: "2", ef: "0", learned: 3, upgrade: 5 },
+                { n: "", ap: "", ef: "" }
+            ], avatar: "m8icmf.png", toRoleBlock: function () { return buildRoleBlock(this); }
+        },
+        "夜露": {
+            name: "夜露", job: "魅魔术师",
+            summary: "追求极致破坏力与快感的魅魔术师，虽性格傲娇毒舌，实则对各类魔力补给来者不拒的玻璃大炮。",
+            base: { str: 4, agi: 10, int: 16, sta: 6, def: 2, luk: 7, cha: 10 },
+            growth: "每级: 智力+5, 敏捷+2, 耐力+2", growthMap: { int: 5, agi: 2, sta: 2 },
+            baseHp: 30, baseMaxHp: 30,
+            skills: [
+                { n: "混沌魔弹", ap: "2", ef: "Int*0.45", learned: 1, upgrade: 2 },
+                { n: "甜蜜陷阱", ap: "1", ef: "Int*0.8", learned: 1, upgrade: 4 },
+                { n: "极乐崩坏", ap: "3", ef: "Int*2.5", learned: 3, upgrade: 5 },
+                { n: "", ap: "", ef: "" }, { n: "", ap: "", ef: "" }, { n: "", ap: "", ef: "" }
+            ], avatar: "kxlnsd.png", toRoleBlock: function () { return buildRoleBlock(this); }
+        },
+        "黯": {
+            name: "黯", job: "魔枪舞者",
+            summary: "以冰冷舞姿掩盖内心羞耻的魔枪使，游走于刀尖与欲望边缘的高岭之花。",
+            base: { str: 8, agi: 14, int: 8, sta: 6, def: 2, luk: 5, cha: 9 },
+            growth: "每级: 敏捷+4, 智力+2, 力量+1, 耐力+1.5", growthMap: { agi: 4, int: 2, str: 1, sta: 1.5 },
+            skills: [
+                { n: "暗黑魔枪术", ap: "1", ef: "Int*0.4", learned: 1, upgrade: 2 },
+                { n: "破魔旋舞", ap: "1", ef: "Str*0.8", learned: 1, upgrade: 4 },
+                { n: "千锋影", ap: "3", ef: "Str*0.4|Str*0.4", learned: 3, upgrade: 5 },
+                { n: "", ap: "", ef: "" }, { n: "", ap: "", ef: "" }, { n: "", ap: "", ef: "" }
+            ], avatar: "sjtzl5.png", toRoleBlock: function () { return buildRoleBlock(this); }
+        },
+        "岚": {
+            name: "岚", job: "漫游枪侠",
+            summary: "游走于生死边缘的猫魅族枪手，以致命的弹雨和诱人的身姿支配战场的性感御姐。",
+            base: { str: 10, agi: 14, int: 4, sta: 8, def: 4, luk: 8, cha: 9 },
+            growth: "每级: 敏捷+4, 力量+2, 耐力+2, 防御+1", growthMap: { agi: 4, str: 2, sta: 2, def: 1 },
+            skills: [
+                { n: "瞬星射击", ap: "1", ef: "Str*0.6|Str*0.6", learned: 1, upgrade: 2 },
+                { n: "猫步", ap: "1", ef: "0", learned: 1, upgrade: 4 },
+                { n: "蔷薇风暴", ap: "3", ef: "Str*0.5+Agi*0.5", learned: 3, upgrade: 5 },
+                { n: "", ap: "", ef: "" }, { n: "", ap: "", ef: "" }, { n: "", ap: "", ef: "" }
+            ], avatar: "l5zuez.png", toRoleBlock: function () { return buildRoleBlock(this); }
+        },
+        "达芙妮": {
+            name: "达芙妮", job: "战斗大师",
+            summary: "挥舞巨剑的元气狼人少女，依赖直觉与蛮力的娇小破坏者。",
+            base: { str: 12, agi: 8, int: 3, sta: 10, def: 7, luk: 5, cha: 5 },
+            growth: "每级: 力量+4, 敏捷+1.5, 耐力+3, 防御+1", growthMap: { str: 4, agi: 1.5, sta: 3, def: 1 },
+            skills: [
+                { n: "狼式旋风", ap: "1", ef: "Str*1", learned: 1, upgrade: 2 },
+                { n: "剑脊格挡", ap: "1", ef: "Def*1+Str*0.5", learned: 1, upgrade: 4 },
+                { n: "狼牙碎击", ap: "2", ef: "Str*2.5", learned: 3, upgrade: 5 },
+                { n: "", ap: "", ef: "" }, { n: "", ap: "", ef: "" }, { n: "", ap: "", ef: "" }
+            ], avatar: "jqe8hk.png", toRoleBlock: function () { return buildRoleBlock(this); }
+        }
+    };
+    let openingCurrentPage = 1;
+    let openingSelections = { characters: [], difficulty: null, diffUid: null, playMode: null, area: null, blessing: null };
+
+    function renderOpeningCharacterSections() {
+        const container = document.getElementById('opening-characterSections');
+        if (!container) return;
+        container.innerHTML = '';
+        Object.entries(OPENING_CHARACTER_DATA).forEach(([name, chars]) => {
+            const sec = document.createElement('div');
+            const empty = !chars || !chars.length;
+            sec.className = 'character-section' + (empty ? ' placeholder-section' : '');
+            const t = document.createElement('div');
+            t.className = 'section-title';
+            t.textContent = name;
+            sec.appendChild(t);
+            if (empty) {
+                const ph = document.createElement('div');
+                ph.className = 'section-placeholder-content';
+                ph.innerHTML = '<i data-lucide="hourglass" style="width:22px;height:22px"></i><span>敬请期待...</span>';
+                sec.appendChild(ph);
+            } else {
+                const w = document.createElement('div');
+                w.className = 'character-row-wrapper';
+                const r = document.createElement('div');
+                r.className = 'character-row';
+                chars.forEach(c => {
+                    const card = document.createElement('div');
+                    card.className = 'char-card';
+                    card.dataset.name = c.name;
+                    card.innerHTML = '<img src="' + c.avatar + '" class="char-avatar" onerror="this.style.background=\'#ddd\'"><div class="char-name">' + c.name + '</div><div class="char-type">' + c.type + '</div>';
+                    card.addEventListener('click', () => handleOpeningCharClick(card));
+                    r.appendChild(card);
+                });
+                const ph = document.createElement('div');
+                ph.className = 'char-card placeholder';
+                ph.innerHTML = '<div class="placeholder-icon"><i data-lucide="hourglass" style="width:28px;height:28px"></i></div><div class="placeholder-text">敬请期待</div>';
+                r.appendChild(ph);
+                w.appendChild(r);
+                sec.appendChild(w);
+            }
+            container.appendChild(sec);
+        });
+        lucide.createIcons();
+    }
+
+    function handleOpeningCharClick(card) {
+        const n = card.dataset.name;
+        if (card.classList.contains('selected')) {
+            card.classList.remove('selected');
+            openingSelections.characters = openingSelections.characters.filter(c => c !== n);
+        } else if (openingSelections.characters.length < 2) {
+            card.classList.add('selected');
+            openingSelections.characters.push(n);
+        }
+        document.querySelectorAll('#opening-page1 .char-card:not(.placeholder)').forEach(c => {
+            c.classList.toggle('disabled', openingSelections.characters.length >= 2 && !c.classList.contains('selected'));
+        });
+        updateOpeningUI();
+    }
+
+    function updateOpeningUI() {
+        let h = '';
+        if (openingSelections.characters.length) h += '<div class="summary-item"><span class="summary-label">角色:</span><span class="summary-value">' + openingSelections.characters.join('、') + '</span></div>';
+        if (openingSelections.difficulty) h += '<div class="summary-item"><span class="summary-label">难度:</span><span class="summary-value">' + openingSelections.difficulty + '</span></div>';
+        if (openingSelections.playMode) h += '<div class="summary-item"><span class="summary-label">冒险模式:</span><span class="summary-value">' + openingSelections.playMode + '</span></div>';
+        if (openingSelections.area) h += '<div class="summary-item"><span class="summary-label">区域:</span><span class="summary-value">' + openingSelections.area + '</span></div>';
+        if (openingSelections.blessing) h += '<div class="summary-item"><span class="summary-label">祝福:</span><span class="summary-value">' + openingSelections.blessing + '</span></div>';
+        const sumEl = document.getElementById('opening-summary');
+        if (sumEl) sumEl.innerHTML = h;
+
+        const prevBtn = document.getElementById('opening-prevBtn');
+        const nextBtn = document.getElementById('opening-nextBtn');
+        if (prevBtn) prevBtn.disabled = openingCurrentPage === 1;
+        let ok = false;
+        switch (openingCurrentPage) {
+            case 1: ok = openingSelections.characters.length === 2; break;
+            case 2: ok = !!openingSelections.difficulty && !!openingSelections.playMode; break;
+            case 3: ok = !!openingSelections.area; break;
+            case 4: ok = !!openingSelections.blessing; break;
+        }
+        if (nextBtn) {
+            if (openingCurrentPage === 4 && ok) {
+                nextBtn.textContent = '开始冒险 ✦';
+                nextBtn.classList.add('start');
+                nextBtn.onclick = startOpeningGame;
+            } else {
+                nextBtn.textContent = '下一步 →';
+                nextBtn.classList.remove('start');
+                nextBtn.onclick = nextOpeningPage;
+            }
+            nextBtn.disabled = !ok;
+        }
+    }
+
+    function nextOpeningPage() {
+        if (openingCurrentPage >= 4) return;
+        document.getElementById('opening-page' + openingCurrentPage).classList.remove('active');
+        document.getElementById('opening-step' + openingCurrentPage).classList.remove('active');
+        document.getElementById('opening-step' + openingCurrentPage).classList.add('completed');
+        openingCurrentPage++;
+        document.getElementById('opening-page' + openingCurrentPage).classList.add('active');
+        document.getElementById('opening-step' + openingCurrentPage).classList.add('active');
+        updateOpeningUI();
+        lucide.createIcons();
+    }
+
+    function prevOpeningPage() {
+        if (openingCurrentPage <= 1) return;
+        document.getElementById('opening-page' + openingCurrentPage).classList.remove('active');
+        document.getElementById('opening-step' + openingCurrentPage).classList.remove('active');
+        openingCurrentPage--;
+        document.getElementById('opening-page' + openingCurrentPage).classList.add('active');
+        document.getElementById('opening-step' + openingCurrentPage).classList.remove('completed');
+        document.getElementById('opening-step' + openingCurrentPage).classList.add('active');
+        updateOpeningUI();
+    }
+
+    function startOpeningGame() {
+        const st = document.getElementById('opening-statusLine');
+        const btn = document.getElementById('opening-nextBtn');
+        if (btn) btn.disabled = true;
+        if (st) { st.textContent = '正在发送开局信息给AI...'; st.className = 'status-line'; }
+
+        const cmd = '【冒险开始】\n初始角色：' + openingSelections.characters.join('、') + '\n游戏难度：' + openingSelections.difficulty + '\n冒险模式：' + openingSelections.playMode + '\n起始区域：' + openingSelections.area + '\n初始祝福：' + openingSelections.blessing + '\n\n请根据以上选择初始化游戏，生成区域地图，进入第0层起点。';
+        sendToST(cmd);
+        if (st) st.textContent = '✦ 已发送开局信息，等待AI回复...';
+        document.body.classList.remove('stage-opening');
+        document.body.classList.add('stage-main');
+        render();
+        lucide.createIcons();
+    }
+
+    function initOpeningStage() {
+        renderOpeningCharacterSections();
+        document.getElementById('opening-prevBtn').onclick = prevOpeningPage;
+
+        document.querySelectorAll('#opening-diffGrid .option-card').forEach(card => {
+            card.onclick = () => {
+                document.querySelectorAll('#opening-diffGrid .option-card').forEach(c => c.classList.remove('selected'));
+                card.classList.add('selected');
+                openingSelections.difficulty = card.dataset.difficulty;
+                openingSelections.diffUid = parseInt(card.dataset.uid);
+                updateOpeningUI();
+            };
+        });
+        document.querySelectorAll('#opening-playModeRow .option-card').forEach(card => {
+            card.onclick = () => {
+                document.querySelectorAll('#opening-playModeRow .option-card').forEach(c => c.classList.remove('selected'));
+                card.classList.add('selected');
+                openingSelections.playMode = card.dataset.playmode;
+                updateOpeningUI();
+            };
+        });
+
+        document.querySelectorAll('#opening-page3 .area-main-grid .option-card').forEach(card => {
+            card.onclick = () => {
+                document.querySelectorAll('#opening-page3 .option-card').forEach(c => c.classList.remove('selected'));
+                document.getElementById('opening-fateCard').classList.remove('selected');
+                card.classList.add('selected');
+                openingSelections.area = card.dataset.area;
+                document.getElementById('opening-customArea').value = '';
+                updateOpeningUI();
+            };
+        });
+        const fateCard = document.getElementById('opening-fateCard');
+        if (fateCard) {
+            fateCard.onclick = function () {
+                document.querySelectorAll('#opening-page3 .option-card').forEach(c => c.classList.remove('selected'));
+                fateCard.classList.toggle('selected');
+                openingSelections.area = fateCard.classList.contains('selected') ? '随机' : null;
+                document.getElementById('opening-customArea').value = '';
+                updateOpeningUI();
+            };
+        }
+        document.getElementById('opening-customArea').addEventListener('input', function (e) {
+            if (e.target.value.trim()) {
+                document.querySelectorAll('#opening-page3 .option-card').forEach(c => c.classList.remove('selected'));
+                if (fateCard) fateCard.classList.remove('selected');
+                openingSelections.area = e.target.value.trim();
+            }
+            updateOpeningUI();
+        });
+
+        document.querySelectorAll('#opening-page4 .option-card').forEach(card => {
+            card.onclick = () => {
+                document.querySelectorAll('#opening-page4 .option-card').forEach(c => c.classList.remove('selected'));
+                card.classList.add('selected');
+                openingSelections.blessing = card.dataset.blessing;
+                updateOpeningUI();
+            };
+        });
+
+        updateOpeningUI();
+    }
+
+    const MAP_CONFIG = {
+        '起点': { icon: 'map-pin', color: '#2b1d0e' },
+        '普通战斗': { icon: 'swords', color: '#8b0000' },
+        '随机事件': { icon: 'help-circle', color: '#2f4f4f' },
+        '商店': { icon: 'shopping-bag', color: '#556b2f' },
+        '休息点': { icon: 'flame', color: '#d2691e' },
+        '精英战斗': { icon: 'skull', color: '#4b0082' },
+        '宝箱': { icon: 'archive', color: '#b8860b' },
+        '首领战斗': { icon: 'crown', color: '#000000' }
+    };
+
+    const ATTR_CONFIG = {
+        'str': { label: '力量', icon: 'dumbbell', color: '#d32f2f' },
+        'agi': { label: '敏捷', icon: 'zap', color: '#2e7d32' },
+        'int': { label: '智力', icon: 'brain', color: '#1976d2' },
+        'sta': { label: '耐力', icon: 'activity', color: '#f57c00' },
+        'def': { label: '防御', icon: 'shield', color: '#455a64' },
+        'luk': { label: '幸运', icon: 'clover', color: '#9c27b0' },
+        'cha': { label: '魅力', icon: 'heart', color: '#c2185b' },
+        'ap': { label: '行动力', icon: 'flame', color: '#e65100' }
+    };
+
+    const PHASE_CONFIG = {
+        '玩家行动开始': { cls: 'phase-player-start', icon: '⚔️' },
+        '玩家回合结束': { cls: 'phase-player-end', icon: '🛡️' },
+        '怪物回合开始': { cls: 'phase-enemy-start', icon: '👹' },
+        '怪物行动开始': { cls: 'phase-enemy-action', icon: '💀' },
+        '怪物回合结束': { cls: 'phase-enemy-end', icon: '🔚' },
+        '玩家回合开始': { cls: 'phase-round', icon: '🔄' }
+    };
+
+    function setFontSize(size) {
+        const content = document.getElementById('story-content');
+        content.classList.remove('font-small', 'font-medium', 'font-large');
+        content.classList.add('font-' + size);
+        currentFontSize = size;
+        document.getElementById('font-small').classList.remove('active');
+        document.getElementById('font-medium').classList.remove('active');
+        document.getElementById('font-large').classList.remove('active');
+        document.getElementById('font-' + size).classList.add('active');
+    }
+
+    function setFontFamily(family) {
+        const content = document.getElementById('story-content');
+        content.classList.remove('font-kaiti', 'font-songti', 'font-heiti', 'font-fangsong', 'font-yahei');
+        content.classList.add('font-' + family);
+        currentFontFamily = family;
+        document.getElementById('font-kaiti').classList.remove('active');
+        document.getElementById('font-songti').classList.remove('active');
+        document.getElementById('font-heiti').classList.remove('active');
+        document.getElementById('font-fangsong').classList.remove('active');
+        document.getElementById('font-yahei').classList.remove('active');
+        document.getElementById('font-' + family).classList.add('active');
+    }
+
+    function escapeHtml(text) {
+        var div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    function parseBattleInfo(text) {
+        if (!text || text.trim() === '' || text.trim() === '无') {
+            return '<div style="text-align:center;color:#888;padding:50px;font-size:16px;">当前无战斗信息</div>';
+        }
+
+        var phaseRegex = /【([^】]+)】/g;
+        var phases = [];
+        var lastIndex = 0;
+        var match;
+
+        while ((match = phaseRegex.exec(text)) !== null) {
+            if (match.index > lastIndex) {
+                var beforeText = text.substring(lastIndex, match.index).trim();
+                if (beforeText && phases.length > 0) {
+                    phases[phases.length - 1].content += '\n' + beforeText;
+                }
+            }
+            phases.push({ name: match[1], content: '', startIndex: match.index + match[0].length });
+            lastIndex = match.index + match[0].length;
+        }
+
+        for (var i = 0; i < phases.length; i++) {
+            var endIndex = (i < phases.length - 1) ? text.indexOf('【', phases[i].startIndex) : text.length;
+            phases[i].content = text.substring(phases[i].startIndex, endIndex).trim();
+        }
+
+        if (phases.length === 0) {
+            return '<div class="phase-block"><div class="phase-content">' + escapeHtml(text) + '</div></div>';
+        }
+
+        var html = '';
+        for (var j = 0; j < phases.length; j++) {
+            var p = phases[j];
+            var cfg = null;
+
+            for (var key in PHASE_CONFIG) {
+                if (p.name.indexOf(key) !== -1) {
+                    cfg = PHASE_CONFIG[key];
+                    break;
+                }
+            }
+
+            if (!cfg) cfg = { cls: 'phase-player-start', icon: '📋' };
+
+            html += '<div class="phase-block ' + cfg.cls + '">';
+            html += '<div class="phase-title"><span class="phase-title-icon">' + cfg.icon + '</span>【' + escapeHtml(p.name) + '】</div>';
+            if (p.content) {
+                html += '<div class="phase-content">' + escapeHtml(p.content) + '</div>';
+            }
+            html += '</div>';
+        }
+
+        return html;
+    }
+
+    function getVal(s, k) {
+        const m = s.match(new RegExp(`${k}[:：][ \\t]*([^\\n]*)`));
+        return m ? m[1].trim() : "无";
+    }
+
+    function renderStarRating(level) {
+        const lv = parseInt(level) || 1;
+        let stars = [{size:'small',filled:false},{size:'small',filled:false},{size:'large',filled:false},{size:'small',filled:false},{size:'small',filled:false}];
+        if(lv>=1)stars[0].filled=true;if(lv>=2)stars[1].filled=true;if(lv>=3)stars[3].filled=true;if(lv>=4)stars[4].filled=true;if(lv>=5)stars[2].filled=true;
+        return `<div class="star-rating">${stars.map(s=>`<svg class="star ${s.size} ${s.filled?'filled':'empty'}" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>`).join('')}</div>`;
+    }
+
+    function parseBuffs(buffStr) {
+        if (!buffStr || buffStr === '无') return [];
+        return buffStr.split('，').filter(b => b.trim()).map(b => {
+            const match = b.match(/^(.+?)(?:（(.+?)）)?(?:：(.+))?$/);
+            return match ? { name: match[1].trim(), duration: match[2]?.trim() || '', effect: match[3]?.trim() || '' } : { name: b.trim(), duration: '', effect: '' };
+        });
+    }
+
+    function parse(text) {
+        const mainM = /<状态栏>([\s\S]*?)<\/状态栏>/.exec(text);
+        if (!mainM) return;
+        const c = mainM[1];
+        const battleM = /<战斗信息>([\s\S]*?)<\/战斗信息>/.exec(c);
+        if (battleM) state.battleInfo = battleM[1].trim();
+        const storyM = /<正文>([\s\S]*?)<\/正文>/.exec(c);
+        if (storyM) state.storyText = storyM[1].trim().replace(/\n/g, '<br>');
+        const battleDataM = /<战斗数据>([\s\S]*?)<\/战斗数据>/.exec(c);
+        const battleData = battleDataM ? battleDataM[1] : c;
+        state.turn = getVal(battleData, "当前回合");
+        for (let i = 1; i <= 4; i++) {
+            const pM = new RegExp(`<角色${i}>([\\s\\S]*?)<\\/角色${i}>`).exec(battleData);
+            if (pM) {
+                const d = pM[1];
+                state.players[i-1] = {
+                    name: getVal(d, "名称"), outfit: getVal(d, "换装"),
+                    avatar: (function(u){ return (u.includes('http') || u.startsWith('data:')) ? u : CATBOX_BASE + u; })(getVal(d, "头像")),
+                    lv: getVal(d, "等级"), exp: parseInt(getVal(d, "经验")), maxExp: parseInt(getVal(d, "最大经验")),
+                    hp: parseInt(getVal(d, "Hp")), maxHp: parseInt(getVal(d, "MAXHp")),
+                    str: getVal(d, "力量"), agi: getVal(d, "敏捷"), int: getVal(d, "智力"), sta: getVal(d, "耐力"),
+                    def: getVal(d, "防御"), luk: getVal(d, "幸运"), cha: getVal(d, "魅力"), ap: (function(){ var v = parseInt(getVal(d, "行动"), 10); return (v >= 1 && v <= 99) ? v : getBaseApByLevel(parseInt(getVal(d, "等级"), 10) || 1); })(),
+                    skills: [{n:getVal(d,"技能1"),ap:getVal(d,"消耗1"),ef:getVal(d,"效果1")},{n:getVal(d,"技能2"),ap:getVal(d,"消耗2"),ef:getVal(d,"效果2")},{n:getVal(d,"技能3"),ap:getVal(d,"消耗3"),ef:getVal(d,"效果3")},{n:getVal(d,"技能4"),ap:getVal(d,"消耗4"),ef:getVal(d,"效果4")},{n:getVal(d,"技能5"),ap:getVal(d,"消耗5"),ef:getVal(d,"效果5")},{n:getVal(d,"技能6"),ap:getVal(d,"消耗6"),ef:getVal(d,"效果6")}],
+                    relics: [{n:getVal(d,"遗物1"),ef:getVal(d,"遗物效果1")},{n:getVal(d,"遗物2"),ef:getVal(d,"遗物效果2")}],
+                    buff: getVal(d, "BUFF"), actions: [],
+                    usedSkills: []
+                };
+            } else state.players[i-1] = null;
+            const eM = new RegExp(`<怪物${i}>([\\s\\S]*?)<\\/怪物${i}>`).exec(battleData);
+            if (eM) {
+                const d = eM[1];
+                state.enemies[i-1] = {
+                    name: getVal(d, "名称"),
+                    avatar: (function(u){ return (u.includes('http') || u.startsWith('data:')) ? u : CATBOX_BASE + u; })(getVal(d, "头像")),
+                    hp: parseInt(getVal(d, "Hp")), maxHp: parseInt(getVal(d, "MAXHp")),
+                    intent: getVal(d, "意图"), buff: getVal(d, "BUFF")
+                };
+            } else state.enemies[i-1] = null;
+        }
+        state.map = { area: "", pos: "", gold: "0", inv: [], nodes: [] };
+        const lines = battleData.split('\n');
+        lines.forEach(l => {
+            l = l.trim();
+            if (l.includes("区域:") || l.includes("当前区域:")) state.map.area = l.split(":")[1]?.trim() || "";
+            else if (l.includes("位置:") || l.includes("当前位置:")) state.map.pos = l.split(":")[1]?.trim() || "";
+            else if (l.includes("金币：") || l.includes("金币:")) state.map.gold = l.split(/[:：]/)[1]?.trim() || "0";
+            else if (l.includes("行囊：") || l.includes("行囊:")) state.map.inv = l.split(/[:：]/)[1]?.trim().split('，') || [];
+            else if (/^\d+-\d+\s*[:：]/.test(l)) { const p = l.split(/[:：]/); state.map.nodes.push({ id: p[0].trim(), type: p[1].trim() }); }
+        });
+    }
+
+    function render() {
+        // ---- 对话着色 (安全版) ----
+try {
+    var storyHtml = state.storyText || '<div style="color:#888; text-align:center; padding:50px;">暂无正文内容</div>';
+    storyHtml = storyHtml.replace(/「([^」]*)」/g, function(m, p1) {
+        return '<span style=\'color:#8B4513;font-weight:bold\'>「' + p1 + '」</span>';
+    });
+    storyHtml = storyHtml.replace(/「([^」]*)」/g, function(m, p1) {
+        return '<span style=\'color:#8B4513;font-weight:bold\'>「' + p1 + '」</span>';
+    });
+    storyHtml = storyHtml.replace(/"([^"]*)"/g, function(m, p1) {
+        return '<span style=\'color:#8B4513;font-weight:bold\'>"' + p1 + '"</span>';
+    });
+    storyHtml = storyHtml.replace(/"([^"]*)"/g, function(m, p1) {
+        return '<span style=\'color:#8B4513;font-weight:bold\'>"' + p1 + '"</span>';
+    });
+    document.getElementById('story-content').innerHTML = storyHtml;
+} catch(e) {
+    document.getElementById('story-content').innerHTML = state.storyText || '';
+}
+        const sb = document.getElementById('sidebar');
+        var charPopupOpen = state.sidebarPopup === 'char';
+        var miscPopupOpen = state.sidebarPopup === 'misc';
+        var charContent = state.players.map((p, i) => p
+            ? `<img src="${p.avatar}" class="sidebar-popup-avatar" onclick="toggleDrawer('p${i}'); closeSidebarPopup();" alt="">`
+            : `<img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23666'%3E%3Cpath d='M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z'/%3E%3C/svg%3E" class="sidebar-popup-avatar empty" alt="">`).join('');
+        sb.innerHTML =
+            `<div class="side-btn sidebar-toggle-btn ${state.mainStageMode==='story'?'active':''}" onclick="toggleMainStage()" title="切换主舞台：战斗/正文"><i data-lucide="refresh-cw"></i><span>切换</span></div>` +
+            `<div class="side-btn ${charPopupOpen?'active':''}" onclick="toggleSidebarPopup('char')" title="角色"><i data-lucide="users"></i><span>角色</span></div>` +
+            `<div class="side-btn ${miscPopupOpen?'active':''}" onclick="toggleSidebarPopup('misc')" title="杂项"><i data-lucide="folder-open"></i><span>杂项</span></div>` +
+            `<div class="side-btn sidebar-settings-btn ${state.activeDrawer==='settings'?'active':''}" onclick="toggleDrawer('settings')" title="设置"><i data-lucide="settings"></i><span>设置</span></div>` +
+            `<div id="sidebar-char-popup" class="sidebar-popup sidebar-char-popup ${charPopupOpen?'open':''}"><div class="sidebar-popup-grid">${charContent}</div></div>` +
+            `<div id="sidebar-misc-popup" class="sidebar-popup sidebar-misc-popup ${miscPopupOpen?'open':''}"><div class="sidebar-popup-list"><div class="sidebar-popup-item" onclick="toggleDrawer('map'); closeSidebarPopup();"><i data-lucide="map" size="24"></i><span>地图</span></div><div class="sidebar-popup-item" onclick="toggleDrawer('bag'); closeSidebarPopup();"><i data-lucide="briefcase" size="24"></i><span>物品</span></div><div class="sidebar-popup-item" onclick="toggleDrawer('battle'); closeSidebarPopup();"><i data-lucide="scroll-text" size="24"></i><span>记录</span></div></div></div>`;
+        document.getElementById('player-grid').innerHTML = state.players.map((p, i) => {
+            if (!p) return `<div class="battle-slot" style="opacity:0.2; justify-content:center; align-items:center;">待机中</div>`;
+            return `<div class="battle-slot"><div class="slot-header"><span class="slot-name">${p.name}</span><div class="slot-bar-wrap"><div class="slot-bar-text">${p.hp}/${p.maxHp}</div><div class="slot-bar-fill" style="width:${(p.hp/p.maxHp)*100}%; background:var(--hp-red)"></div></div></div><div class="slot-body"><img src="${p.avatar}" class="portrait-mini"><div class="slot-content"><div class="ap-balls">${renderAp(p, i)}</div><div class="ap-action-row"><button type="button" class="ap-action-btn" data-pidx="${i}" onclick="openActionMenu(this)">行动</button></div></div></div></div>`;
+        }).join('');
+        document.getElementById('enemy-grid').innerHTML = state.enemies.map((e, i) => {
+            if (!e) return `<div class="enemy-slot" style="opacity:0.15"></div>`;
+            const buffs = parseBuffs(e.buff);
+            const sel = state.selectingTargetFor;
+            const targetable = sel != null;
+            const cls = targetable ? 'enemy-slot target-selectable' : 'enemy-slot';
+            const dataTarget = targetable ? ` data-target-name="${(e.name || '').replace(/"/g, '&quot;')}" onclick="setActionTarget(this.getAttribute('data-target-name'))"` : '';
+            return `<div class="${cls}"${dataTarget}><div class="enemy-header"><span class="enemy-name-slot">${e.name}</span><div class="slot-bar-wrap"><div class="slot-bar-text">${e.hp}/${e.maxHp}</div><div class="slot-bar-fill" style="width:${(e.hp/e.maxHp)*100}%; background:var(--hp-red)"></div></div></div><div class="enemy-body"><img src="${e.avatar}" class="portrait-mini"><div class="enemy-buff-area">${buffs.length > 0 ? buffs.map(b => `<div class="enemy-buff-item"><strong>${b.name}</strong>${b.duration ? `（${b.duration}）` : ''}${b.effect ? `：${b.effect}` : ''}</div>`).join('') : '<div style="color:#888; font-size:11px; text-align:center; padding:10px;">无状态</div>'}</div></div><div class="enemy-intent">${e.intent}</div></div>`;
+        }).join('');
+        document.getElementById('turn-info').textContent = state.turn;
+        document.getElementById('gold-display').innerHTML = `<i data-lucide="coins" size="22" style="vertical-align:middle"></i> ${state.map?.gold || 0}`;
+        lucide.createIcons();
+    }
+
+    function renderTurnOrder() {
+        document.getElementById('turn-order-container').innerHTML = state.turnOrder.map((pIdx, orderIdx) =>
+            `<div class="order-slot"><div class="order-num">${orderIdx + 1}</div><select class="order-select" onchange="swapOrder(${orderIdx}, this.value)">${[0,1,2,3].map(i => { const p = state.players[i]; return `<option value="${i}" ${pIdx == i ? 'selected' : ''} ${!p ? 'disabled' : ''}>${p ? p.name : '---'}</option>`; }).join('')}</select></div>`
+        ).join('');
+    }
+
+    function swapOrder(orderIdx, newValue) {
+        newValue = parseInt(newValue);
+        const oldVal = state.turnOrder[orderIdx];
+        const targetIdx = state.turnOrder.indexOf(newValue);
+        state.turnOrder[orderIdx] = newValue;
+        state.turnOrder[targetIdx] = oldVal;
+        render();
+    }
+
+    function renderAp(p, pIdx) {
+        let h = "";
+        for (let a = 0; a < p.ap; a++) {
+            const act = p.actions[a];
+            const used = act != null;
+            let name = '';
+            if (act && act.isChild) {
+                for (let j = a - 1; j >= 0; j--) { if (p.actions[j] && !p.actions[j].isChild) { name = p.actions[j].name || ''; break; } }
+            } else if (act) name = act.name || '';
+            h += `<div class="ap-ball ${used ? 'used' : 'unused'}" title="${used ? (name || '已用') : '未使用'}"></div>`;
+        }
+        return h;
+    }
+
+    function openActionMenu(btn) {
+        const pIdx = parseInt(btn.getAttribute('data-pidx'), 10);
+        const p = state.players[pIdx];
+        if (!p) return;
+        let slotIdx = 0;
+        for (let a = 0; a < p.ap; a++) {
+            if (p.actions[a] == null) { slotIdx = a; break; }
+        }
+        const r = btn.getBoundingClientRect();
+        const ev = { pageX: r.left + r.width / 2, pageY: r.top - 8 };
+        popMenu(ev, pIdx, slotIdx);
+    }
+
+    function renderTarget(pIdx, aIdx, act) {
+        if (act.name === '防御') return `<div class="target-sel">自身</div>`;
+        const pool = [...state.players, ...state.enemies].filter(x => x).map(x => x.name);
+        return `<select class="target-sel" onclick="event.stopPropagation()" onchange="state.players[${pIdx}].actions[${aIdx}].target=this.value"><option>目标</option>${pool.map(n => `<option ${act.target === n ? 'selected' : ''}>${n}</option>`).join('')}</select>`;
+    }
+
+    function getNodeStatus(nodeId, currentPos) {
+        const [currCol, currRow] = currentPos.split('-').map(Number);
+        const [nodeCol, nodeRow] = nodeId.split('-').map(Number);
+        if (nodeId === currentPos) return 'current';
+        if (nodeCol < currCol) return 'passed';
+        if (nodeCol === currCol + 1) { if (currentPos === '0-0') return 'reachable'; if (Math.abs(nodeRow - currRow) <= 1) return 'reachable'; return 'future'; }
+        return 'future';
+    }
+
+    function toggleDrawer(type) {
+        const d = document.getElementById('drawer');
+        const content = document.getElementById('drawer-content');
+        if (state.activeDrawer === type) { d.classList.remove('open'); state.activeDrawer = null; render(); return; }
+        state.activeDrawer = type; d.classList.add('open'); render();
+        if (type.startsWith('p')) {
+            const p = state.players[parseInt(type[1])];
+            const buffs = parseBuffs(p.buff);
+            content.innerHTML = `<div class="char-detail-grid"><div class="col-base"><img src="${p.avatar}" class="portrait-xl"><div class="char-name-box">${p.name}</div>${renderStarRating(p.lv)}<div class="char-outfit">${p.outfit}</div><div class="status-bars"><div class="bar-row"><span class="bar-label">HP</span><div class="bar-wrap"><div class="bar-text">${p.hp}/${p.maxHp}</div><div class="bar-fill" style="width:${(p.hp/p.maxHp)*100}%; background:var(--hp-red)"></div></div></div><div class="bar-row"><span class="bar-label">SP</span><div class="bar-wrap"><div class="bar-text">${p.exp}/${p.maxExp}</div><div class="bar-fill" style="width:${(p.exp/p.maxExp)*100}%; background:#9c27b0"></div></div></div></div></div><div class="col-stats"><div class="attr-list">${Object.keys(ATTR_CONFIG).map(key => `<div class="attr-row"><div class="attr-label" style="color:${ATTR_CONFIG[key].color}"><i data-lucide="${ATTR_CONFIG[key].icon}" size="14"></i> ${ATTR_CONFIG[key].label}</div><div>${p[key]}</div></div>`).join('')}</div><div class="skill-slots">${p.skills.filter(s => isSkillLearned(s)).map(s => `<div class="skill-card"><div class="skill-name"><span>${s.n}</span><span style="color:var(--ap-glow)">${s.ap} AP</span></div><div class="skill-desc">${s.ef}</div></div>`).join('')}</div></div><div class="col-extra"><div class="relic-slots">${p.relics.map(r => `<div class="relic-card"><div class="relic-name">${r.n}</div><div class="relic-effect">${r.ef}</div></div>`).join('')}</div><div class="buff-container"><div class="buff-title">✦ 当前状态</div>${buffs.length > 0 ? buffs.map(b => `<div class="buff-item"><div class="buff-name">${b.name}${b.duration ? `（${b.duration}）` : ''}</div>${b.effect ? `<div class="buff-effect">${b.effect}</div>` : ''}</div>`).join('') : '<div style="color:#888; font-size:12px; text-align:center; padding:15px;">暂无状态效果</div>'}</div></div></div>`;
+        } else if (type === 'battle') {
+            content.innerHTML = `<div class="battle-drawer-wrapper"><div class="battle-drawer-header with-close"><span><i data-lucide="scroll-text" size="28"></i>战斗行动记录</span><button type="button" class="drawer-close-btn" onclick="toggleDrawer('battle')" title="关闭"><i data-lucide="x" size="24"></i></button></div><div class="battle-drawer-content">${parseBattleInfo(state.battleInfo)}</div></div>`;
+        } else if (type === 'map') {
+            const m = state.map; let nodesHtml = "";
+            for (let c = 0; c <= 15; c++) { for (let r = 1; r <= 3; r++) {
+                const id = `${c}-${r}`; const nodeData = m.nodes.find(n => n.id === id || (n.id === `${c}-0` && r === 2));
+                if (nodeData || (c === 0 && r === 2) || (c === 15 && r === 2)) {
+                    const finalId = (c === 0 || c === 15) ? `${c}-0` : id; const realNode = m.nodes.find(x => x.id === finalId);
+                    if (realNode) { const conf = MAP_CONFIG[realNode.type] || { icon: 'circle', color: '#000' }; const nodeStatus = getNodeStatus(finalId, m.pos); let cls = '', clickHandler = '', iconColor = conf.color;
+                        switch (nodeStatus) { case 'current': cls = 'current'; iconColor = '#fff'; break; case 'passed': cls = 'passed'; break; case 'reachable': cls = 'reachable'; clickHandler = `onclick="fillPath('${finalId}')"`; break; case 'future': cls = 'future'; break; }
+                        nodesHtml += `<div class="node-circle ${cls}" style="grid-column:${c+1}; grid-row:${4-r}; border-color:${conf.color}" ${clickHandler}><i data-lucide="${conf.icon}" size="24" style="color:${iconColor}"></i><div class="node-type-label">${realNode.type}</div></div>`;
+                    }
+                }
+            }}
+            content.innerHTML = `<div class="map-wrapper"><div class="map-header with-close"><span>探索路线图：${m.area}</span><button type="button" class="drawer-close-btn" onclick="toggleDrawer('map')" title="关闭"><i data-lucide="x" size="24"></i></button></div><div class="map-grid-16">${nodesHtml}</div><div class="map-legend">${Object.keys(MAP_CONFIG).map(k => `<div class="legend-item"><i data-lucide="${MAP_CONFIG[k].icon}" size="14" style="color:${MAP_CONFIG[k].color}"></i>${k}</div>`).join('')}<div class="legend-item" style="margin-left:20px; border-left:2px solid #8b7320; padding-left:20px;"><span style="display:inline-block; width:14px; height:14px; border-radius:50%; background:#1a150e; margin-right:4px;"></span>当前</div><div class="legend-item"><span style="display:inline-block; width:14px; height:14px; border-radius:50%; border:3px solid var(--ap-glow); margin-right:4px;"></span>可前往</div><div class="legend-item"><span style="display:inline-block; width:14px; height:14px; border-radius:50%; background:rgba(0,0,0,0.3); filter:grayscale(0.8); margin-right:4px;"></span>已通过</div></div></div>`;
+        } else if (type === 'bag') {
+            content.innerHTML = `<div class="bag-wrapper"><div class="bag-header with-close"><span>🎒 旅行行囊</span><button type="button" class="drawer-close-btn" onclick="toggleDrawer('bag')" title="关闭"><i data-lucide="x" size="24"></i></button></div><div class="bag-list">${state.map.inv.length > 0 ? state.map.inv.map(item => `<div class="bag-row"><div><b>${item.split('（')[0]}</b>— ${item.match(/（(.*?)）/)?.[1] || ""}</div><span style="background:#8b7320; color:#fff; padding:4px 12px; border-radius:6px; font-size:13px;">${item.match(/\[(.*?)\]/)?.[1] || "物品"}</span></div>`).join('') : '<div style="color:#888; text-align:center; padding:50px;">背包空空如也</div>'}</div></div>`;
+        } else if (type === 'settings') {
+            content.innerHTML = buildSettingsDrawerContent();
+        }
+        lucide.createIcons();
+    }
+
+    function buildSettingsDrawerContent() {
+        var sizeActive = { small: currentFontSize === 'small', medium: currentFontSize === 'medium', large: currentFontSize === 'large' };
+        var fontActive = { kaiti: currentFontFamily === 'kaiti', songti: currentFontFamily === 'songti', heiti: currentFontFamily === 'heiti', fangsong: currentFontFamily === 'fangsong', yahei: currentFontFamily === 'yahei' };
+        var isFullscreen = !!(document.fullscreenElement || document.webkitFullscreenElement);
+        return '<div class="battle-drawer-wrapper">' +
+            '<div class="battle-drawer-header settings-drawer-header"><span><i data-lucide="settings" size="28"></i>设置</span><button type="button" class="settings-fullscreen-btn" onclick="toggleFullscreen(); refreshSettingsDrawer();" title="' + (isFullscreen ? '退出全屏' : '全屏') + '"><i data-lucide="' + (isFullscreen ? 'minimize-2' : 'maximize-2') + '" size="24"></i></button></div>' +
+            '<div class="battle-drawer-content settings-font-' + currentFontSize + '">' +
+            '<div class="settings-drawer-section">' +
+            '<div class="sidebar-section-title">字号</div>' +
+            '<div class="settings-drawer-options">' +
+            '<div class="story-side-btn ' + (sizeActive.small ? 'active' : '') + '" onclick="setFontSize(\'small\'); refreshSettingsDrawer();"><i data-lucide="type" size="14"></i><span>小</span></div>' +
+            '<div class="story-side-btn ' + (sizeActive.medium ? 'active' : '') + '" onclick="setFontSize(\'medium\'); refreshSettingsDrawer();"><i data-lucide="type" size="18"></i><span>中</span></div>' +
+            '<div class="story-side-btn ' + (sizeActive.large ? 'active' : '') + '" onclick="setFontSize(\'large\'); refreshSettingsDrawer();"><i data-lucide="type" size="22"></i><span>大</span></div>' +
+            '</div></div>' +
+            '<div class="settings-drawer-section">' +
+            '<div class="sidebar-section-title">字体</div>' +
+            '<div class="settings-drawer-options">' +
+            '<div class="story-side-btn ' + (fontActive.kaiti ? 'active' : '') + '" onclick="setFontFamily(\'kaiti\'); refreshSettingsDrawer();"><span>楷体</span></div>' +
+            '<div class="story-side-btn ' + (fontActive.songti ? 'active' : '') + '" onclick="setFontFamily(\'songti\'); refreshSettingsDrawer();"><span>宋体</span></div>' +
+            '<div class="story-side-btn ' + (fontActive.heiti ? 'active' : '') + '" onclick="setFontFamily(\'heiti\'); refreshSettingsDrawer();"><span>黑体</span></div>' +
+            '<div class="story-side-btn ' + (fontActive.fangsong ? 'active' : '') + '" onclick="setFontFamily(\'fangsong\'); refreshSettingsDrawer();"><span>仿宋</span></div>' +
+            '<div class="story-side-btn ' + (fontActive.yahei ? 'active' : '') + '" onclick="setFontFamily(\'yahei\'); refreshSettingsDrawer();"><span>雅黑</span></div>' +
+            '</div></div>' +
+            '</div></div>';
+    }
+
+    function refreshSettingsDrawer() {
+        if (state.activeDrawer !== 'settings') return;
+        var content = document.getElementById('drawer-content');
+        if (content) { content.innerHTML = buildSettingsDrawerContent(); lucide.createIcons(); }
+    }
+
+    function toggleFullscreen() {
+        var doc = document;
+        if (!doc.fullscreenElement && !doc.webkitFullscreenElement) {
+            if (doc.documentElement.requestFullscreen) doc.documentElement.requestFullscreen();
+            else if (doc.documentElement.webkitRequestFullscreen) doc.documentElement.webkitRequestFullscreen();
+        } else {
+            if (doc.exitFullscreen) doc.exitFullscreen();
+            else if (doc.webkitExitFullscreen) doc.webkitExitFullscreen();
+        }
+    }
+
+    /** 是否为已习得技能（有真实名称，排除空/无/解析错成的键名如 消耗4、效果4） */
+    function isSkillLearned(s) {
+        const n = (s.n && String(s.n).trim()) || "";
+        if (!n || n === "无") return false;
+        if (/^消耗\d+[:：]?$/.test(n) || /^效果\d+/.test(n)) return false;
+        return true;
+    }
+
+    function isSkillAlreadySelected(pIdx, skillName) {
+        const p = state.players[pIdx];
+        if (!p) return false;
+        if (skillName === '攻击' || skillName === '防御') return false;
+        return p.actions.some(act => act && !act.isChild && act.name === skillName);
+    }
+
+    function popMenu(event, pIdx, aIdx) {
+        const menu = document.getElementById('action-popup');
+        const p = state.players[pIdx];
+        const remAp = p.ap - aIdx;
+
+        let h = `<div class="action-opt" onclick="doSet(${pIdx},${aIdx},{name:'攻击',cost:1})">攻击 (1AP)</div>`;
+        h += `<div class="action-opt" onclick="doSet(${pIdx},${aIdx},{name:'防御',cost:1})">防御 (1AP)</div>`;
+
+        p.skills.forEach(s => {
+            if (isSkillLearned(s)) {
+                const apCost = parseInt(s.ap);
+                const isUsed = isSkillAlreadySelected(pIdx, s.n);
+                const hasEnoughAp = apCost <= remAp;
+
+                if (isUsed) {
+                    h += `<div class="action-opt disabled" title="本回合已使用">${s.n} (${s.ap}AP) [已使用]</div>`;
+                } else if (!hasEnoughAp) {
+                    h += `<div class="action-opt disabled" title="AP不足">${s.n} (${s.ap}AP) [AP不足]</div>`;
+                } else {
+                    h += `<div class="action-opt" onclick="doSet(${pIdx},${aIdx},{name:'${s.n}',cost:${s.ap}})">${s.n} (${s.ap}AP)</div>`;
+                }
+            }
+        });
+
+        h += `<div class="action-opt" onclick="doSet(${pIdx},${aIdx},null)">清除指令</div>`;
+        menu.innerHTML = h;
+        menu.style.display = 'block';
+        menu.style.left = event.pageX + 'px';
+        menu.style.top = (event.pageY - 150) + 'px';
+    }
+
+    function doSet(pIdx, aIdx, act) {
+        const p = state.players[pIdx];
+
+        if (!act) {
+            state.selectingTargetFor = null;
+            const oldAct = p.actions[aIdx];
+            if (oldAct && !oldAct.isChild && oldAct.name !== '攻击' && oldAct.name !== '防御') {
+                const idx = p.usedSkills.indexOf(oldAct.name);
+                if (idx > -1) {
+                    p.usedSkills.splice(idx, 1);
+                }
+            }
+            p.actions[aIdx] = null;
+            for (let i = aIdx + 1; i < p.ap; i++) {
+                if (p.actions[i] && p.actions[i].isChild) {
+                    p.actions[i] = null;
+                } else {
+                    break;
+                }
+            }
+        } else {
+            const oldAct = p.actions[aIdx];
+            if (oldAct && !oldAct.isChild && oldAct.name !== '攻击' && oldAct.name !== '防御') {
+                const idx = p.usedSkills.indexOf(oldAct.name);
+                if (idx > -1) {
+                    p.usedSkills.splice(idx, 1);
+                }
+            }
+
+            p.actions[aIdx] = {
+                ...act,
+                target: act.name === '防御' ? '自身' : null,
+                span: act.cost
+            };
+
+            for (let i = 1; i < act.cost; i++) {
+                p.actions[aIdx + i] = { isChild: true };
+            }
+
+            if (act.name !== '攻击' && act.name !== '防御') {
+                if (!p.usedSkills) p.usedSkills = [];
+                if (!p.usedSkills.includes(act.name)) {
+                    p.usedSkills.push(act.name);
+                }
+            }
+            if (act.name !== '防御') {
+                state.selectingTargetFor = { pIdx: pIdx, aIdx: aIdx };
+            }
+        }
+
+        render();
+        document.getElementById('action-popup').style.display = 'none';
+    }
+
+    function setActionTarget(targetName) {
+        const sel = state.selectingTargetFor;
+        if (!sel || !targetName) return;
+        const p = state.players[sel.pIdx];
+        if (p && p.actions[sel.aIdx]) {
+            p.actions[sel.aIdx].target = targetName;
+        }
+        state.selectingTargetFor = null;
+        render();
+    }
+
+    function submitStoryInput() {
+        var el = document.getElementById('main-stage-story-input-field');
+        if (!el) return;
+        var text = (el.value || '').trim();
+        if (text) { sendToST(text); el.value = ''; }
+    }
+
+    function toggleMainStage() {
+        state.mainStageMode = state.mainStageMode === 'battle' ? 'story' : 'battle';
+        var panel = document.querySelector('.story-panel');
+        var storyContainer = document.querySelector('.story-container');
+        var textSlot = document.getElementById('main-stage-story-text');
+        if (!panel || !storyContainer || !textSlot) return;
+        if (state.mainStageMode === 'story') {
+            textSlot.appendChild(panel);
+            document.body.classList.add('main-stage-story-mode');
+        } else {
+            storyContainer.appendChild(panel);
+            document.body.classList.remove('main-stage-story-mode');
+        }
+        var toggleBtn = document.querySelector('#sidebar .sidebar-toggle-btn');
+        if (toggleBtn) {
+            if (state.mainStageMode === 'story') toggleBtn.classList.add('active');
+            else toggleBtn.classList.remove('active');
+        }
+    }
+    function toggleSidebarPopup(type) {
+        if (state.sidebarPopup === type) { softCloseSidebarPopup(); return; }
+        state.sidebarPopup = type;
+        render();
+    }
+    function closeSidebarPopup() {
+        state.sidebarPopup = null;
+        render();
+    }
+    function softCloseSidebarPopup() {
+        state.sidebarPopup = null;
+        var charPop = document.getElementById('sidebar-char-popup');
+        var miscPop = document.getElementById('sidebar-misc-popup');
+        if (charPop) charPop.classList.remove('open');
+        if (miscPop) miscPop.classList.remove('open');
+        var btns = document.querySelectorAll('#sidebar .side-btn');
+        if (btns[1]) btns[1].classList.remove('active');
+        if (btns[2]) btns[2].classList.remove('active');
+    }
+    function onSidebarSettings() {
+        toggleDrawer('settings');
+    }
+
+    function fillPath(id) {
+        sendToST('前往' + id);
+    }
+
+    /** 一回合战术提交（已清空，待按新逻辑一条条补全） */
+    function submitTactics() {
+        // 原逻辑已移除，不再发送战术部署。后续按你捋顺的顺序逐条实现。
+    }
+
+    /** 测试用：我方艾丽卡 vs 敌方史莱姆，仅主界面加载时使用 */
+    function buildTestStateBar() {
+        var erika = CHARACTER_ARCHIVE["艾丽卡"];
+        var role1 = "<角色1>\n" + erika.toRoleBlock() + "\n</角色1>";
+        var slimeAvatar = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="36" r="24" fill="#4ade80" opacity="0.9"/><circle cx="32" cy="32" r="20" fill="#22c55e"/><ellipse cx="28" cy="28" rx="4" ry="5" fill="#166534"/><ellipse cx="36" cy="28" rx="4" ry="5" fill="#166534"/></svg>');
+        var slime = "<怪物1>\n名称: 史莱姆\n头像: " + slimeAvatar + "\nHp: 30\nMAXHp: 30\n意图: 撞击\nBUFF: 无\n</怪物1>";
+        var battleData = "当前回合: 第1回合\n" + role1 + "\n" + slime;
+        return "<状态栏><战斗数据>\n" + battleData + "\n</战斗数据></状态栏>";
+    }
+    const testData = buildTestStateBar();
+    parse(testData);
+    state.turnOrder = [0];
+    render();
+    lucide.createIcons();
+    setupSTMessageListener();
+    initOpeningStage();
+    document.addEventListener('fullscreenchange', function() { if (state.activeDrawer === 'settings') refreshSettingsDrawer(); });
+    document.addEventListener('webkitfullscreenchange', function() { if (state.activeDrawer === 'settings') refreshSettingsDrawer(); });
+    window.onclick = e => {
+        const popup = document.getElementById('action-popup');
+        if (popup && !e.target.closest('.ap-ball') && !e.target.closest('.ap-action-btn') && !e.target.closest('#action-popup')) popup.style.display = 'none';
+        if (state.selectingTargetFor && !e.target.closest('.enemy-slot.target-selectable')) { state.selectingTargetFor = null; render(); }
+        if (state.sidebarPopup && document.contains(e.target) && !e.target.closest('.sidebar')) { softCloseSidebarPopup(); }
+    }
+</script>
+</body>
+</html>

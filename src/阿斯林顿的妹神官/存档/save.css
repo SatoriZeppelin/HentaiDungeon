@@ -1,0 +1,304 @@
+    /* 存档界面 */
+    .save-overlay {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 90%;
+      max-width: 1000px;
+      max-height: 85vh;
+      /* 背景A */
+      background-image: url('https://files.catbox.moe/e5v3lc.png');
+      background-size: 100% 100%; /* 显示完全图片，允许放大缩小和扭曲 */
+      background-position: center center;
+      background-repeat: no-repeat;
+      border: none;
+      border-radius: 12px;
+      box-shadow: none;
+      z-index: 10003; /* 高于设置界面 */
+      display: flex;
+      flex-direction: column;
+      opacity: 1;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+
+    .save-overlay.hidden {
+      display: none;
+    }
+
+    .save-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end; /* 改为flex-end，让元素对齐到底部 */
+      margin-bottom: 20px;
+      padding-bottom: 15px;
+      border-bottom: 2px solid #000; /* 黑色分割线 */
+      gap: 20px;
+    }
+
+    .save-title-container {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .save-title {
+      color: #fff;
+      font-size: clamp(24px, 4vw, 28px);
+      font-family: "Microsoft YaHei", "Noto Sans SC", "PingFang SC", sans-serif;
+      font-weight: bold;
+      text-shadow: none; /* 无发光效果 */
+      margin-bottom: 0; /* 移除下边距，因为现在在flex容器中 */
+    }
+
+    .save-btn,
+    .load-btn {
+      padding: 6px 12px;
+      background: #8B4513; /* 木质棕色背景 */
+      border: 2px solid #654321; /* 深棕色边框 */
+      border-radius: 6px;
+      color: #F4E8C1; /* 浅色字体 */
+      font-size: clamp(12px, 1.8vw, 14px);
+      font-family: "Microsoft YaHei", "Noto Sans SC", "PingFang SC", sans-serif;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    .save-btn:hover,
+    .load-btn:hover {
+      background: #A0522D; /* 悬停时稍浅的棕色 */
+      border-color: #8B4513; /* 悬停时稍浅的边框 */
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.4);
+    }
+
+    .save-btn:active,
+    .load-btn:active {
+      background: #6B3410; /* 点击时更深的棕色 */
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+    }
+
+    /* 删除按钮 - 木质色彩（深棕色） */
+    .delete-btn {
+      padding: 6px 12px;
+      background: #8B4513; /* 木质棕色背景 */
+      border: 2px solid #654321; /* 深棕色边框 */
+      border-radius: 6px;
+      color: #F4E8C1; /* 浅色字体 */
+      font-size: clamp(12px, 1.8vw, 14px);
+      font-family: "Microsoft YaHei", "Noto Sans SC", "PingFang SC", sans-serif;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    .delete-btn:hover {
+      background: #A0522D; /* 悬停时稍浅的棕色 */
+      border-color: #8B4513; /* 悬停时稍浅的边框 */
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.4);
+    }
+
+    .delete-btn:active {
+      background: #6B3410; /* 点击时更深的棕色 */
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+    }
+
+    /* 数据存储按钮 - 木质风格 */
+    .data-storage-wood-btn {
+      padding: 12px 24px;
+      background: #8B4513; /* 木质棕色背景 */
+      border: 2px solid #654321; /* 深棕色边框 */
+      border-radius: 6px;
+      color: #F4E8C1; /* 浅色字体 */
+      font-size: clamp(14px, 2vw, 18px);
+      font-family: "Microsoft YaHei", "Noto Sans SC", "PingFang SC", sans-serif;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      min-width: 100px;
+      text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+      position: relative;
+    }
+
+    .data-storage-wood-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, transparent 50%, rgba(0, 0, 0, 0.2) 100%);
+      border-radius: 4px;
+      pointer-events: none;
+    }
+
+    .data-storage-wood-btn:hover {
+      background: #A0522D; /* 悬停时稍浅的棕色 */
+      border-color: #8B4513; /* 悬停时稍浅的边框 */
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+      transform: translateY(-1px);
+    }
+
+    .data-storage-wood-btn:active {
+      background: #6B3410; /* 点击时更深的棕色 */
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), inset 0 2px 4px rgba(0, 0, 0, 0.3);
+      transform: translateY(0);
+    }
+
+    /* 删除按钮特殊样式（稍深的红色调） */
+    .data-storage-delete-btn {
+      background: #8B4513; /* 保持木质棕色 */
+      border-color: #654321;
+    }
+
+    .data-storage-delete-btn:hover {
+      background: #A0522D;
+      border-color: #8B4513;
+    }
+
+    .data-storage-delete-btn:active {
+      background: #6B3410;
+    }
+
+    .save-close-btn {
+      width: auto;
+      height: auto;
+      min-width: 32px;
+      min-height: 32px;
+      background-image: url('https://files.catbox.moe/hkgfil.png');
+      background-size: contain;
+      background-position: center center;
+      background-repeat: no-repeat;
+      background-color: transparent;
+      border: none;
+      border-radius: 0;
+      cursor: pointer;
+      display: block;
+      transition: all 0.2s ease;
+      object-fit: contain;
+    }
+
+    .save-close-btn:hover {
+      transform: scale(1.1);
+      filter: none; /* 移除发光效果 */
+    }
+
+    .save-content {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 20px;
+      min-height: 0;
+      max-height: 100%;
+      overflow: hidden;
+    }
+
+    .save-archive-list {
+      width: 100%;
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 10px;
+      background-color: rgba(0, 0, 0, 0.2);
+      border-radius: 4px;
+      min-height: 0;
+    }
+
+    .save-archive-item {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      padding: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+      cursor: pointer;
+      transition: background-color 0.2s;
+      color: #fff;
+      background-image: url('https://files.catbox.moe/9kmauu.png');
+      background-size: 100% 100%;
+      background-position: center center;
+      background-repeat: no-repeat;
+    }
+
+    .save-archive-item:hover {
+      filter: brightness(1.1);
+    }
+
+    .save-archive-item.active {
+      filter: brightness(1.15);
+      box-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+    }
+
+    .save-archive-item .archive-checkbox {
+      width: 20px;
+      height: 20px;
+      min-width: 20px;
+      cursor: pointer;
+      accent-color: #ffd700;
+      flex-shrink: 0;
+    }
+
+    .save-archive-item .archive-checkbox:checked {
+      accent-color: #ffd700;
+    }
+
+    .save-archive-item-content {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .save-archive-item .archive-name {
+      flex: 1;
+      font-weight: bold;
+      font-size: clamp(14px, 2vw, 16px);
+    }
+
+    .save-archive-item .archive-name.active {
+      color: #ffd700;
+    }
+
+    .save-archive-item .archive-info {
+      font-size: clamp(12px, 1.5vw, 14px);
+      color: rgba(255, 255, 255, 0.7);
+      white-space: nowrap;
+    }
+
+    /* 自动存档样式 */
+    .save-archive-item.autosave {
+      background-color: rgba(100, 150, 255, 0.3);
+      border-left: 4px solid #6495ed;
+    }
+
+    .save-archive-item.autosave:hover {
+      background-color: rgba(100, 150, 255, 0.4);
+    }
+
+    .save-archive-item.autosave.active {
+      background-color: rgba(100, 150, 255, 0.5);
+      box-shadow: 0 0 10px rgba(100, 150, 255, 0.5);
+    }
+
+    .save-archive-item.autosave .archive-name {
+      color: #87ceeb;
+    }
+
+    .save-archive-item.autosave .archive-name.active {
+      color: #00bfff;
+    }
+
+
+    .save-archive-empty {
+      text-align: center;
+      color: rgba(255, 255, 255, 0.7);
+      padding: 40px 20px;
+      font-size: clamp(14px, 2vw, 16px);
+    }

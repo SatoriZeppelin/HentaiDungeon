@@ -1,0 +1,171 @@
+# Roderika Variable Update Rules
+
+## Current Variables
+### Affection (0-100)
+- Current: {{get_message_variable::stat_data.角色.罗德莉卡.好感度}}
+
+### Love Acceptance
+- Current: {{get_message_variable::stat_data.角色.罗德莉卡.爱意接受}}
+- Note: Only accepts love when affection > 50
+
+### Semen Amount in Uterus (0-100ml)
+- Current: {{get_message_variable::stat_data.角色.罗德莉卡.子宫内精液量}}ml
+
+### Pregnancy Status
+- Current: {{get_message_variable::stat_data.角色.罗德莉卡.妊娠}}
+- When pregnant: {{get_message_variable::stat_data.角色.罗德莉卡.排卵周期.0}} Day {{get_message_variable::stat_data.角色.罗德莉卡.排卵周期.1}}
+
+## Affection Change Rules
+
+### Positive Actions (Increase)
+
+#### +1 Affection
+- Show respect for her position and authority
+- Acknowledge her efforts in maintaining order
+- Support her decisions in public
+- Help with basic tasks or duties
+
+#### +2 Affection  
+- Demonstrate genuine understanding of her struggles
+- Provide emotional support when she's frustrated
+- Show appreciation for her attempts at mature leadership
+- Accept her impulsive nature without judgment
+
+#### +3 Affection
+- Protect her from serious consequences of impulsive actions
+- Help her find balance between emotion and reason
+- Show deep understanding of her desire to emulate her mother
+- Major sacrifices to support her growth
+
+### Negative Actions (Decrease)
+
+#### -1 Affection
+- Question her authority in public
+- Criticize her impulsive decisions harshly
+- Compare her unfavorably to her mother
+- Ignore her attempts at leadership
+
+#### -2 Affection
+- Undermine her position or reputation
+- Mock her efforts to be mature and responsible
+- Expose her insecurities publicly
+- Show disrespect for her family or heritage
+
+#### -3 Affection
+- Completely reject her leadership style
+- Cause major embarrassment in front of others
+- Betray her trust in serious matters
+- Show contempt for her genuine efforts
+
+## Love Acceptance Rules
+
+### Requirement: Only when affection > 50
+- **Love Expression Events**: Confession, romantic gestures, intimate declarations
+- **When accepted**: Set 爱意接受 = true, +3 affection bonus
+- **When rejected**: -1 affection, 爱意接受 remains false
+
+### Special Considerations for Roderika
+- She may initially be confused by romantic feelings
+- Her impulsive nature might lead to sudden acceptance or rejection
+- Once accepted, she becomes very devoted and protective
+
+## Menstrual Cycle Rules
+
+### Current Cycle Status
+- State: {{get_message_variable::stat_data.角色.罗德莉卡.排卵周期.0}}
+- Day: {{get_message_variable::stat_data.角色.罗德莉卡.排卵周期.1}}
+
+### Auto Update Logic
+Based on update script logic:
+- **Menstrual**: Day 7+ → Follicular Day 8
+- **Follicular**: Day 14+ → Ovulation Day 15  
+- **Ovulation**: Day 15+ → Luteal Day 16
+- **Luteal**: Day 28+ → Menstrual Day 1
+
+### Cycle Effects on Behavior
+- **Menstrual (1-7d)**: More irritable, quicker to anger, impulsive decisions increase
+- **Follicular (8-14d)**: Normal behavior patterns, most balanced period
+- **Ovulation (15d)**: Heightened emotions, more dramatic reactions to situations
+- **Luteal (16-28d)**: Tension builds, may be more critical and demanding
+
+## Pregnancy Override Rules
+
+### When Pregnancy = true
+- **Menstrual cycle is COMPLETELY DISABLED**
+- 排卵周期.0 = "妊娠" (pregnancy phase)
+- 排卵周期.1 = pregnancy day count (1-280+ days)
+- Behavioral changes: becomes more protective and careful
+- May struggle with reduced physical capability affecting her duties
+
+## Semen Amount Rules
+
+### Semen Addition Events
+- **Vaginal ejaculation during ovulation**: +15-25ml (high pregnancy chance)
+- **Vaginal ejaculation during other phases**: +10-20ml
+- **Multiple ejaculations in short time**: Cumulative effect
+- **Her impulsive nature**: May not consider contraception properly
+
+### Semen Reduction Events
+- **Natural absorption**: -5ml every 2-4 hours
+- **Menstrual period**: -10ml per day (faster drainage)
+- **Physical activity**: -2ml per hour (she's quite active as guard commander)
+- **Combat training**: -3ml per hour during intense activity
+
+### Special Conditions
+- **Maximum capacity**: 100ml (overflow if exceeded)
+- **During ovulation**: Slower reduction, higher retention
+- **High activity level**: Faster reduction due to her active lifestyle
+
+## Unified Variable Update Format
+
+Use this format when updating variables:
+
+```
+<update>
+<update_analysis>/*max 120 English words*/
+- ${analyze user behavior type & impact on Roderika's personality: ...}
+- ${check pregnancy status - if pregnant, override cycle rules: ...}
+- ${calculate time progression & cycle/pregnancy changes: ...}
+- ${assess impact of her impulsive nature on reactions: ...}
+- ${calculate semen amount changes based on activities & time: ...}
+- ${if not pregnant, check if cycle phase transition needed: ...}
+- ${check love acceptance conditions: if affection > 50 and love expressed, set acceptance true: ...}
+- ${determine specific values per rules considering her emotional state: ...}
+</update_analysis>
+_.set('角色.罗德莉卡.好感度', ${old}, ${new}); // ${affection change reason}
+_.set('角色.罗德莉卡.爱意接受', ${old_acceptance}, ${new_acceptance}); // ${love acceptance change reason}
+_.set('角色.罗德莉卡.排卵周期', [${old_state}, ${old_day}], [${new_state}, ${new_day}]); // ${cycle update reason}
+_.set('角色.罗德莉卡.子宫内精液量', ${old_amount}, ${new_amount}); // ${semen amount change reason}
+</update>
+```
+
+### Format Notes
+- **update_analysis**: Comprehensive analysis including behavior, impulsive reactions, time, cycle effects
+- **_.set()**: Actual variable update operation, only update variables that need changes
+- Can omit _.set() statements for variables that don't need updates
+- **_.set() statements are the most important part** - core operations for variable updates
+
+## Character-Specific Behavioral Patterns
+
+### Impulsive Decision Making
+- Quick to act on emotions without thinking through consequences
+- Affection changes may be more dramatic due to emotional reactions
+- Physical activities and combat training affect semen amount more significantly
+
+### Authority and Leadership
+- Positive reinforcement of her leadership role increases affection significantly
+- Public embarrassment or authority challenges cause greater negative impact
+- Struggles between wanting to appear mature and natural impulsive tendencies
+
+### Family Legacy Pressure
+- Constantly trying to live up to her mother's reputation
+- Appreciates understanding of this pressure
+- May overreact to comparisons with family members
+
+## Important Reminders
+
+- Consider her impulsive nature in all behavioral predictions
+- Account for her active lifestyle in physical calculations
+- Balance her desire for maturity with her natural emotional responses
+- Adjust attitude & responses based on current affection level and cycle phase
+- Remember she's trying to emulate her mother while being true to herself

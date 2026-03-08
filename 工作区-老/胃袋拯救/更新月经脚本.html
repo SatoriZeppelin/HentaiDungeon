@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>更新月经周期脚本</title>
+</head>
+<body>
+<script>
+// 月经周期自动更新脚本
+// 使用酒馆助手宏来控制欧西塔娜的月经周期
+
+function updateMenstrualCycle() {
+    // 获取当前排卵周期状态和天数
+    const currentPhase = {{get_message_variable::角色.欧西塔娜.排卵周期.0}};
+    const currentDay = parseInt({{get_message_variable::角色.欧西塔娜.排卵周期.1}});
+    
+    let newPhase = currentPhase;
+    let newDay = currentDay + 1;
+    
+    // 月经周期逻辑
+    switch(currentPhase) {
+        case "月经":
+            if (currentDay >= 7) {
+                newPhase = "卵泡";
+                newDay = 8;
+            }
+            break;
+            
+        case "卵泡":
+            if (currentDay >= 14) {
+                newPhase = "排卵";
+                newDay = 15;
+            }
+            break;
+            
+        case "排卵":
+            if (currentDay >= 15) {
+                newPhase = "黄体";
+                newDay = 16;
+            }
+            break;
+            
+        case "黄体":
+            if (currentDay >= 28) {
+                newPhase = "月经";
+                newDay = 1;
+            }
+            break;
+            
+        default:
+            // 如果状态异常，重置为月经期第1天
+            newPhase = "月经";
+            newDay = 1;
+    }
+    
+    // 更新变量
+    const newCycleArray = [newPhase, newDay];
+    
+    // 使用酒馆助手宏更新变量
+    // 注意：这里需要在实际的酒馆环境中执行
+    console.log(`更新排卵周期: ${newPhase}, 第${newDay}天`);
+    
+    return newCycleArray;
+}
+
+// 每日自动更新函数
+function dailyUpdate() {
+    const updatedCycle = updateMenstrualCycle();
+    
+    // 更新世界日期（假设每次调用增加一天）
+    const currentDate = new Date({{get_message_variable::世界.日期}});
+    currentDate.setDate(currentDate.getDate() + 1);
+    const newDate = currentDate.toISOString().split('T')[0];
+    
+    console.log(`日期更新为: ${newDate}`);
+    console.log(`排卵周期更新为: ${updatedCycle[0]}, 第${updatedCycle[1]}天`);
+}
+
+// 手动设置周期函数
+function setMenstrualCycle(phase, day) {
+    const validPhases = ["月经", "卵泡", "排卵", "黄体"];
+    
+    if (!validPhases.includes(phase)) {
+        console.error("无效的周期阶段，必须是：月经、卵泡、排卵、黄体");
+        return false;
+    }
+    
+    // 验证天数范围
+    let validDay = false;
+    switch(phase) {
+        case "月经":
+            validDay = (day >= 1 && day <= 7);
+            break;
+        case "卵泡":
+            validDay = (day >= 8 && day <= 14);
+            break;
+        case "排卵":
+            validDay = (day == 15);
+            break;
+        case "黄体":
+            validDay = (day >= 16 && day <= 28);
+            break;
+    }
+    
+    if (!validDay) {
+        console.error(`${phase}期的天数范围不正确`);
+        return false;
+    }
+    
+    console.log(`手动设置排卵周期: ${phase}, 第${day}天`);
+    return [phase, day];
+}
+
+// 获取当前周期信息
+function getCurrentCycleInfo() {
+    const phase = {{get_message_variable::角色.欧西塔娜.排卵周期.0}};
+    const day = {{get_message_variable::角色.欧西塔娜.排卵周期.1}};
+    
+    let description = "";
+    switch(phase) {
+        case "月经":
+            description = "身体虚弱，情绪低落，需要更多关心和休息";
+            break;
+        case "卵泡":
+            description = "身体逐渐恢复，情绪稳定，开始有活力";
+            break;
+        case "排卵":
+            description = "身体敏感，情绪波动较大，性欲增强";
+            break;
+        case "黄体":
+            description = "身体状态良好，情绪相对稳定，但可能出现经前综合征";
+            break;
+    }
+    
+    return {
+        phase: phase,
+        day: day,
+        description: description
+    };
+}
+
+// 使用示例：
+// 每日更新：dailyUpdate();
+// 手动设置：setMenstrualCycle("排卵", 15);
+// 获取信息：getCurrentCycleInfo();
+
+</script>
+</body>
+</html>

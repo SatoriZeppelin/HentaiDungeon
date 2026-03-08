@@ -1,0 +1,118 @@
+Html Webpack Plugin:
+<pre>
+  Error: Child compilation failed:
+  85abc4475109d1148849.js from Terser plugin
+  Name expected [85abc4475109d1148849.js:21,undefined]
+      at js_error (E:\Silly-tavern\tavern_helper_template-main\node_modules\.pnpm\terser@5.46.0\node_modules\terser\dist\bundle.min.js:546:11)
+      at croak (E:\Silly-tavern\tavern_helper_template-main\node_modules\.pnpm\terser@5.46.0\node_modules\terser\dist\bundle.min.js:1346:9)
+      at as_symbol (E:\Silly-tavern\tavern_helper_template-main\node_modules\.pnpm\terser@5.46.0\node_modules\terser\dist\bundle.min.js:3314:27)
+      at vardefs (E:\Silly-tavern\tavern_helper_template-main\node_modules\.pnpm\terser@5.46.0\node_modules\terser\dist\bundle.min.js:2372:29)
+      at const_ (E:\Silly-tavern\tavern_helper_template-main\node_modules\.pnpm\terser@5.46.0\node_modules\terser\dist\bundle.min.js:2408:27)
+      at statement (E:\Silly-tavern\tavern_helper_template-main\node_modules\.pnpm\terser@5.46.0\node_modules\terser\dist\bundle.min.js:1618:28)
+      at _embed_tokens_wrapper (E:\Silly-tavern\tavern_helper_template-main\node_modules\.pnpm\terser@5.46.0\node_modules\terser\dist\bundle.min.js:141  1:26)
+      at block_ (E:\Silly-tavern\tavern_helper_template-main\node_modules\.pnpm\terser@5.46.0\node_modules\terser\dist\bundle.min.js:2264:20)
+      at _function_body (E:\Silly-tavern\tavern_helper_template-main\node_modules\.pnpm\terser@5.46.0\node_modules\terser\dist\bundle.min.js:2179:21)
+      at function_ (E:\Silly-tavern\tavern_helper_template-main\node_modules\.pnpm\terser@5.46.0\node_modules\terser\dist\bundle.min.js:1821:20)
+  Error: 85abc4475109d1148849.js from Terser plugin
+  Name expected [85abc4475109d1148849.js:21,undefined]
+      at js_error (E:\Silly-tavern\tavern_helper_template-main\node_modules\.pnpm\terser@5.46.0\node_modules\terser\dist\bundle.min.js:546:11)
+      at croak (E:\Silly-tavern\tavern_helper_template-main\node_modules\.pnpm\terser@5.46.0\node_modules\terser\dist\bundle.min.js:1346:9)
+      at as_symbol (E:\Silly-tavern\tavern_helper_template-main\node_modules\.pnpm\terser@5.46.0\node_modules\terser\dist\bundle.min.js:3314:27)
+      at vardefs (E:\Silly-tavern\tavern_helper_template-main\node_modules\.pnpm\terser@5.46.0\node_modules\terser\dist\bundle.min.js:2372:29)
+      at const_ (E:\Silly-tavern\tavern_helper_template-main\node_modules\.pnpm\terser@5.46.0\node_modules\terser\dist\bundle.min.js:2408:27)
+      at statement (E:\Silly-tavern\tavern_helper_template-main\node_modules\.pnpm\terser@5.46.0\node_modules\terser\dist\bundle.min.js:1618:28)
+      at _embed_tokens_wrapper (E:\Silly-tavern\tavern_helper_template-main\node_modules\.pnpm\terser@5.46.0\node_modules\terser\dist\bundle.min.js:141  1:26)
+      at block_ (E:\Silly-tavern\tavern_helper_template-main\node_modules\.pnpm\terser@5.46.0\node_modules\terser\dist\bundle.min.js:2264:20)
+      at _function_body (E:\Silly-tavern\tavern_helper_template-main\node_modules\.pnpm\terser@5.46.0\node_modules\terser\dist\bundle.min.js:2179:21)
+      at function_ (E:\Silly-tavern\tavern_helper_template-main\node_modules\.pnpm\terser@5.46.0\node_modules\terser\dist\bundle.min.js:1821:20)
+      at TerserPlugin.buildError (E:\Silly-tavern\tavern_helper_template-main\node_modules\.pnpm\terser-webpack-plugin@5.3.16_webpack@5.105.2\node_modu  les\terser-webpack-plugin\dist\index.js:273:20)
+      at E:\Silly-tavern\tavern_helper_template-main\node_modules\.pnpm\terser-webpack-plugin@5.3.16_webpack@5.105.2\node_modules\terser-webpack-plugin  \dist\index.js:467:50
+  
+  - bundle.min.js:546 js_error
+    [tavern_helper_template-main]/[terser@5.46.0]/[terser]/dist/bundle.min.js:546:11
+  
+  - bundle.min.js:1346 croak
+    [tavern_helper_template-main]/[terser@5.46.0]/[terser]/dist/bundle.min.js:1346:9
+  
+  - bundle.min.js:3314 as_symbol
+    [tavern_helper_template-main]/[terser@5.46.0]/[terser]/dist/bundle.min.js:3314:27
+  
+  - bundle.min.js:2372 vardefs
+    [tavern_helper_template-main]/[terser@5.46.0]/[terser]/dist/bundle.min.js:2372:29
+  
+  - bundle.min.js:2408 const_
+    [tavern_helper_template-main]/[terser@5.46.0]/[terser]/dist/bundle.min.js:2408:27
+  
+  - bundle.min.js:1618 statement
+    [tavern_helper_template-main]/[terser@5.46.0]/[terser]/dist/bundle.min.js:1618:28
+  
+  - bundle.min.js:1411 _embed_tokens_wrapper
+    [tavern_helper_template-main]/[terser@5.46.0]/[terser]/dist/bundle.min.js:1411:26
+  
+  - bundle.min.js:2264 block_
+    [tavern_helper_template-main]/[terser@5.46.0]/[terser]/dist/bundle.min.js:2264:20
+  
+  - bundle.min.js:2179 _function_body
+    [tavern_helper_template-main]/[terser@5.46.0]/[terser]/dist/bundle.min.js:2179:21
+  
+  - bundle.min.js:1821 function_
+    [tavern_helper_template-main]/[terser@5.46.0]/[terser]/dist/bundle.min.js:1821:20
+  
+  - Error: 85abc4475109d1148849.js from Terser plugin
+  
+  - Name expected [85abc4475109d1148849.js:21,undefined]
+  
+  - bundle.min.js:546 js_error
+    [tavern_helper_template-main]/[terser@5.46.0]/[terser]/dist/bundle.min.js:546:11
+  
+  - bundle.min.js:1346 croak
+    [tavern_helper_template-main]/[terser@5.46.0]/[terser]/dist/bundle.min.js:1346:9
+  
+  - bundle.min.js:3314 as_symbol
+    [tavern_helper_template-main]/[terser@5.46.0]/[terser]/dist/bundle.min.js:3314:27
+  
+  - bundle.min.js:2372 vardefs
+    [tavern_helper_template-main]/[terser@5.46.0]/[terser]/dist/bundle.min.js:2372:29
+  
+  - bundle.min.js:2408 const_
+    [tavern_helper_template-main]/[terser@5.46.0]/[terser]/dist/bundle.min.js:2408:27
+  
+  - bundle.min.js:1618 statement
+    [tavern_helper_template-main]/[terser@5.46.0]/[terser]/dist/bundle.min.js:1618:28
+  
+  - bundle.min.js:1411 _embed_tokens_wrapper
+    [tavern_helper_template-main]/[terser@5.46.0]/[terser]/dist/bundle.min.js:1411:26
+  
+  - bundle.min.js:2264 block_
+    [tavern_helper_template-main]/[terser@5.46.0]/[terser]/dist/bundle.min.js:2264:20
+  
+  - bundle.min.js:2179 _function_body
+    [tavern_helper_template-main]/[terser@5.46.0]/[terser]/dist/bundle.min.js:2179:21
+  
+  - bundle.min.js:1821 function_
+    [tavern_helper_template-main]/[terser@5.46.0]/[terser]/dist/bundle.min.js:1821:20
+  
+  - index.js:273 TerserPlugin.buildError
+    [tavern_helper_template-main]/[terser-webpack-plugin@5.3.16_webpack@5.105.2]/[terser-webpack-plugin]/dist/index.js:273:20
+  
+  - index.js:467 
+    [tavern_helper_template-main]/[terser-webpack-plugin@5.3.16_webpack@5.105.2]/[terser-webpack-plugin]/dist/index.js:467:50
+  
+  - child-compiler.js:211 
+    [tavern_helper_template-main]/[html-webpack-plugin@5.6.6_webpack@5.105.2]/[html-webpack-plugin]/lib/child-compiler.js:211:18
+  
+  - Compiler.js:648 finalCallback
+    [tavern_helper_template-main]/[webpack@5.105.2_webpack-cli@6.0.1]/[webpack]/lib/Compiler.js:648:5
+  
+  - Compiler.js:684 
+    [tavern_helper_template-main]/[webpack@5.105.2_webpack-cli@6.0.1]/[webpack]/lib/Compiler.js:684:11
+  
+  - Compiler.js:1379 
+    [tavern_helper_template-main]/[webpack@5.105.2_webpack-cli@6.0.1]/[webpack]/lib/Compiler.js:1379:17
+  
+  
+  
+  - task_queues:103 processTicksAndRejections
+    node:internal/process/task_queues:103:5
+  
+</pre>

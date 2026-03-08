@@ -1,0 +1,679 @@
+{
+  "背景图片翻译": {
+    "BG_BeachStage_Sunset.jpg": {
+      "中文名": "海滩舞台日落",
+      "url": "https://files.catbox.moe/ktvjes.jpg",
+      "大小": "0.1 MB"
+    },
+    "BG_BigPlaza.jpg": {
+      "中文名": "大广场",
+      "url": "https://files.catbox.moe/vummgi.jpg",
+      "大小": "0.3 MB"
+    },
+    "BG_BigPlaza_Night.jpg": {
+      "中文名": "大广场夜晚",
+      "url": "https://files.catbox.moe/cv2ypg.jpg",
+      "大小": "0.2 MB"
+    },
+    "BG_BigPlaza_Sunset.jpg": {
+      "中文名": "大广场日落",
+      "url": "https://files.catbox.moe/e09h7x.jpg",
+      "大小": "0.3 MB"
+    },
+    "BG_AbandonedCorridor.jpg": {
+      "中文名": "废弃走廊",
+      "url": "https://files.catbox.moe/0yx3sx.jpg",
+      "大小": "0.2 MB"
+    },
+    "BG_AbandonedCorridor_Night.jpg": {
+      "中文名": "废弃走廊夜晚",
+      "url": "https://files.catbox.moe/tg1jfb.jpg",
+      "大小": "0.1 MB"
+    },
+    "BG_AbandonedWarehouse.jpg": {
+      "中文名": "废弃仓库",
+      "url": "https://files.catbox.moe/ih2lv6.jpg",
+      "大小": "0.2 MB"
+    },
+    "BG_AbandonedWarehouse_Night.jpg": {
+      "中文名": "废弃仓库夜晚",
+      "url": "https://files.catbox.moe/6qtvoc.jpg",
+      "大小": "0.2 MB"
+    },
+    "BG_AbydosCouncilRoom.jpg": {
+      "中文名": "阿拜多斯议会室",
+      "url": "https://files.catbox.moe/k3j3i1.jpg",
+      "大小": "0.2 MB"
+    },
+    "BG_AbydosCouncilRoom_Night.jpg": {
+      "中文名": "阿拜多斯议会室夜晚",
+      "url": "https://files.catbox.moe/zdi7wd.jpg",
+      "大小": "0.2 MB"
+    },
+    "BG_AbydosCouncilRoom2.jpg": {
+      "中文名": "阿拜多斯议会室2",
+      "url": "https://files.catbox.moe/43vyf1.jpg",
+      "大小": "0.1 MB"
+    },
+    "BG_AbydosCouncilRoom2_Night.jpg": {
+      "中文名": "阿拜多斯议会室2夜晚",
+      "url": "https://files.catbox.moe/30sxsd.jpg",
+      "大小": "0.1 MB"
+    },
+    "BG_AbydosCouncilRoom3.jpg": {
+      "中文名": "阿拜多斯议会室3",
+      "url": "https://files.catbox.moe/721ln5.jpg",
+      "大小": "0.1 MB"
+    },
+    "BG_AbydosCouncilRoom3_Sunset.jpg": {
+      "中文名": "阿拜多斯议会室3日落",
+      "url": "https://files.catbox.moe/i81t3k.jpg",
+      "大小": "0.1 MB"
+    },
+    "BG_Amusement.jpg": {
+      "中文名": "游乐园",
+      "url": "https://files.catbox.moe/kqdesb.jpg",
+      "大小": "0.4 MB"
+    },
+    "BG_Amusement_Night.jpg": {
+      "中文名": "游乐园夜晚",
+      "url": "https://files.catbox.moe/izvs5y.jpg",
+      "大小": "0.3 MB"
+    },
+    "BG_Amusement_Night2.jpg": {
+      "中文名": "游乐园夜晚2",
+      "url": "https://files.catbox.moe/8c2wlp.jpg",
+      "大小": "0.2 MB"
+    },
+    "BG_Arcade.jpg": {
+      "中文名": "游戏厅",
+      "url": "https://files.catbox.moe/db5b6r.jpg",
+      "大小": "0.2 MB"
+    },
+    "BG_Auditorium.jpg": {
+      "中文名": "礼堂",
+      "url": "https://files.catbox.moe/pxzcwz.jpg",
+      "大小": "0.2 MB"
+    },
+    "BG_Auditorium_Night.jpg": {
+      "中文名": "礼堂夜晚",
+      "url": "https://files.catbox.moe/2oh5cd.jpg",
+      "大小": "0.1 MB"
+    },
+    "BG_BambooForest.jpg": {
+      "中文名": "竹林",
+      "url": "https://files.catbox.moe/b3q7b8.jpg",
+      "大小": "0.4 MB"
+    },
+    "BG_BambooForest_Night.jpg": {
+      "中文名": "竹林夜晚",
+      "url": "https://files.catbox.moe/sdcw0x.jpg",
+      "大小": "0.3 MB"
+    },
+    "BG_BambooForest_Sunset.jpg": {
+      "中文名": "竹林日落",
+      "url": "https://files.catbox.moe/y3w17g.jpg",
+      "大小": "0.4 MB"
+    },
+    "BG_Bank.jpg": {
+      "中文名": "银行",
+      "url": "https://files.catbox.moe/52po30.jpg",
+      "大小": "0.2 MB"
+    },
+    "BG_BeachFestival.jpg": {
+      "中文名": "海滩节庆",
+      "url": "https://files.catbox.moe/1q9w4v.jpg",
+      "大小": "0.2 MB"
+    },
+    "BG_BeachFestival_Night.jpg": {
+      "中文名": "海滩节庆夜晚",
+      "url": "https://files.catbox.moe/df2bwg.jpg",
+      "大小": "0.1 MB"
+    },
+    "BG_BeachFestival_Sunset.jpg": {
+      "中文名": "海滩节庆日落",
+      "url": "https://files.catbox.moe/9pab6p.jpg",
+      "大小": "0.2 MB"
+    },
+    "BG_BeachFrontSide.jpg": {
+      "中文名": "海滩前侧",
+      "url": "https://files.catbox.moe/21koul.jpg",
+      "大小": "0.2 MB"
+    },
+    "BG_BeachFrontSide_Night.jpg": {
+      "中文名": "海滩前侧夜晚",
+      "url": "https://files.catbox.moe/ksjsyh.jpg",
+      "大小": "0.1 MB"
+    },
+    "BG_BeachFrontSide_Sunset.jpg": {
+      "中文名": "海滩前侧日落",
+      "url": "https://files.catbox.moe/79h8hz.jpg",
+      "大小": "0.1 MB"
+    },
+    "BG_BeachShopInSide.jpg": {
+      "中文名": "海滩商店内部",
+      "url": "https://files.catbox.moe/3y2ey6.jpg",
+      "大小": "0.3 MB"
+    },
+    "BG_BeachShopInSide_Night.jpg": {
+      "中文名": "海滩商店内部夜晚",
+      "url": "https://files.catbox.moe/pxhx7n.jpg",
+      "大小": "0.3 MB"
+    },
+    "BG_Beachside.jpg": {
+      "中文名": "海滩边",
+      "url": "https://files.catbox.moe/ss7182.jpg",
+      "大小": "0.3 MB"
+    },
+    "BG_Beachside_Night.jpg": {
+      "中文名": "海滩边夜晚",
+      "url": "https://files.catbox.moe/t1q9x2.jpg",
+      "大小": "0.2 MB"
+    },
+    "BG_Beachside_Sunset.jpg": {
+      "中文名": "海滩边日落",
+      "url": "https://files.catbox.moe/hsn9sh.jpg",
+      "大小": "0.2 MB"
+    },
+    "BG_BeachsideShop.jpg": {
+      "中文名": "海滩边商店",
+      "url": "https://files.catbox.moe/kk0vzx.jpg",
+      "大小": "0.2 MB"
+    },
+    "BG_BeachsideShop_Night.jpg": {
+      "中文名": "海滩边商店夜晚",
+      "url": "https://files.catbox.moe/4c2vtz.jpg",
+      "大小": "0.2 MB"
+    },
+    "BG_BeachsideShop_Sunset.jpg": {
+      "中文名": "海滩边商店日落",
+      "url": "https://files.catbox.moe/8a3b92.jpg",
+      "大小": "0.2 MB"
+    },
+    "BG_BeachStage.jpg": {
+      "中文名": "海滩舞台",
+      "url": "https://files.catbox.moe/yma23y.jpg",
+      "大小": "0.1 MB"
+    },
+    "BG_BeachStage_Night.jpg": {
+      "中文名": "海滩舞台夜晚",
+      "url": "https://files.catbox.moe/3v2h47.jpg",
+      "大小": "0.1 MB"
+    },
+    "BG_CityDowntown.jpg": {
+      "中文名": "城市市中心",
+      "url": "https://files.catbox.moe/hnjij5.jpg",
+      "大小": "0.3 MB"
+    },
+    "BG_CityDowntown_Night.jpg": {
+      "中文名": "城市市中心夜晚",
+      "url": "https://files.catbox.moe/vjd1it.jpg",
+      "大小": "0.3 MB"
+    },
+    "BG_CityDowntown2.jpg": {
+      "中文名": "城市市中心2",
+      "url": "https://files.catbox.moe/81knyv.jpg",
+      "大小": "0.4 MB"
+    },
+    "BG_CityDowntown2_Night.jpg": {
+      "中文名": "城市市中心2夜晚",
+      "url": "https://files.catbox.moe/prv8oh.jpg",
+      "大小": "0.4 MB"
+    },
+    "BG_CityOffice.jpg": {
+      "中文名": "城市办公楼",
+      "url": "https://files.catbox.moe/pwzvpc.jpg",
+      "大小": "0.4 MB"
+    },
+    "BG_CityOffice_Night.jpg": {
+      "中文名": "城市办公楼夜晚",
+      "url": "https://files.catbox.moe/3c17ch.jpg",
+      "大小": "0.3 MB"
+    },
+    "BG_CitySqaure.jpg": {
+      "中文名": "城市广场",
+      "url": "https://files.catbox.moe/987s2v.jpg",
+      "大小": "0.3 MB"
+    },
+    "BG_BlackMarket.jpg": {
+      "中文名": "黑市",
+      "url": "https://files.catbox.moe/f6yy8h.jpg",
+      "大小": "0.3 MB"
+    },
+    "BG_BlackMarket_Night.jpg": {
+      "中文名": "黑市夜晚",
+      "url": "https://files.catbox.moe/gdszwi.jpg",
+      "大小": "0.2 MB"
+    },
+    "BG_Broadcastingroom.jpg": {
+      "中文名": "广播室",
+      "url": "https://files.catbox.moe/o8iavr.jpg",
+      "大小": "0.2 MB"
+    },
+    "BG_Broadcastingroom_Night.jpg": {
+      "中文名": "广播室夜晚",
+      "url": "https://files.catbox.moe/z7sjez.jpg",
+      "大小": "0.1 MB"
+    },
+    "BG_Broadcastingroom_Off.jpg": {
+      "中文名": "广播室关闭",
+      "url": "https://files.catbox.moe/lpy10c.jpg",
+      "大小": "0.2 MB"
+    },
+    "BG_BuildingBackStreet.jpg": {
+      "中文名": "建筑后街",
+      "url": "https://files.catbox.moe/0ue9q7.jpg",
+      "大小": "0.8 MB"
+    },
+    "BG_BuildingBackStreet_Night.jpg": {
+      "中文名": "建筑后街夜晚",
+      "url": "https://files.catbox.moe/9d5pfk.jpg",
+      "大小": "0.4 MB"
+    },
+    "BG_BuildingBackStreet_Sunset.jpg": {
+      "中文名": "建筑后街日落",
+      "url": "https://files.catbox.moe/phryoy.jpg",
+      "大小": "0.7 MB"
+    },
+    "BG_BuildingCorridor.jpg": {
+      "中文名": "建筑走廊",
+      "url": "https://files.catbox.moe/dm49sr.jpg",
+      "大小": "0.1 MB"
+    },
+    "BG_BuildingCorridor_Night.jpg": {
+      "中文名": "建筑走廊夜晚",
+      "url": "https://files.catbox.moe/gt6vek.jpg",
+      "大小": "96.6 KB"
+    },
+    "BG_BuildingCorridor2.jpg": {
+      "中文名": "建筑走廊2",
+      "url": "https://files.catbox.moe/rp3noj.jpg",
+      "大小": "0.1 MB"
+    },
+    "BG_BuildingCorridor2_Night.jpg": {
+      "中文名": "建筑走廊2夜晚",
+      "url": "https://files.catbox.moe/9nwgxs.jpg",
+      "大小": "79.1 KB"
+    },
+    "BG_BuildingFront2.jpg": {
+      "中文名": "建筑前门2",
+      "url": "https://files.catbox.moe/6f5r4e.jpg",
+      "大小": "0.2 MB"
+    },
+    "BG_BuildingFront2_Night.jpg": {
+      "中文名": "建筑前门2夜晚",
+      "url": "https://files.catbox.moe/zh30e2.jpg",
+      "大小": "0.3 MB"
+    },
+    "BG_BuildingFrontGate.jpg": {
+      "中文名": "建筑前门",
+      "url": "https://files.catbox.moe/jva93g.jpg",
+      "大小": "0.3 MB"
+    },
+    "BG_BuildingFrontGate_Night.jpg": {
+      "中文名": "建筑前门夜晚",
+      "url": "https://files.catbox.moe/tbwurw.jpg",
+      "大小": "0.2 MB"
+    },
+    "BG_BuildingRooftop.jpg": {
+      "中文名": "建筑屋顶",
+      "url": "https://files.catbox.moe/l4wtgp.jpg",
+      "大小": "0.3 MB"
+    },
+    "BG_BuildingRooftop_Night.jpg": {
+      "中文名": "建筑屋顶夜晚",
+      "url": "https://files.catbox.moe/oiv6yl.jpg",
+      "大小": "0.3 MB"
+    },
+    "BG_BusInside.jpg": {
+      "中文名": "公交车内",
+      "url": "https://files.catbox.moe/9k24v8.jpg",
+      "大小": "0.2 MB"
+    },
+    "BG_BusInside_Night.jpg": {
+      "中文名": "公交车内夜晚",
+      "url": "https://files.catbox.moe/xbbc2d.jpg",
+      "大小": "0.2 MB"
+    },
+    "BG_BusInside_sunset.jpg": {
+      "中文名": "公交车内日落",
+      "url": "https://files.catbox.moe/m9b1dm.jpg",
+      "大小": "0.2 MB"
+    },
+    "BG_BusStation.jpg": {
+      "中文名": "公交站",
+      "url": "https://files.catbox.moe/n45ylp.jpg",
+      "大小": "0.3 MB"
+    },
+    "BG_BusStation_Night.jpg": {
+      "中文名": "公交站夜晚",
+      "url": "https://files.catbox.moe/e0pq2a.jpg",
+      "大小": "0.2 MB"
+    },
+    "BG_CampInside.jpg": {
+      "中文名": "营地内部",
+      "url": "https://files.catbox.moe/nh1vqx.png",
+      "大小": "0.2 MB"
+    },
+    "BG_CampInside_Night.jpg": {
+      "中文名": "营地内部夜晚",
+      "url": "https://files.catbox.moe/r285yl.png",
+      "大小": "0.2 MB"
+    },
+    "BG_CampSite.jpg": {
+      "中文名": "营地",
+      "url": "https://files.catbox.moe/bykazn.jpg",
+      "大小": "0.3 MB"
+    },
+    "BG_CampSite_Night.jpg": {
+      "中文名": "营地夜晚",
+      "url": "https://files.catbox.moe/471cey.jpg",
+      "大小": "0.1 MB"
+    },
+    "BG_CampSite2.jpg": {
+      "中文名": "营地2",
+      "url": "https://files.catbox.moe/pm6rqz.jpg",
+      "大小": "0.3 MB"
+    },
+    "BG_Campus.jpg": {
+      "中文名": "校园",
+      "url": "https://files.catbox.moe/i9tdp7.jpg",
+      "大小": "0.4 MB"
+    },
+    "BG_Campus_Night.jpg": {
+      "中文名": "校园夜晚",
+      "url": "https://files.catbox.moe/uydatg.jpg",
+      "大小": "0.3 MB"
+    },
+    "BG_Campus_Sunset.jpg": {
+      "中文名": "校园日落",
+      "url": "https://files.catbox.moe/n1oma0.jpg",
+      "大小": "0.4 MB"
+    },
+    "BG_Cathedral.jpg": {
+      "中文名": "大教堂",
+      "url": "https://files.catbox.moe/cd1gs2.jpg",
+      "大小": "0.3 MB"
+    },
+    "BG_Cathedral_Night.jpg": {
+      "中文名": "大教堂夜晚",
+      "url": "https://files.catbox.moe/nj7jbe.png",
+      "大小": "0.2 MB"
+    },
+    "BG_CruiseRooftop_Night.jpg": {
+      "中文名": "游轮屋顶夜晚",
+      "url": "https://files.catbox.moe/b6ibm0.jpg",
+      "大小": "0.2 MB"
+    },
+    "BG_CruiseRooftop_Sunset.jpg": {
+      "中文名": "游轮屋顶日落",
+      "url": "https://files.catbox.moe/k080cb.jpg",
+      "大小": "0.2 MB"
+    },
+    "BG_CS_Millenium_30.jpg": {
+      "中文名": "千年场景",
+      "url": "https://files.catbox.moe/8di2p9.jpg",
+      "大小": "0.6 MB"
+    },
+    "BG_CS_PR_03.jpg": {
+      "中文名": "特殊场景PR",
+      "url": "https://files.catbox.moe/984vhi.jpg",
+      "大小": "0.2 MB"
+    },
+    "BG_Dormitory.jpg": {
+      "中文名": "宿舍",
+      "url": "https://files.catbox.moe/e7zysw.jpg",
+      "大小": "0.2 MB"
+    },
+    "BG_Dormitory_Night.jpg": {
+      "中文名": "宿舍夜晚",
+      "url": "https://files.catbox.moe/heo81z.jpg",
+      "大小": "0.2 MB"
+    },
+    "BG_CitySqaure_Night.jpg": {
+      "中文名": "城市广场夜晚",
+      "url": "https://files.catbox.moe/nkfgb3.jpg",
+      "大小": "0.2 MB"
+    },
+    "BG_CityTown.jpg": {
+      "中文名": "城市小镇",
+      "url": "https://files.catbox.moe/trax9v.jpg",
+      "大小": "0.3 MB"
+    },
+    "BG_ClassCorridor.jpg": {
+      "中文名": "教室走廊",
+      "url": "https://files.catbox.moe/l0q4n5.jpg",
+      "大小": "0.1 MB"
+    },
+    "BG_ClassCorridor_Night.jpg": {
+      "中文名": "教室走廊夜晚",
+      "url": "https://files.catbox.moe/uwgsr7.jpg",
+      "大小": "0.1 MB"
+    },
+    "BG_ClassCorridor2.jpg": {
+      "中文名": "教室走廊2",
+      "url": "https://files.catbox.moe/0lassa.jpg",
+      "大小": "0.2 MB"
+    },
+    "BG_ClassCorridor2_Night.jpg": {
+      "中文名": "教室走廊2夜晚",
+      "url": "https://files.catbox.moe/ygjo0j.jpg",
+      "大小": "0.1 MB"
+    },
+    "BG_ClassRoom.jpg": {
+      "中文名": "教室",
+      "url": "https://files.catbox.moe/tjgdxm.jpg",
+      "大小": "0.2 MB"
+    },
+    "BG_ClassRoom_Night.jpg": {
+      "中文名": "教室夜晚",
+      "url": "https://files.catbox.moe/a5z4bz.jpg",
+      "大小": "0.1 MB"
+    },
+    "BG_ClassRoom2.jpg": {
+      "中文名": "教室2",
+      "url": "https://files.catbox.moe/goal6l.jpg",
+      "大小": "0.2 MB"
+    },
+    "BG_ClassRoom2_Night.jpg": {
+      "中文名": "教室2夜晚",
+      "url": "https://files.catbox.moe/pw5qx5.jpg",
+      "大小": "0.2 MB"
+    },
+    "BG_ClassStairs.jpg": {
+      "中文名": "教学楼楼梯",
+      "url": "https://files.catbox.moe/0i8rqf.jpg",
+      "大小": "0.2 MB"
+    },
+    "BG_ClassStairs_Night.jpg": {
+      "中文名": "教学楼楼梯夜晚",
+      "url": "https://files.catbox.moe/wd3r0x.jpg",
+      "大小": "0.2 MB"
+    },
+    "BG_CoastRoad.jpg": {
+      "中文名": "海岸公路",
+      "url": "https://files.catbox.moe/bt6a9f.jpg",
+      "大小": "0.2 MB"
+    },
+    "BG_CommitteeRoom.jpg": {
+      "中文名": "委员会房间",
+      "url": "https://files.catbox.moe/1eo2sr.jpg",
+      "大小": "0.2 MB"
+    },
+    "BG_CommitteeRoom_Night.jpg": {
+      "中文名": "委员会房间夜晚",
+      "url": "https://files.catbox.moe/6ytm1n.jpg",
+      "大小": "0.1 MB"
+    },
+    "BG_CommitteeRoom_Night2.jpg": {
+      "中文名": "委员会房间夜晚2",
+      "url": "https://files.catbox.moe/m5xsod.jpg",
+      "大小": "0.1 MB"
+    },
+    "BG_CommitteeRoom_Sunset.jpg": {
+      "中文名": "委员会房间日落",
+      "url": "https://files.catbox.moe/ef8an5.jpg",
+      "大小": "0.2 MB"
+    },
+    "BG_CommitteeRoom2.jpg": {
+      "中文名": "委员会房间2",
+      "url": "https://files.catbox.moe/zclwmc.jpg",
+      "大小": "0.1 MB"
+    },
+    "BG_ComputerCenter.jpg": {
+      "中文名": "计算机中心",
+      "url": "https://files.catbox.moe/dog9l6.jpg",
+      "大小": "0.2 MB"
+    },
+    "BG_ComputerCenter_Off.jpg": {
+      "中文名": "计算机中心关闭",
+      "url": "https://files.catbox.moe/zmw55p.jpg",
+      "大小": "0.1 MB"
+    },
+    "BG_ConstructionSite.jpg": {
+      "中文名": "建设工地",
+      "url": "https://files.catbox.moe/a69ed8.jpg",
+      "大小": "0.3 MB"
+    },
+    "BG_ConstructionSite_Night.jpg": {
+      "中文名": "建设工地夜晚",
+      "url": "https://files.catbox.moe/pyz7db.jpg",
+      "大小": "0.2 MB"
+    },
+    "BG_Convenience.jpg": {
+      "中文名": "便利店",
+      "url": "https://files.catbox.moe/52mr4u.jpg",
+      "大小": "0.3 MB"
+    },
+    "BG_Convenience_Night.jpg": {
+      "中文名": "便利店夜晚",
+      "url": "https://files.catbox.moe/829fu2.jpg",
+      "大小": "0.2 MB"
+    },
+    "BG_ConvenienceStore.jpg": {
+      "中文名": "便利商店",
+      "url": "https://files.catbox.moe/o1vvjq.jpg",
+      "大小": "0.3 MB"
+    },
+    "BG_ConventionHall.jpg": {
+      "中文名": "会议厅",
+      "url": "https://files.catbox.moe/qibma0.jpg",
+      "大小": "0.3 MB"
+    },
+    "BG_ConventionHall_Night.jpg": {
+      "中文名": "会议厅夜晚",
+      "url": "https://files.catbox.moe/v3a4vd.jpg",
+      "大小": "0.2 MB"
+    },
+    "BG_ConventionHall_Sunset.jpg": {
+      "中文名": "会议厅日落",
+      "url": "https://files.catbox.moe/jdiuwo.jpg",
+      "大小": "0.2 MB"
+    },
+    "BG_ConventionHall3.jpg": {
+      "中文名": "会议厅3",
+      "url": "https://files.catbox.moe/086jm9.jpg",
+      "大小": "0.3 MB"
+    },
+    "BG_ConventionHall3_Night.jpg": {
+      "中文名": "会议厅3夜晚",
+      "url": "https://files.catbox.moe/v13dpl.jpg",
+      "大小": "0.3 MB"
+    },
+    "BG_ConventionHall3_Sunset.jpg": {
+      "中文名": "会议厅3日落",
+      "url": "https://files.catbox.moe/h31gog.jpg",
+      "大小": "0.2 MB"
+    },
+    "BG_CraftChamber.jpg": {
+      "中文名": "工艺室",
+      "url": "https://files.catbox.moe/0xpdik.jpg",
+      "大小": "0.4 MB"
+    },
+    "BG_CraftChamber_Night.jpg": {
+      "中文名": "工艺室夜晚",
+      "url": "https://files.catbox.moe/0tf24d.jpg",
+      "大小": "0.1 MB"
+    },
+    "BG_CruiseRooftop.jpg": {
+      "中文名": "游轮屋顶",
+      "url": "https://files.catbox.moe/pk6olu.jpg",
+      "大小": "0.3 MB"
+    },
+    "BG_Dormitory2.jpg": {
+      "中文名": "宿舍2",
+      "url": "https://files.catbox.moe/ilkjpr.jpg",
+      "大小": "0.2 MB"
+    },
+    "BG_Dormitory2_Night.jpg": {
+      "中文名": "宿舍2夜晚",
+      "url": "https://files.catbox.moe/nkbtib.jpg",
+      "大小": "0.2 MB"
+    },
+    "BG_Dormitory2_Night2.jpg": {
+      "中文名": "宿舍2夜晚2",
+      "url": "https://files.catbox.moe/oxlj0m.jpg",
+      "大小": "96.9 KB"
+    },
+    "BG_DownTown.jpg": {
+      "中文名": "市中心",
+      "url": "https://files.catbox.moe/ftr3yr.jpg",
+      "大小": "0.3 MB"
+    },
+    "BG_DownTown_Night.jpg": {
+      "中文名": "市中心夜晚",
+      "url": "https://files.catbox.moe/qij2we.jpg",
+      "大小": "0.3 MB"
+    },
+    "BG_DrawingRoom.jpg": {
+      "中文名": "画室",
+      "url": "https://files.catbox.moe/r8um2q.jpg",
+      "大小": "0.2 MB"
+    },
+    "BG_DrawingRoom_Night.jpg": {
+      "中文名": "画室夜晚",
+      "url": "https://files.catbox.moe/23bw0p.jpg",
+      "大小": "0.1 MB"
+    },
+    "BG_Elevator.jpg": {
+      "中文名": "电梯",
+      "url": "https://files.catbox.moe/gb1s33.jpg",
+      "大小": "0.2 MB"
+    },
+    "BG_Elevator_Night.jpg": {
+      "中文名": "电梯夜晚",
+      "url": "https://files.catbox.moe/gnls6g.jpg",
+      "大小": "0.1 MB"
+    },
+    "BG_Empty_KivotosStadium.jpg": {
+      "中文名": "空旷的奇沃托斯体育场",
+      "url": "https://files.catbox.moe/8qaf0b.jpg",
+      "大小": "0.3 MB"
+    },
+    "BG_Empty_KivotosStadium_Sunset.jpg": {
+      "中文名": "空旷的奇沃托斯体育场日落",
+      "url": "https://files.catbox.moe/pk71cr.jpg",
+      "大小": "0.3 MB"
+    },
+    "BG_Empty_KivotosStadium2.jpg": {
+      "中文名": "空旷的奇沃托斯体育场2",
+      "url": "https://files.catbox.moe/ihwyaf.jpg",
+      "大小": "0.3 MB"
+    },
+    "BG_Empty_KivotosStadium2_Sunset.jpg": {
+      "中文名": "空旷的奇沃托斯体育场2日落",
+      "url": "https://files.catbox.moe/c9i94x.jpg",
+      "大小": "0.3 MB"
+    },
+    "BG_EmptySwimmingPool.jpg": {
+      "中文名": "空旷的游泳池",
+      "url": "https://files.catbox.moe/nrk0mk.jpg",
+      "大小": "0.4 MB"
+    },
+    "BG_EmptySwimmingPool_Night.jpg": {
+      "中文名": "空旷的游泳池夜晚",
+      "url": "https://files.catbox.moe/vyzezd.jpg",
+      "大小": "0.3 MB"
+    }
+  }
+}

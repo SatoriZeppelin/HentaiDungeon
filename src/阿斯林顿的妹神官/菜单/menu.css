@@ -1,0 +1,430 @@
+    /* 菜单界面 */
+    .game-menu-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100vw; /* 确保宽度至少是视口宽度，避免裁剪立绘 */
+      min-width: 100vw; /* 最小宽度为视口宽度 */
+      z-index: 10000; /* 高于所有元素 */
+      display: none;
+      align-items: center;
+      justify-content: center;
+      pointer-events: auto;
+      background-color: #000; /* 黑色背景，用于显示左右超出的黑边 */
+      overflow: visible; /* 允许内容超出，不裁剪 */
+    }
+
+    .game-menu-overlay.show {
+      display: flex;
+    }
+
+    .game-menu-container {
+      position: relative;
+      width: 100%; /* 默认宽度为100%，由JavaScript动态调整 */
+      min-width: 100vw; /* 确保最小宽度为屏幕宽度，防止立绘被裁剪 */
+      height: 100vh; /* 固定高度为视口高度，上下锁定 */
+      background-image: url('https://files.catbox.moe/ogteua.png');
+      background-size: auto 100%; /* 高度填满，宽度保持比例，由JavaScript动态调整 */
+      background-position: center center; /* 以中轴线为基准，由JavaScript动态调整 */
+      background-repeat: no-repeat;
+      overflow-y: hidden; /* 禁止垂直滚动 */
+      overflow-x: visible; /* 允许左右超出屏幕 */
+      clip-path: none; /* 确保不裁剪子元素 */
+    }
+
+    /* 菜单界面前景边框（叠加在背景之上，层级高于右侧人物立绘，与背景图片相同的布局逻辑） */
+    .game-menu-container::before {
+      content: '';
+      position: absolute;
+      top: 0; /* 上部锁定贴着设备上边缘 */
+      left: 0;
+      right: 0;
+      bottom: 0; /* 下部锁定贴着设备下边缘 */
+      background-image: url('https://files.catbox.moe/gdyovq.png');
+      background-size: var(--border-bg-size, auto 100%); /* 由JavaScript动态设置，默认auto 100% */
+      background-position: center center; /* 以中轴线为基准 */
+      background-repeat: no-repeat;
+      z-index: 10000; /* 高于右侧人物立绘(9999) */
+      pointer-events: none; /* 不阻挡点击事件 */
+    }
+
+    /* 金币背景框（正中轴线，距离边界20px） */
+    .game-menu-container::after {
+      content: '';
+      position: absolute;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 200px; /* 设置一个合适的宽度 */
+      height: 100px; /* 设置一个合适的高度 */
+      background-image: url('https://files.catbox.moe/eu5cai.png');
+      background-size: contain; /* 保持比例不变，完全显示 */
+      background-position: center center;
+      background-repeat: no-repeat;
+      z-index: 10001; /* 在前景边框之上 */
+      pointer-events: none; /* 不阻挡点击事件 */
+    }
+
+    /* 堕落值外框容器（绝对定位，与外框相同的定位） */
+    .corruption-status-bar-container {
+      position: absolute;
+      bottom: 25px; /* 默认值，会被JavaScript覆盖 */
+      left: 20px;
+      z-index: 10002;
+      pointer-events: none;
+    }
+
+    /* 堕落值显示条（外框图片，在容器内相对定位，保持原始大小不允许变化） */
+    .corruption-status-bar {
+      position: relative;
+      display: block;
+      width: auto;
+      height: auto;
+      min-width: 0;
+      max-width: none;
+      min-height: 0;
+      max-height: none;
+      object-fit: none; /* 不允许缩放，保持原始尺寸 */
+      image-rendering: pixelated;
+      image-rendering: -moz-crisp-edges;
+      image-rendering: crisp-edges;
+      flex-shrink: 0; /* 不允许收缩 */
+      z-index: 1; /* 高于变量条（z-index: 0） */
+    }
+
+    /* 堕落值变量条（位于堕落条外框内，从左上角开始算，W60px H8px为左上角位置，右侧减少100px） */
+    .corruption-value-bar {
+      position: absolute;
+      top: 8px; /* 从外框顶部向下8px */
+      left: 60px; /* 从外框左侧向右60px */
+      width: 328px; /* 变量条的完整宽度（428px - 100px，右侧减少100px） */
+      height: 18px; /* 高度18px（根据实际图片尺寸） */
+      background-image: url('https://files.catbox.moe/knxts0.png');
+      background-size: 328px 18px; /* 完整尺寸（右侧减少100px） */
+      background-repeat: no-repeat;
+      background-position: left center;
+      overflow: hidden; /* 用于遮罩 */
+      z-index: 0; /* 低于外框（外框z-index: 1） */
+      clip-path: inset(0 0 0 0); /* 默认显示100%，通过修改clip-path来控制显示百分比 */
+    }
+
+    /* 性欲值显示条（外框图片，在容器内相对定位，保持原始大小不允许变化） */
+    .lust-status-bar {
+      position: relative;
+      display: block;
+      width: auto;
+      height: auto;
+      min-width: 0;
+      max-width: none;
+      min-height: 0;
+      max-height: none;
+      object-fit: none; /* 不允许缩放，保持原始尺寸 */
+      image-rendering: pixelated;
+      image-rendering: -moz-crisp-edges;
+      image-rendering: crisp-edges;
+      flex-shrink: 0; /* 不允许收缩 */
+      z-index: 1; /* 高于变量条（z-index: 0） */
+    }
+
+    /* 性欲值外框容器（绝对定位，与外框相同的定位） */
+    .lust-status-bar-container {
+      position: absolute;
+      bottom: 20px;
+      left: 20px;
+      z-index: 10002;
+      pointer-events: none;
+    }
+
+    /* 性欲值变量条（位于性欲条外框内，从左上角开始算，W60px H8px为左上角位置，向右下角扩张两倍） */
+    .lust-value-bar {
+      position: absolute;
+      top: 8px; /* 从外框顶部向下8px（左上角位置不变） */
+      left: 60px; /* 从外框左侧向右60px（左上角位置不变） */
+      width: 430px; /* 变量条的完整宽度（200px × 2，向右扩张） */
+      height: 16px; /* 高度16px（8px × 2，向下扩张） */
+      background-image: url('https://files.catbox.moe/40v6og.png');
+      background-size: 430px 16px; /* 完整尺寸（扩大两倍） */
+      background-repeat: no-repeat;
+      background-position: left center;
+      overflow: hidden; /* 用于遮罩 */
+      z-index: 0; /* 低于外框（外框默认z-index更高） */
+      clip-path: inset(0 0 0 0); /* 默认显示100%，通过修改clip-path来控制显示百分比 */
+    }
+
+    /* 托莉娜立绘呼吸动画（周期性上下移动） */
+    @keyframes torinaBreathing {
+      0%, 100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(15px); /* 向下移动15px */
+      }
+    }
+
+    /* 菜单界面托莉娜立绘（右侧，低于按钮层级） */
+    .game-menu-torina-sprite {
+      position: fixed;
+      top: 0; /* 上边缘贴着设备顶部（头顶天） */
+      right: 0; /* 右边缘贴着设备最右边 */
+      bottom: 0; /* 下边缘贴着设备最下面 */
+      left: auto; /* 左侧自动，允许超出屏幕 */
+      width: 100vw; /* 必须给宽度，否则无内容时计算为 0，背景图不显示 */
+      min-width: 100vw;
+      max-width: none; /* 不限制最大宽度，允许超出 */
+      height: 100vh; /* 高度固定为视口高度的100%（从0%到100%） */
+      background-size: auto 100%; /* 高度填满容器，宽度自适应保持比例 */
+      background-position: right bottom; /* 右对齐，底部对齐 */
+      background-repeat: no-repeat;
+      z-index: 9999; /* 低于前景边框::before(10000)、退出(10001)和按钮(10002)；若被边框挡住可把 .game-menu-container::before 的 z-index 改为 9998 */
+      pointer-events: none; /* 不阻挡点击事件 */
+      overflow: visible; /* 允许左侧超出 */
+      display: block; /* 确保元素可见 */
+      clip-path: none; /* 确保不被裁剪 */
+      clip: auto; /* 确保不被裁剪 */
+      visibility: visible; /* 确保可见 */
+      animation: torinaBreathing 8s ease-in-out infinite; /* 8秒周期（原速度的25%），缓速，无限循环 */
+    }
+
+    /* 菜单退出按钮 */
+    .game-menu-exit-btn {
+      position: absolute !important; /* 默认使用absolute定位，相对于菜单容器 */
+      top: 15px !important;
+      right: 15px !important;
+      z-index: 10001; /* 高于菜单容器 */
+      pointer-events: auto;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      min-width: 40px;
+      min-height: 40px;
+      width: clamp(40px, 6vw, 60px);
+      height: auto;
+      object-fit: contain;
+    }
+
+    .game-menu-exit-btn:hover {
+      transform: scale(1.05);
+      filter: brightness(1.2);
+    }
+
+
+    /* 菜单设置UI */
+    .game-menu-settings-ui {
+      position: relative;
+      z-index: 10002; /* 高于菜单容器和退出按钮 */
+      pointer-events: auto;
+      cursor: pointer;
+      max-width: 90vw;
+      max-height: 90vh;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      transition: all 0.3s ease;
+      display: block;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* 当鼠标悬停在设置UI本身时，设置UI有变化 */
+    .game-menu-settings-ui:hover {
+      transform: scale(1.05);
+      filter: brightness(1.2);
+    }
+
+    .game-menu-settings-ui:active {
+      transform: scale(0.95);
+      filter: brightness(1.1);
+    }
+
+    /* Hstatus表界面（全屏覆盖，Z轴最高） */
+    /* 设置UI容器 */
+    .game-menu-settings-ui-container {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -30%);
+      z-index: 10002;
+      pointer-events: none;
+    }
+
+    .game-menu-settings-ui-container > * {
+      pointer-events: auto;
+    }
+
+    /* 设定字样 - 统一显示在设置按钮上方 */
+    .settings-label {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10003; /* 高于设置UI */
+      pointer-events: none;
+      width: auto;
+      height: auto;
+      max-width: 200px;
+      max-height: 60px;
+      object-fit: contain;
+      opacity: 0;
+      transition: opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1), transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* 当鼠标悬停在设置UI本身时，设定字样从上方滚动下来 */
+    .game-menu-settings-ui:hover ~ .settings-label {
+      opacity: 1;
+      transform: translateX(-50%) translateY(-10px);
+    }
+
+    /* 保存UI */
+    .game-menu-save-ui {
+      position: relative;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10002;
+      pointer-events: auto;
+      cursor: pointer;
+      max-width: 90vw;
+      max-height: 90vh;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      transition: all 0.3s ease;
+      display: block;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* 当鼠标悬停在保存UI本身时，保存UI有变化 */
+    .game-menu-save-ui:hover {
+      transform: translateX(-50%) scale(1.05);
+      filter: brightness(1.2);
+    }
+
+    .game-menu-save-ui:active {
+      transform: translateX(-50%) scale(0.95);
+      filter: brightness(1.1);
+    }
+
+    /* 保存字样 - 统一显示在设置按钮上方 */
+    .save-label {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10003; /* 高于设置UI */
+      pointer-events: none;
+      width: auto;
+      height: auto;
+      max-width: 200px;
+      max-height: 60px;
+      object-fit: contain;
+      opacity: 0;
+      transition: opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1), transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* 当鼠标悬停在保存UI时，保存字样在设置按钮上方显示 */
+    .game-menu-save-ui:hover ~ .save-label {
+      opacity: 1;
+      transform: translateX(-50%) translateY(-10px);
+    }
+
+    /* 历史消息UI - 显示在设置按钮右边，往下移动10% */
+    .game-menu-history-ui {
+      position: absolute;
+      top: -10%; /* 往下移动10% */
+      left: 100%; /* 从设置按钮的右边开始 */
+      margin-left: 20px; /* 与设置按钮的间距 */
+      z-index: 10002;
+      pointer-events: auto;
+      cursor: pointer;
+      max-width: 90vw;
+      max-height: 90vh;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      transition: all 0.3s ease;
+      display: block;
+      padding: 0;
+    }
+
+    .game-menu-history-ui:hover {
+      transform: scale(1.05);
+      filter: brightness(1.2);
+    }
+
+    .game-menu-history-ui:active {
+      transform: scale(0.95);
+      filter: brightness(1.1);
+    }
+
+    /* 历史消息字样 - 统一显示在设置按钮上方 */
+    .history-label {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10003; /* 高于设置UI */
+      pointer-events: none;
+      width: auto;
+      height: auto;
+      max-width: 200px;
+      max-height: 60px;
+      object-fit: contain;
+      opacity: 0;
+      transition: opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1), transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* 当鼠标悬停在历史消息UI时，历史消息字样在设置按钮上方显示 */
+    .game-menu-history-ui:hover ~ .history-label {
+      opacity: 1;
+      transform: translateX(-50%) translateY(-10px);
+    }
+
+    /* Hstatus UI - 显示在设置按钮左边，位置相当于反转的历史消息按钮 */
+    .game-menu-hstatus-ui {
+      position: absolute;
+      top: -10%; /* 与历史消息按钮对称 */
+      right: 100%; /* 从设置按钮的左边开始（反转历史消息按钮） */
+      margin-right: 20px; /* 与设置按钮的间距 */
+      z-index: 10002;
+      pointer-events: auto;
+      cursor: pointer;
+      max-width: 90vw;
+      max-height: 90vh;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      transition: all 0.3s ease;
+      display: block;
+      padding: 0;
+    }
+
+    .game-menu-hstatus-ui:hover {
+      transform: scale(1.05);
+      filter: brightness(1.2);
+    }
+
+    .game-menu-hstatus-ui:active {
+      transform: scale(0.95);
+      filter: brightness(1.1);
+    }
+
+    /* Hstatus字样 - 统一显示在设置按钮上方 */
+    .hstatus-label {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10003; /* 高于设置UI */
+      pointer-events: none;
+      width: auto;
+      height: auto;
+      max-width: 200px;
+      max-height: 60px;
+      object-fit: contain;
+      opacity: 0;
+      transition: opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1), transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* 当鼠标悬停在Hstatus UI时，Hstatus字样在设置按钮上方显示 */
+    .game-menu-hstatus-ui:hover ~ .hstatus-label {
+      opacity: 1;
+      transform: translateX(-50%) translateY(-10px);
+    }

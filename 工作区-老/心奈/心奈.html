@@ -1,0 +1,890 @@
+```
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>中华风信纸页面</title>
+  <style>
+    body {
+      background: #ede5d6;
+      min-height: 100vh;
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: 'STKaiti', 'KaiTi', 'FZKai-Z03', '楷体', serif;
+    }
+    .letter-container {
+      background: #f8f5ee;
+      border: 6px solid #6b4c2b;
+      border-radius: 0;
+      box-shadow: 0 0 24px 4px #bfa77a;
+      padding: 48px 0 48px 0;
+      width: 100%;
+      min-height: 600px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    /* 下划线样式 - 只在非对话区域显示 */
+    .text-underline {
+      position: absolute;
+      left: 5%;
+      top: 0;
+      width: 90%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .underline-line {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      height: 1px;
+      background-color: #e2d3b2;
+      opacity: 0.6;
+      pointer-events: none;
+      margin-top: 5px;
+    }
+    .letter-content {
+      position: relative;
+      z-index: 1;
+      font-size: 1.25rem;
+      color: #4b2e13;
+      line-height: 2.5rem;
+      letter-spacing: 0.05em;
+      text-align: left;
+      width: 90%;
+      margin: 0 auto;
+      padding-right: 0;
+      font-family: 'STKaiti', 'KaiTi', 'FZKai-Z03', '楷体', serif;
+      text-shadow: 0.5px 0.5px 1px rgba(107, 76, 43, 0.1);
+      font-weight: 500;
+    }
+    /* 仅用于测量纯文本高度，不参与显示 */
+    .letter-text-sizer {
+      position: absolute;
+      left: 5%;
+      top: 0;
+      width: 90%;
+      font-size: 1.25rem;
+      color: transparent; /* 不显示颜色 */
+      line-height: 2.5rem;
+      letter-spacing: 0.05em;
+      text-align: left;
+      font-family: 'STKaiti', 'KaiTi', 'FZKai-Z03', '楷体', serif;
+      visibility: hidden; /* 不可见但可测量 */
+      pointer-events: none;
+      z-index: 0;
+    }
+    /* 白色矩形样式 */
+    .white-rectangle {
+      width: 90%;
+      height: auto;
+      min-height: 300px;
+      background-color: white;
+      margin: 50px auto 20px;
+      border: 1px solid #e2d3b2;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      position: relative;
+      clip-path: polygon(0 0, 100% 0, 100% 0, 100% 0, 100% 100%, 0 100%);
+      padding: 15px;
+      box-sizing: border-box;
+    }
+    .test-title {
+      font-family: 'STKaiti', 'KaiTi', 'FZKai-Z03', '楷体', serif;
+      font-size: 1.1rem;
+      color: #4b2e13;
+      text-align: center;
+      line-height: 1.8;
+      margin-bottom: 10px;
+    }
+    .test-title .blank {
+      display: inline-block;
+      width: 60px;
+      border-bottom: 1px solid #4b2e13;
+      margin: 0 5px;
+    }
+    .test-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+      font-family: 'STKaiti', 'KaiTi', 'FZKai-Z03', '楷体', serif;
+      font-size: 1rem;
+      color: #4b2e13;
+    }
+    .test-table td {
+      border: 1px solid #e2d3b2;
+      padding: 8px;
+      text-align: center;
+      height: 30px;
+      box-sizing: border-box;
+    }
+    .test-table td:first-child {
+      width: 5%;
+      height: 60px;
+      font-size: 1.5rem;
+    }
+    .test-table td:nth-child(2) {
+      width: 25%;
+      text-align: left;
+    }
+    .test-table td:nth-child(3) {
+      width: 40%;
+    }
+    .test-table td:last-child {
+      width: 30%;
+    }
+    .test-table tr:first-child td:first-child {
+      width: 30%;
+      height: 30px;
+      font-size: 1rem;
+    }
+    .white-rectangle::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 40px;
+      height: 40px;
+      background: #F8F5EE;
+      clip-path: polygon(100% 0, 0 0, 100% 100%);
+      box-shadow: -2px 2px 4px rgba(107, 76, 43, 0.15);
+      border: 1px solid #e2d3b2;
+    }
+    .white-rectangle::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(45deg, transparent 0%, rgba(0,0,0,0.05) 100%);
+      pointer-events: none;
+    }
+    /* 右下角图片样式 */
+    .corner-image {
+      position: absolute;
+      bottom: 0px;
+      right: 0px;
+      width: 60px;
+      height: auto;
+      max-height: 60px;
+      z-index: 2;
+      opacity: 0.9;
+      transform-origin: center center;
+    }
+    /* 中华风装饰 */
+    .corner-deco {
+      position: absolute;
+      width: 60px;
+      height: 60px;
+      pointer-events: none;
+      opacity: 0.7;
+    }
+    .corner-deco.tl { left: 0; top: 0; transform: rotate(0deg); }
+    .corner-deco.tr { right: 0; top: 0; transform: scaleX(-1); }
+    .corner-deco.bl { left: 0; bottom: 0; transform: scaleY(-1); }
+    .corner-deco.br { right: 0; bottom: 0; transform: scale(-1, -1); }
+    .emoji-float {
+      position: absolute;
+      font-size: 1.25rem;
+      z-index: 10;
+      user-select: none;
+      pointer-events: none;
+      filter: drop-shadow(0 2px 4px #fff6) drop-shadow(0 0 2px #bfa77a88);
+      animation: floaty 2.5s ease-in-out infinite alternate;
+    }
+    .emoji-carrot {
+      left: 10px;
+      top: 30px;
+      animation-delay: 0s;
+    }
+    .emoji-panda {
+      right: 10px;
+      bottom: 30px;
+      animation-delay: 1.2s;
+    }
+    @keyframes floaty {
+      0% { transform: translateY(0) scale(1.08); }
+      100% { transform: translateY(-12px) scale(1); }
+    }
+         /* 对话框样式 */
+     .dialog-box {
+       display: flex;
+       align-items: flex-start;
+       background: #f8f5ee;
+       border: 2px solid #6b4c2b;
+       border-radius: 15px;
+       margin: 15px 0 -35px 0;
+       padding: 15px;
+       box-shadow: 0 2px 8px rgba(107, 76, 43, 0.2);
+       position: relative;
+       z-index: 2;
+     }
+     /* 思考对话框样式 */
+     .thought-box {
+       display: flex;
+       align-items: flex-start;
+       background: #333333;
+       border: 2px solid #1a1a1a;
+       border-radius: 15px;
+       margin: 15px 0 -35px 10px;
+       padding: 15px;
+       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+       position: relative;
+       z-index: 2;
+     }
+    .dialog-avatar {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      margin-right: 15px;
+      flex-shrink: 0;
+      border: 2px solid #6b4c2b;
+      object-fit: cover;
+    }
+    .dialog-content {
+      flex: 1;
+      font-family: 'STKaiti', 'KaiTi', 'FZKai-Z03', '楷体', serif;
+      font-size: 1.1rem;
+      color: #4b2e13;
+      line-height: 1.6;
+      text-align: left;
+      margin-top: -30px;
+      margin-bottom: -30px;
+    }
+         .dialog-name {
+       font-weight: bold;
+       color: #6b4c2b;
+       margin-bottom: -30px;
+       font-size: 1rem;
+     }
+     .thought-content {
+       flex: 1;
+       font-family: 'STKaiti', 'KaiTi', 'FZKai-Z03', '楷体', serif;
+       font-size: 1.1rem;
+       color: #ffffff;
+       line-height: 1.6;
+       text-align: left;
+       margin-top: -30px;
+       margin-bottom: -30px;
+     }
+     .thought-name {
+       font-weight: bold;
+       color: #cccccc;
+       margin-bottom: -30px;
+       font-size: 1rem;
+     }
+     /* 叠加对话容器 */
+     .dialog-overlay-container {
+       position: relative;
+       margin: 15px 0 -35px 0;
+     }
+     /* 隐藏的思考对话框 */
+     .thought-box.hidden {
+       display: none;
+     }
+     /* 有隐藏思考的对话框样式 */
+     .dialog-box.has-thought {
+       cursor: pointer;
+       transition: all 0.2s ease;
+       position: relative;
+     }
+     .dialog-box.has-thought::after {
+       content: '💭';
+       position: absolute;
+       top: -5px;
+       right: -5px;
+       background: #6b4c2b;
+       color: white;
+       border-radius: 50%;
+       width: 20px;
+       height: 20px;
+       display: flex;
+       align-items: center;
+       justify-content: center;
+       font-size: 12px;
+       z-index: 3;
+     }
+     .dialog-box.has-thought:hover {
+       transform: translateY(-2px);
+       box-shadow: 0 4px 12px rgba(107, 76, 43, 0.3);
+     }
+     /* 叠加显示的思考框 */
+     .thought-box.overlay {
+       margin: 0 0 -35px 10px;
+       cursor: pointer;
+       transition: all 0.2s ease;
+       position: relative;
+     }
+     .thought-box.overlay::after {
+       content: '💬';
+       position: absolute;
+       top: -5px;
+       right: -5px;
+       background: #1a1a1a;
+       color: white;
+       border-radius: 50%;
+       width: 20px;
+       height: 20px;
+       display: flex;
+       align-items: center;
+       justify-content: center;
+       font-size: 12px;
+       z-index: 3;
+     }
+     .thought-box.overlay:hover {
+       transform: translateY(-2px);
+       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+     }
+  </style>
+</head>
+<body>
+  <div class="letter-container">
+    <!-- 四角装饰 -->
+    <svg class="corner-deco tl" viewBox="0 0 60 60">
+      <g stroke="#6b4c2b" stroke-width="3" fill="none">
+        <rect x="0" y="0" width="18" height="18"/>
+        <rect x="10" y="10" width="10" height="10"/>
+        <rect x="20" y="0" width="12" height="12"/>
+        <rect x="0" y="20" width="12" height="12"/>
+      </g>
+    </svg>
+    <svg class="corner-deco tr" viewBox="0 0 60 60" style="transform: scaleX(-1);">
+      <g stroke="#6b4c2b" stroke-width="3" fill="none">
+        <rect x="0" y="0" width="18" height="18"/>
+        <rect x="10" y="10" width="10" height="10"/>
+        <rect x="20" y="0" width="12" height="12"/>
+        <rect x="0" y="20" width="12" height="12"/>
+      </g>
+    </svg>
+    <svg class="corner-deco bl" viewBox="0 0 60 60" style="transform: scaleY(-1);">
+      <g stroke="#6b4c2b" stroke-width="3" fill="none">
+        <rect x="0" y="0" width="18" height="18"/>
+        <rect x="10" y="10" width="10" height="10"/>
+        <rect x="20" y="0" width="12" height="12"/>
+        <rect x="0" y="20" width="12" height="12"/>
+      </g>
+    </svg>
+    <svg class="corner-deco br" viewBox="0 0 60 60" style="transform: scale(-1, -1);">
+      <g stroke="#6b4c2b" stroke-width="3" fill="none">
+        <rect x="0" y="0" width="18" height="18"/>
+        <rect x="10" y="10" width="10" height="10"/>
+        <rect x="20" y="0" width="12" height="12"/>
+        <rect x="0" y="20" width="12" height="12"/>
+      </g>
+    </svg>
+    <!-- 横线功能已移除 -->
+    <div class="letter-content" contenteditable="true">
+    </div>
+    <!-- 纯文本测量容器，用于计算横线数量 -->
+    <div class="letter-text-sizer" aria-hidden="true"></div>
+    <div class="white-rectangle">
+      <div class="test-title">
+        梅花园一年（）班，<span class="blank"></span>（科目），第<span class="blank"></span>次测试
+      </div>
+      <table class="test-table">
+        <tr>
+          <td colspan="2">项目</td>
+          <td>教官评语</td>
+          <td>心奈评分</td>
+        </tr>
+        <tr>
+          <td>📏</td>
+          <td>长度与粗细</td>
+          <td class="eval-text"></td>
+          <td class="eval-score"></td>
+        </tr>
+        <tr>
+          <td>💪</td>
+          <td>硬度</td>
+          <td class="eval-text"></td>
+          <td class="eval-score"></td>
+        </tr>
+        <tr>
+          <td>👃</td>
+          <td>气味</td>
+          <td class="eval-text"></td>
+          <td class="eval-score"></td>
+        </tr>
+        <tr>
+          <td>✂️</td>
+          <td>包皮情况</td>
+          <td class="eval-text"></td>
+          <td class="eval-score"></td>
+        </tr>
+        <tr>
+          <td>⏱️</td>
+          <td>持久度</td>
+          <td class="eval-text"></td>
+          <td class="eval-score"></td>
+        </tr>
+        <tr>
+          <td>💧</td>
+          <td>精液质量</td>
+          <td class="eval-text"></td>
+          <td class="eval-score"></td>
+        </tr>
+        <tr>
+          <td>🌟</td>
+          <td>心奈教官的总评</td>
+          <td class="eval-text" colspan="2"></td>
+        </tr>
+      </table>
+      <img src="https://files.catbox.moe/o7943s.png" alt="角标图片" class="corner-image" id="corner-image">
+    </div>
+    <span class="emoji-float emoji-carrot">🥕</span>
+    <span class="emoji-float emoji-panda">🐼</span>
+  </div>
+  <script>
+    // 全局变量
+    const fullInput = `
+山海经学院，前来处理事务的齐柏林在梅花园遇到了抱着一大摞纸摇摇晃晃的春原心奈。被高高摞起的纸挡着完全看不到前面的小心奈就这么撞到了老师的怀里，纸张也洒落了一地。
+<心奈|正常|呜哇——抱，抱歉......因为东西太多了所以完全没有......老师，好久没有见到您了！>
+虽然心奈这么说着，但是齐柏林还是帮忙把散落一地的报告整理起来。报告上的内容则吸引了齐柏林的注意：一些纸上是男孩子的名字，下面的表格只有一项，写着不同的长度，但是最多也没有超过7cm。大部分的纸上都被盖上了花丸的印章，意思是100分，就算没有得到100分的也都是90以上的高分。另一些纸上则是女孩子的名字，表格的内容还没来得及填写。具体到底是什么东西的长度呢......这种事情不禁引起了齐柏林思考，虽然说可能有些奇怪，但还是令人怀疑这是不是指那个地方的长度。
+<心奈|闭眼高兴|啊，老师，这个样子的要放在这边哦。哎？您很奇怪吗？这个表格测量的是什么？很简单哦，小弟弟，啊，成熟的大人的说法应该是，唔，叫阴茎吧？>
+心奈歪着头，似乎并不是很理解对方为什么那么惊讶。
+<心奈|抿嘴笑|这种并不算是很奇怪吧，身为教官，当然要关注孩子们的生理情况了。虽然是这么说，其实就是用尺子稍微测量一下然后确定有好好成长就没问题了。毕竟是小孩子嘛，只要没有出现疾病大家都可以得到满分的。而且很多孩子因为这个得到印章也很开心，可以说是两全其美的测量哦。>
+<心奈|大张嘴|哎？老师没有听说过这种吗？我以为基沃托斯外面的地方也是这样呢。这么说来......老师您要不要稍微也测试下呢？>
+一段时间后——
+梅花园，心奈的教官的房间。
+娇小的幼女带着一大摞纸走了回来，很明显，女孩子的测量也结束了。
+<心奈|闭眼高兴|呼~全部都搞定了。啊，老师，您久等了~嗯，接下来就是要给老师的测评了，请不要紧张，按照平常心就好了。哎？希望得到满分后也可以被盖上花丸印章吗？可以是可以......到时候要盖在哪里呢？哎？直接盖在小弟弟上就可以吗？知，知道了。那么，我先说明下测试的内容哦。不是只有长度吗？不是哦，老师是成熟的大人吧？只是长度什么的肯定不够的，既然是要测量就要像大人一样。您看，就好像小孩子们的测试只需要测试一些简单的，而成熟的孩子们就要测试更多的学科一样。首先呢，自然是长度，这个并不只是长度哦，还包括宽度，也就是所谓的粗细。我会好好测量的，不只是单纯的用尺子进行测量，还请放心。>
+<心奈|皱眉嘟嘴|接下来的话就是硬度了，唔，这种测试就是比较主观了呢。具体的硬度就是靠揉捏来判断，可能会直接触碰还请做好心理准备。>
+<心奈|闭眼高兴|再然后是气味，嗯，一个合格的大人肯定是要注意味道的对吧？我对老师您还是有自信的哦，毕竟老师身上的味道一直很好闻。直接打满分就可以？那，那样不行的哦，再怎么样也要好好的测量。看起来很认真？那是当然，我可是很可靠的教官哦，这种方面当然要认真。>
+<心奈|正常|随后是包皮长度，唔，我在书本里学到优秀的大人都是没有这种的。老师应该也没有吧？以防万一，一会还是要看看的哦。>
+<心奈思考|皱眉嘟嘴|老师这都不知道吗？有点怪怪的>
+<心奈|闭眼流汗|紧接着是持久度。嘛，这种的话可能就要认真的尝试了，只用手的话应该可以测量出来吧，这，这方面我也是第一次，一直都是从书上学到的。总之我会尽力的。>
+<心奈|闭单眼嘟嘴|最后就是精液质量了。我在书上看过，优秀可靠的大人会射出很优秀的名为精液的液体。这种的话具体要怎么检测呢......闻吗？唔，等到时候就可以看到了吧。>
+<心奈|抿嘴笑|那么老师，请您脱下裤子吧，测评要开始了哦~>
+`;
+
+    // 生成下划线
+    function generateUnderlines() {
+      const contentEl = document.querySelector('.letter-content');
+      const textSizer = document.querySelector('.letter-text-sizer');
+      
+      // 移除现有的下划线容器
+      const existingUnderlines = document.querySelector('.text-underline');
+      if (existingUnderlines) {
+        existingUnderlines.remove();
+      }
+      
+      // 创建新的下划线容器
+      const underlineContainer = document.createElement('div');
+      underlineContainer.className = 'text-underline';
+      contentEl.parentNode.insertBefore(underlineContainer, contentEl);
+      
+      // 获取所有文本节点和<br>标签
+      const textNodes = [];
+      const walker = document.createTreeWalker(
+        contentEl,
+        NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT,
+        {
+          acceptNode: function(node) {
+            if (node.nodeType === Node.TEXT_NODE && node.textContent.trim()) {
+              return NodeFilter.FILTER_ACCEPT;
+            }
+            if (node.nodeType === Node.ELEMENT_NODE && node.tagName === 'BR') {
+              return NodeFilter.FILTER_ACCEPT;
+            }
+                         if (node.nodeType === Node.ELEMENT_NODE && (node.classList.contains('dialog-box') || node.classList.contains('thought-box') || node.classList.contains('dialog-overlay-container'))) {
+               return NodeFilter.FILTER_SKIP;
+             }
+            return NodeFilter.FILTER_SKIP;
+          }
+        }
+      );
+      
+      let currentNode;
+      while (currentNode = walker.nextNode()) {
+        if (currentNode.nodeType === Node.TEXT_NODE || currentNode.tagName === 'BR') {
+          textNodes.push(currentNode);
+        }
+      }
+      
+      // 为每个文本段落添加下划线
+      let currentY = 0;
+      let lastWasBR = false;
+      
+      textNodes.forEach((node, index) => {
+        if (node.tagName === 'BR') {
+          currentY += 40; // 行高
+          lastWasBR = true;
+          return;
+        }
+        
+        const range = document.createRange();
+        range.selectNode(node);
+        const rect = range.getBoundingClientRect();
+        const containerRect = contentEl.getBoundingClientRect();
+        const relativeY = rect.top - containerRect.top;
+        
+                 // 只在非对话框区域添加下划线
+         if (!node.parentElement.closest('.dialog-box') && !node.parentElement.closest('.thought-box') && !node.parentElement.closest('.dialog-overlay-container')) {
+          const underline = document.createElement('div');
+          underline.className = 'underline-line';
+          underline.style.top = `${relativeY + 35}px`; // 35px是行高的一半多一点
+          underlineContainer.appendChild(underline);
+        }
+        
+        lastWasBR = false;
+      });
+    }
+
+    // 解析评测数据
+    function parseExaminationData() {
+      
+      // 查找<examination>标签的位置
+      const examStart = fullInput.indexOf('<examination>');
+      const examEnd = fullInput.indexOf('</examination>');
+      
+      // 当未检测到<examination>时隐藏试卷
+      const paperEl = document.querySelector('.white-rectangle');
+      if (examStart === -1 || examEnd === -1) {
+        if (paperEl) {
+          paperEl.style.display = 'none';
+        }
+        return;
+      } else if (paperEl) {
+        paperEl.style.display = '';
+      }
+      
+      // 提取<examination>标签内的内容
+      const examinationData = fullInput.substring(examStart + '<examination>'.length, examEnd).trim();
+      const parts = examinationData.split('|');
+      
+      // 填充标题
+      if (parts.length > 0) {
+        document.querySelector('.test-title .blank:nth-child(1)').textContent = parts[0];
+      }
+      if (parts.length > 1) {
+        document.querySelector('.test-title .blank:nth-child(2)').textContent = parts[1];
+      }
+
+      // 填充评测内容
+      const evalTexts = document.querySelectorAll('.eval-text');
+      const evalScores = document.querySelectorAll('.eval-score');
+      
+      for (let i = 0; i < 6 && i * 2 + 2 < parts.length; i++) {
+        evalTexts[i].textContent = parts[i * 2 + 2] || '';
+        evalScores[i].textContent = parts[i * 2 + 3] || '';
+      }
+
+      // 填充总评
+      if (parts.length > 14) {
+        evalTexts[6].textContent = parts[parts.length - 1];
+      }
+      
+      // 根据评分更新图片
+      updateImageByScore();
+    }
+
+         // 解析对话格式
+     function parseDialogFormat(text) {
+       // 使用正则表达式识别连续的对话和思考模式
+       const combinedRegex = /(<心奈\|[^>]+>)\s*(<心奈思考\|[^>]+>)/g;
+       
+       // 先处理连续的对话+思考模式
+       text = text.replace(combinedRegex, function(match, dialogPart, thoughtPart) {
+         const dialogMatch = dialogPart.match(/<(心奈)\|([^|]+)\|([^>]+)>/);
+         const thoughtMatch = thoughtPart.match(/<(心奈思考)\|([^|]+)\|([^>]+)>/);
+         
+         if (dialogMatch && thoughtMatch) {
+           const [, dialogChar, dialogExpr, dialogText] = dialogMatch;
+           const [, thoughtChar, thoughtExpr, thoughtText] = thoughtMatch;
+           
+           // 获取对话表情对应的图片URL
+           let dialogAvatarUrl = '';
+           if (kokonaExpressions[dialogExpr]) {
+             dialogAvatarUrl = kokonaExpressions[dialogExpr];
+           } else {
+             dialogAvatarUrl = kokonaExpressions['正常'] || 'https://files.catbox.moe/2wxy0m.jpg';
+           }
+           
+           // 获取思考表情对应的图片URL
+           let thoughtAvatarUrl = '';
+           if (kokonaExpressions[thoughtExpr]) {
+             thoughtAvatarUrl = kokonaExpressions[thoughtExpr];
+           } else {
+             thoughtAvatarUrl = kokonaExpressions['正常'] || 'https://files.catbox.moe/2wxy0m.jpg';
+           }
+           
+           // 生成叠加容器
+           return `<div class="dialog-overlay-container">
+             <div class="dialog-box has-thought" onclick="toggleDialogThought(this)">
+               <img src="${dialogAvatarUrl}" alt="心奈" class="dialog-avatar">
+               <div class="dialog-content">
+                 <div class="dialog-name">心奈</div>
+                 <div>${dialogText}</div>
+               </div>
+             </div>
+             <div class="thought-box overlay hidden" onclick="toggleDialogThought(this.previousElementSibling)">
+               <img src="${thoughtAvatarUrl}" alt="心奈" class="dialog-avatar">
+               <div class="thought-content">
+                 <div class="thought-name">心奈</div>
+                 <div>${thoughtText}</div>
+               </div>
+             </div>
+           </div>`;
+         }
+         return match;
+       });
+       
+       // 然后处理单独的思考格式：<心奈思考|表情|思考内容>
+       const thoughtRegex = /<(心奈思考)\|([^|]+)\|([^>]+)>/g;
+       
+       text = text.replace(thoughtRegex, function(match, character, expression, thought) {
+         // 获取表情对应的图片URL
+         let avatarUrl = '';
+         if (kokonaExpressions[expression]) {
+           avatarUrl = kokonaExpressions[expression];
+         } else {
+           // 如果找不到对应表情，使用默认表情
+           avatarUrl = kokonaExpressions['正常'] || 'https://files.catbox.moe/2wxy0m.jpg';
+         }
+         
+         // 生成思考对话框HTML
+         return `<div class="thought-box">
+           <img src="${avatarUrl}" alt="心奈" class="dialog-avatar">
+           <div class="thought-content">
+             <div class="thought-name">心奈</div>
+             <div>${thought}</div>
+           </div>
+         </div>`;
+       });
+       
+       // 最后处理单独的普通对话格式：<心奈|表情|对话内容> - 只捕获以"心奈"开头的
+       const dialogRegex = /<(心奈)\|([^|]+)\|([^>]+)>/g;
+      
+      return text.replace(dialogRegex, function(match, character, expression, dialogue) {
+        // 获取表情对应的图片URL
+        let avatarUrl = '';
+        if (character === '心奈' && kokonaExpressions[expression]) {
+          avatarUrl = kokonaExpressions[expression];
+        } else {
+          // 如果找不到对应表情，使用默认表情
+          avatarUrl = kokonaExpressions.normal || 'https://files.catbox.moe/2wxy0m.jpg';
+        }
+        
+        // 生成对话框HTML
+        return `<div class="dialog-box">
+          <img src="${avatarUrl}" alt="${character}" class="dialog-avatar">
+          <div class="dialog-content">
+            <div class="dialog-name">${character}</div>
+            <div>${dialogue}</div>
+          </div>
+        </div>`;
+      });
+    }
+
+    // 将当前正文的HTML转换为纯文本（对话框替换为“名字：内容”）并同步到测量容器
+    function syncTextSizerFromContent() {
+      const contentEl = document.querySelector('.letter-content');
+      const textSizer = document.querySelector('.letter-text-sizer');
+      const temp = document.createElement('div');
+      temp.innerHTML = contentEl.innerHTML;
+             const boxes = temp.querySelectorAll('.dialog-box');
+       boxes.forEach((box) => {
+         const name = box.querySelector('.dialog-name')?.textContent || '';
+         const text = box.querySelector('.dialog-content div:last-child')?.textContent || '';
+         const replacement = document.createElement('div');
+         replacement.textContent = name ? `${name}：${text}` : text;
+         box.replaceWith(replacement);
+       });
+       
+       const thoughtBoxes = temp.querySelectorAll('.thought-box');
+       thoughtBoxes.forEach((box) => {
+         const name = box.querySelector('.thought-name')?.textContent || '';
+         const text = box.querySelector('.thought-content div:last-child')?.textContent || '';
+         const replacement = document.createElement('div');
+         replacement.textContent = name ? `${name}：${text}` : text;
+         box.replaceWith(replacement);
+       });
+       
+       // 处理叠加容器
+       const overlayContainers = temp.querySelectorAll('.dialog-overlay-container');
+       overlayContainers.forEach((container) => {
+         const dialogName = container.querySelector('.dialog-name')?.textContent || '';
+         const dialogText = container.querySelector('.dialog-content div:last-child')?.textContent || '';
+         const replacement = document.createElement('div');
+         replacement.textContent = dialogName ? `${dialogName}：${dialogText}` : dialogText;
+         container.replaceWith(replacement);
+       });
+       
+       textSizer.textContent = temp.innerText || temp.textContent || '';
+    }
+
+    // 设置正文内容
+    function setLetterContent() {
+      
+      // 查找<examination>标签的位置
+      const examStart = fullInput.indexOf('<examination>');
+      
+      // 提取<examination>前面的内容作为正文
+      let content = '';
+      if (examStart !== -1) {
+        content = fullInput.substring(0, examStart).trim();
+      } else {
+        content = fullInput;
+      }
+      
+      // 先处理对话格式
+      content = parseDialogFormat(content);
+      
+      // 将换行符转换为HTML换行标签
+      content = content.replace(/\n/g, '<br>');
+      
+      const contentEl = document.querySelector('.letter-content');
+      contentEl.innerHTML = content;
+      // 生成下划线（只在非对话区域）
+      setTimeout(generateUnderlines, 10);
+    }
+
+    // 随机旋转图片
+    function randomRotateImage() {
+      const image = document.querySelector('.corner-image');
+      if (image) {
+        // 生成-30到+30度之间的随机角度
+        const randomAngle = (Math.random() - 0.5) * 60; // -30 到 +30 度
+        image.style.transform = `rotate(${randomAngle}deg)`;
+      }
+    }
+
+    // 心奈表情映射
+    const kokonaExpressions = {
+      正常: 'https://files.catbox.moe/2wxy0m.jpg',          // 正常
+      抿嘴笑: 'https://files.catbox.moe/ql0f90.jpg',           // 抿嘴笑
+      小张嘴: 'https://files.catbox.moe/3tpa0a.jpg',       // 小张嘴
+      闭眼高兴: 'https://files.catbox.moe/g6ux2z.jpg',           // 闭眼高兴
+      大张嘴: 'https://files.catbox.moe/m81bu4.jpg',        // 大张嘴
+      皱眉嘟嘴: 'https://files.catbox.moe/1avdt9.jpg',            // 皱眉嘟嘴
+      白眼: 'https://files.catbox.moe/anvb0b.jpg',         // 白眼
+      闭眼龇牙笑: 'https://files.catbox.moe/xx0b4q.jpg',           // 闭眼龇牙笑
+      张嘴皱眉: 'https://files.catbox.moe/p4gwbw.jpg',           // 张嘴皱眉
+      闭单眼嘟嘴: 'https://files.catbox.moe/ov2b1m.jpg',            // 闭单眼嘟嘴
+      皱眉小张嘴: 'https://files.catbox.moe/913bl2.jpg',        // 皱眉小张嘴
+      闭眼流汗: 'https://files.catbox.moe/vvz9gy.jpg',           // 闭眼流汗
+      睁眼哭: 'https://files.catbox.moe/cdvvlv.jpg',             // 睁眼哭
+      闭眼笑: 'https://files.catbox.moe/cnbh79.jpg'      // 闭眼笑
+    };
+
+    // 根据心奈评分更新图片
+    function updateImageByScore() {
+      const evalTexts = document.querySelectorAll('.eval-text');
+      const evalScores = document.querySelectorAll('.eval-score');
+      
+      // 检查彩蛋关键词（优先级高于评分）
+      const totalComment = evalTexts[6].textContent.trim(); // 总评内容
+      let imageUrl = '';
+      
+      // 彩蛋检查
+      if (totalComment.includes('18cm')) {
+        imageUrl = 'https://files.catbox.moe/xorjuj.png';
+      } else if (totalComment.includes('恋童癖')) {
+        imageUrl = 'https://files.catbox.moe/zuw6jy.png';
+      } else if (totalComment.includes('受精')) {
+        imageUrl = 'https://files.catbox.moe/k7d6wj.png';
+      } else if (totalComment.includes('呜齁')) {
+        imageUrl = 'https://files.catbox.moe/992qqj.png';
+      } else if (totalComment.includes('中出')) {
+        // 中出时随机选择两个图片中的一个
+        const creampieImages = [
+          'https://files.catbox.moe/mtbag0.png',
+          'https://files.catbox.moe/5ibwsw.png'
+        ];
+        const randomIndex = Math.floor(Math.random() * creampieImages.length);
+        imageUrl = creampieImages[randomIndex];
+      } else {
+        // 没有彩蛋关键词时，按评分选择图片
+        let totalScore = 0;
+        let validScores = 0;
+        
+        // 计算前6个评分的总和（不包括总评）
+        for (let i = 0; i < 6; i++) {
+          const scoreText = evalScores[i].textContent.trim();
+          const score = parseFloat(scoreText);
+          if (!isNaN(score)) {
+            totalScore += score;
+            validScores++;
+          }
+        }
+        
+        // 计算平均分
+        const averageScore = validScores > 0 ? totalScore / 6 : 0;
+        
+        // 根据平均分选择图片
+        if (averageScore < 40) {
+          // 小于40分时随机选择3个图片中的一个
+          const lowScoreImages = [
+            'https://files.catbox.moe/o7943s.png',
+            'https://files.catbox.moe/v3ubwf.png',
+            'https://files.catbox.moe/5sbof3.png'
+          ];
+          const randomIndex = Math.floor(Math.random() * lowScoreImages.length);
+          imageUrl = lowScoreImages[randomIndex];
+        } else if (averageScore < 60) {
+          imageUrl = 'https://files.catbox.moe/lu7f8j.png';
+        } else if (averageScore < 80) {
+          imageUrl = 'https://files.catbox.moe/biafs1.png';
+        } else {
+          imageUrl = 'https://files.catbox.moe/6f7389.png';
+        }
+      }
+      
+      // 更新图片
+      const image = document.querySelector('.corner-image');
+      if (image) {
+        image.src = imageUrl;
+      }
+    }
+
+    // 切换对话和思考显示
+    function toggleDialogThought(dialogBox) {
+      const container = dialogBox.closest('.dialog-overlay-container');
+      if (!container) return;
+      
+      const dialog = container.querySelector('.dialog-box');
+      const thought = container.querySelector('.thought-box.overlay');
+      
+      if (dialog && thought) {
+        if (thought.classList.contains('hidden')) {
+          // 显示思考，隐藏对话
+          dialog.style.display = 'none';
+          thought.classList.remove('hidden');
+        } else {
+          // 显示对话，隐藏思考
+          thought.classList.add('hidden');
+          dialog.style.display = 'flex';
+        }
+        
+        // 重新生成下划线
+        setTimeout(generateUnderlines, 10);
+      }
+    }
+
+    // 横线相关监听已移除
+    window.onload = function() {
+      parseExaminationData();
+      setLetterContent();
+      randomRotateImage();
+      
+      // 监听内容变化，重新生成下划线
+      const contentEl = document.querySelector('.letter-content');
+      const observer = new MutationObserver(() => {
+        setTimeout(generateUnderlines, 10);
+      });
+      observer.observe(contentEl, { 
+        childList: true, 
+        subtree: true, 
+        characterData: true 
+      });
+    };
+  </script>
+</body>
+</html>
+```

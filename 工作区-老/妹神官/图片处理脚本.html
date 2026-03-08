@@ -1,0 +1,1921 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图片压缩裁剪工具</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+
+        .upload-area {
+            border: 3px dashed #667eea;
+            border-radius: 15px;
+            padding: 60px 20px;
+            text-align: center;
+            background: #f8f9ff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 30px;
+        }
+
+        .upload-area:hover {
+            background: #f0f2ff;
+            border-color: #764ba2;
+        }
+
+        .upload-area.dragover {
+            background: #e8ebff;
+            border-color: #764ba2;
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+
+        .upload-text {
+            font-size: 18px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .upload-hint {
+            font-size: 14px;
+            color: #999;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        .preview-section {
+            display: none;
+            margin-top: 30px;
+        }
+
+        .preview-section.active {
+            display: block;
+        }
+
+        .preview-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .preview-box {
+            background: #f8f9ff;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .preview-box h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .preview-box img {
+            max-width: 100%;
+            max-height: 400px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .image-info {
+            margin-top: 15px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        button {
+            padding: 15px 40px;
+            font-size: 16px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #d0d0d0;
+        }
+
+        .btn-download {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+
+        .btn-download:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(17, 153, 142, 0.4);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 20px 0;
+            display: none;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .status-message {
+            text-align: center;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            display: none;
+        }
+
+        .status-message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status-message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .mode-switch {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .mode-btn {
+            padding: 10px 30px;
+            font-size: 14px;
+            border: 2px solid #667eea;
+            border-radius: 25px;
+            background: white;
+            color: #667eea;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .mode-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        /* 尺寸设置区域 */
+        .size-settings {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9ff;
+            border-radius: 10px;
+        }
+
+        .size-settings label {
+            font-size: 14px;
+            color: #666;
+            font-weight: bold;
+        }
+
+        .size-input-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .size-input {
+            width: 80px;
+            padding: 8px 12px;
+            font-size: 14px;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .size-input:focus {
+            outline: none;
+            border-color: #764ba2;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .size-separator {
+            font-size: 18px;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .size-reset-btn {
+            padding: 8px 15px;
+            font-size: 12px;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            background: white;
+            color: #667eea;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .size-reset-btn:hover {
+            background: #f0f2ff;
+            transform: translateY(-1px);
+        }
+
+        .batch-list {
+            display: none;
+            margin-top: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+            background: #f8f9ff;
+            border-radius: 10px;
+            padding: 15px;
+        }
+
+        .batch-list.active {
+            display: block;
+        }
+
+        .batch-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px;
+            margin: 5px 0;
+            background: white;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .batch-item-name {
+            flex: 1;
+            font-size: 14px;
+            color: #333;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .batch-item-status {
+            margin: 0 10px;
+            font-size: 12px;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-weight: bold;
+        }
+
+        .batch-item-status.pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .batch-item-status.processing {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .batch-item-status.success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .batch-item-status.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .batch-progress {
+            margin-top: 15px;
+            text-align: center;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .btn-batch {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .btn-batch:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(245, 87, 108, 0.4);
+        }
+
+        /* 标签页切换样式 */
+        .tab-container {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        .tab-btn {
+            padding: 12px 30px;
+            font-size: 16px;
+            border: 2px solid #667eea;
+            border-radius: 25px;
+            background: white;
+            color: #667eea;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .tab-btn:hover {
+            background: #f0f2ff;
+            transform: translateY(-2px);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #764ba2;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* RPG转换界面样式 */
+        .rpg-converter-upload-area {
+            border: 3px dashed #667eea;
+            border-radius: 15px;
+            padding: 60px 20px;
+            text-align: center;
+            background: #f8f9ff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 30px;
+        }
+
+        .rpg-converter-upload-area:hover {
+            background: #f0f2ff;
+            border-color: #764ba2;
+        }
+
+        .rpg-converter-upload-area.dragover {
+            background: #e8ebff;
+            border-color: #764ba2;
+            transform: scale(1.02);
+        }
+
+        .rpg-converter-file-list {
+            margin-top: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+            background: #f8f9ff;
+            border-radius: 10px;
+            padding: 15px;
+        }
+
+        .rpg-converter-file-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px;
+            margin: 5px 0;
+            background: white;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .rpg-converter-file-name {
+            flex: 1;
+            font-size: 14px;
+            color: #333;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .rpg-converter-file-status {
+            margin: 0 10px;
+            font-size: 12px;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-weight: bold;
+        }
+
+        .rpg-converter-file-status.pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .rpg-converter-file-status.processing {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .rpg-converter-file-status.success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .rpg-converter-file-status.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .rpg-converter-progress {
+            margin-top: 15px;
+            text-align: center;
+            font-size: 14px;
+            color: #666;
+        }
+
+        /* 手动裁剪模式样式 */
+        .manual-crop-container {
+            display: none;
+            margin-top: 30px;
+        }
+
+        .manual-crop-container.active {
+            display: block;
+        }
+
+        .manual-crop-viewport {
+            position: relative;
+            width: 100%;
+            min-height: 500px;
+            max-height: 85vh;
+            margin: 20px 0;
+            background: #e0e0e0;
+            background-image: 
+                linear-gradient(45deg, #d0d0d0 25%, transparent 25%),
+                linear-gradient(-45deg, #d0d0d0 25%, transparent 25%),
+                linear-gradient(45deg, transparent 75%, #d0d0d0 75%),
+                linear-gradient(-45deg, transparent 75%, #d0d0d0 75%);
+            background-size: 20px 20px;
+            background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+            border: 2px solid #667eea;
+            border-radius: 10px;
+            overflow: hidden;
+            cursor: default;
+        }
+
+        /* 图片容器 - 固定在中心，不能移动 */
+        .manual-crop-image-wrapper {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .manual-crop-image {
+            display: block;
+            max-width: none !important;
+            max-height: none !important;
+            width: auto;
+            height: auto;
+            user-select: none;
+            pointer-events: none;
+            object-fit: none;
+        }
+
+        /* 裁剪框 - 可移动和缩放 */
+        .manual-crop-cropbox {
+            position: absolute;
+            border: 3px solid #667eea;
+            border-radius: 5px;
+            box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.3), 0 0 20px rgba(102, 126, 234, 0.8);
+            pointer-events: auto;
+            z-index: 10;
+            box-sizing: border-box;
+            background: rgba(255, 255, 255, 0.1);
+            cursor: move;
+            min-width: 50px;
+            min-height: 50px;
+        }
+
+        .manual-crop-cropbox::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 20px;
+            height: 20px;
+            border: 2px solid #667eea;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.8);
+        }
+
+        /* 裁剪框四个角的缩放控制点 */
+        .manual-crop-resize-handle {
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            background: #667eea;
+            border: 2px solid white;
+            border-radius: 50%;
+            z-index: 11;
+            pointer-events: auto;
+        }
+
+        .manual-crop-resize-handle.nw { 
+            top: -8px; 
+            left: -8px; 
+            cursor: nwse-resize; 
+        }
+        .manual-crop-resize-handle.ne { 
+            top: -8px; 
+            right: -8px; 
+            cursor: nesw-resize; 
+        }
+        .manual-crop-resize-handle.sw { 
+            bottom: -8px; 
+            left: -8px; 
+            cursor: nesw-resize; 
+        }
+        .manual-crop-resize-handle.se { 
+            bottom: -8px; 
+            right: -8px; 
+            cursor: nwse-resize; 
+        }
+
+        .manual-crop-info {
+            text-align: center;
+            margin: 15px 0;
+            font-size: 14px;
+            color: #666;
+            padding: 10px;
+            background: #f8f9ff;
+            border-radius: 8px;
+        }
+
+        .manual-crop-controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        @media (max-width: 768px) {
+            .preview-container {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>图片处理工具</h1>
+        
+        <!-- 标签页切换按钮 -->
+        <div class="tab-container">
+            <button class="tab-btn active" id="tabImageCompress">🖼️ 图片压缩裁剪工具</button>
+            <button class="tab-btn" id="tabRpgConverter">RPG Maker 转换</button>
+        </div>
+
+        <!-- 图片压缩裁剪工具标签页 -->
+        <div class="tab-content active" id="contentImageCompress">
+            <p style="text-align: center; color: #666; margin-bottom: 30px;">
+                将图片压缩并裁剪为指定尺寸（先等比缩放，再居中裁剪）
+            </p>
+
+            <div class="mode-switch">
+                <button class="mode-btn active" id="singleModeBtn">单张处理</button>
+                <button class="mode-btn" id="batchModeBtn">批量处理</button>
+                <button class="mode-btn" id="manualCropModeBtn">手动裁剪</button>
+            </div>
+
+            <!-- 尺寸设置区域 -->
+            <div class="size-settings">
+                <label>目标尺寸：</label>
+                <div class="size-input-group">
+                    <input type="number" class="size-input" id="targetWidth" value="1024" min="1" max="10000" placeholder="宽度">
+                    <span class="size-separator">×</span>
+                    <input type="number" class="size-input" id="targetHeight" value="1024" min="1" max="10000" placeholder="高度">
+                </div>
+                <button class="size-reset-btn" id="sizeResetBtn">重置为1024×1024</button>
+            </div>
+
+            <div class="upload-area" id="uploadArea">
+                <div class="upload-icon">📁</div>
+                <div class="upload-text" id="uploadText">点击或拖拽图片到这里</div>
+                <div class="upload-hint" id="uploadHint">支持 JPG、PNG、WEBP 等格式</div>
+                <input type="file" id="fileInput" accept="image/*">
+            </div>
+
+            <div class="batch-list" id="batchList"></div>
+            <div class="batch-progress" id="batchProgress" style="display: none;"></div>
+
+            <div class="progress-bar" id="progressBar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+
+            <div class="status-message" id="statusMessage"></div>
+
+            <div class="preview-section" id="previewSection">
+                <div class="preview-container">
+                    <div class="preview-box">
+                        <h3>原始图片</h3>
+                        <img id="originalImage" alt="原始图片">
+                        <div class="image-info" id="originalInfo"></div>
+                    </div>
+                    <div class="preview-box">
+                        <h3>处理后的图片 (1024×1024)</h3>
+                        <img id="processedImage" alt="处理后的图片">
+                        <div class="image-info" id="processedInfo"></div>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn-download" id="downloadBtn">下载处理后的图片</button>
+                    <button class="btn-secondary" id="resetBtn">重新选择</button>
+                </div>
+            </div>
+
+            <div class="button-group" id="batchButtonGroup" style="display: none; margin-top: 20px;">
+                <button class="btn-batch" id="downloadZipBtn">下载压缩包 (ZIP)</button>
+                <button class="btn-secondary" id="batchResetBtn">重新选择</button>
+            </div>
+
+            <!-- 手动裁剪容器 -->
+            <div class="manual-crop-container" id="manualCropContainer">
+                <div class="manual-crop-info" id="manualCropInfo">请先选择图片</div>
+                
+                <!-- 裁剪视口 -->
+                <div class="manual-crop-viewport" id="manualCropViewport">
+                    <!-- 图片容器 - 固定在中心，不能移动 -->
+                    <div class="manual-crop-image-wrapper" id="manualCropImageWrapper">
+                        <img class="manual-crop-image" id="manualCropImage" alt="裁剪图片">
+                    </div>
+                    <!-- 裁剪框 - 可移动和缩放 -->
+                    <div class="manual-crop-cropbox" id="manualCropCropbox" style="display: none;">
+                        <div class="manual-crop-resize-handle nw"></div>
+                        <div class="manual-crop-resize-handle ne"></div>
+                        <div class="manual-crop-resize-handle sw"></div>
+                        <div class="manual-crop-resize-handle se"></div>
+                    </div>
+                </div>
+
+                <!-- 操作按钮 -->
+                <div class="manual-crop-controls" id="manualCropControls" style="display: none;">
+                    <button class="btn-primary" id="manualCropConfirmBtn">确认裁剪</button>
+                    <button class="btn-secondary" id="manualCropCancelBtn">取消</button>
+                    <button class="btn-primary" id="manualCropNextBtn" style="display: none;">确认并进入下一张</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- RPG Maker 转换标签页 -->
+        <div class="tab-content" id="contentRpgConverter">
+            <p style="text-align: center; color: #666; margin-bottom: 30px;">
+                批量将 RPG Maker 图片转换为 PNG 格式
+            </p>
+
+            <div class="rpg-converter-upload-area" id="rpgConverterUploadArea">
+                <div class="upload-icon">📁</div>
+                <div class="upload-text" id="rpgConverterUploadText">点击或拖拽RPG Maker图片到这里</div>
+                <div class="upload-hint" id="rpgConverterUploadHint">支持 .rpgmvp, .png, .png_, .jpg 等格式</div>
+                <input type="file" id="rpgConverterFileInput" multiple accept="image/*,.rpgmvp,.png_" style="display: none;">
+            </div>
+
+            <div class="rpg-converter-file-list" id="rpgConverterFileList"></div>
+            <div class="rpg-converter-progress" id="rpgConverterProgress" style="display: none;"></div>
+
+            <div class="progress-bar" id="rpgConverterProgressBar" style="display: none;">
+                <div class="progress-fill" id="rpgConverterProgressFill"></div>
+            </div>
+
+            <div class="status-message" id="rpgConverterStatusMessage"></div>
+
+            <div class="button-group" id="rpgConverterButtonGroup" style="margin-top: 20px;">
+                <button class="btn-primary" id="rpgConverterConvertBtn">开始转换</button>
+                <button class="btn-batch" id="rpgConverterDownloadBtn" style="display: none;">下载压缩包 (ZIP)</button>
+                <button class="btn-secondary" id="rpgConverterResetBtn">清空列表</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 标签页切换功能
+        const tabImageCompress = document.getElementById('tabImageCompress');
+        const tabRpgConverter = document.getElementById('tabRpgConverter');
+        const contentImageCompress = document.getElementById('contentImageCompress');
+        const contentRpgConverter = document.getElementById('contentRpgConverter');
+
+        function switchTab(tabName) {
+            // 移除所有活动状态
+            tabImageCompress.classList.remove('active');
+            tabRpgConverter.classList.remove('active');
+            contentImageCompress.classList.remove('active');
+            contentRpgConverter.classList.remove('active');
+
+            // 激活选中的标签
+            if (tabName === 'imageCompress') {
+                tabImageCompress.classList.add('active');
+                contentImageCompress.classList.add('active');
+            } else if (tabName === 'rpgConverter') {
+                tabRpgConverter.classList.add('active');
+                contentRpgConverter.classList.add('active');
+            }
+        }
+
+        tabImageCompress.addEventListener('click', () => switchTab('imageCompress'));
+        tabRpgConverter.addEventListener('click', () => switchTab('rpgConverter'));
+
+        // 图片压缩裁剪工具相关变量和元素
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const previewSection = document.getElementById('previewSection');
+        const originalImage = document.getElementById('originalImage');
+        const processedImage = document.getElementById('processedImage');
+        const originalInfo = document.getElementById('originalInfo');
+        const processedInfo = document.getElementById('processedInfo');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const progressBar = document.getElementById('progressBar');
+        const progressFill = document.getElementById('progressFill');
+        const statusMessage = document.getElementById('statusMessage');
+        const singleModeBtn = document.getElementById('singleModeBtn');
+        const batchModeBtn = document.getElementById('batchModeBtn');
+        const uploadText = document.getElementById('uploadText');
+        const uploadHint = document.getElementById('uploadHint');
+        const batchList = document.getElementById('batchList');
+        const batchProgress = document.getElementById('batchProgress');
+        const batchButtonGroup = document.getElementById('batchButtonGroup');
+        const downloadZipBtn = document.getElementById('downloadZipBtn');
+        const batchResetBtn = document.getElementById('batchResetBtn');
+
+        let processedImageDataUrl = null;
+        let isBatchMode = false;
+        let isManualCropMode = false;
+        let batchFiles = [];
+        let batchResults = [];
+
+        // RPG转换相关变量和元素
+        let rpgConverterFiles = [];
+        let rpgConverterResults = [];
+
+        // 手动裁剪模式相关变量和元素
+        const manualCropModeBtn = document.getElementById('manualCropModeBtn');
+        const manualCropContainer = document.getElementById('manualCropContainer');
+        const manualCropViewport = document.getElementById('manualCropViewport');
+        const manualCropImageWrapper = document.getElementById('manualCropImageWrapper');
+        const manualCropImage = document.getElementById('manualCropImage');
+        const manualCropCropbox = document.getElementById('manualCropCropbox');
+        const manualCropInfo = document.getElementById('manualCropInfo');
+        const manualCropControls = document.getElementById('manualCropControls');
+        const manualCropConfirmBtn = document.getElementById('manualCropConfirmBtn');
+        const manualCropCancelBtn = document.getElementById('manualCropCancelBtn');
+        const manualCropNextBtn = document.getElementById('manualCropNextBtn');
+
+        let manualCropState = {
+            currentImage: null,
+            currentImageData: null,
+            scaledImageWidth: 0,
+            scaledImageHeight: 0,
+            targetWidth: 1024,
+            targetHeight: 1024,
+            cropboxX: 0,
+            cropboxY: 0,
+            cropboxWidth: 0,
+            cropboxHeight: 0,
+            isDragging: false,
+            isResizing: false,
+            dragStartX: 0,
+            dragStartY: 0,
+            resizeHandle: null,
+            resizeStartX: 0,
+            resizeStartY: 0,
+            resizeStartWidth: 0,
+            resizeStartHeight: 0,
+            batchFiles: [],
+            currentBatchIndex: -1,
+            batchResults: []
+        };
+
+        // 模式切换
+        singleModeBtn.addEventListener('click', () => {
+            switchMode('single');
+        });
+
+        batchModeBtn.addEventListener('click', () => {
+            switchMode('batch');
+        });
+
+        manualCropModeBtn.addEventListener('click', () => {
+            switchMode('manualCrop');
+        });
+
+        function switchMode(mode) {
+            isBatchMode = (mode === 'batch');
+            isManualCropMode = (mode === 'manualCrop');
+            
+            // 重置所有按钮状态
+            singleModeBtn.classList.remove('active');
+            batchModeBtn.classList.remove('active');
+            manualCropModeBtn.classList.remove('active');
+            
+            // 隐藏所有容器
+            previewSection.classList.remove('active');
+            batchList.classList.remove('active');
+            batchButtonGroup.style.display = 'none';
+            manualCropContainer.classList.remove('active');
+            
+            if (mode === 'batch') {
+                batchModeBtn.classList.add('active');
+                fileInput.setAttribute('multiple', 'multiple');
+                uploadText.textContent = '点击或拖拽多张图片到这里';
+                uploadHint.textContent = '支持同时选择多张图片，处理完成后将打包为ZIP';
+                batchList.classList.add('active');
+            } else if (mode === 'manualCrop') {
+                manualCropModeBtn.classList.add('active');
+                fileInput.setAttribute('multiple', 'multiple');
+                uploadText.textContent = '点击或拖拽图片到这里（支持批量）';
+                uploadHint.textContent = '支持 JPG、PNG、WEBP 等格式，可批量裁剪';
+                manualCropContainer.classList.add('active');
+                resetManualCrop();
+            } else {
+                singleModeBtn.classList.add('active');
+                fileInput.removeAttribute('multiple');
+                uploadText.textContent = '点击或拖拽图片到这里';
+                uploadHint.textContent = '支持 JPG、PNG、WEBP 等格式';
+            }
+            resetBatch();
+        }
+
+        // 点击上传区域
+        uploadArea.addEventListener('click', () => {
+            fileInput.click();
+        });
+
+        // 文件选择
+        fileInput.addEventListener('change', (e) => {
+            if (isManualCropMode) {
+                const files = Array.from(e.target.files);
+                if (files.length > 0) {
+                    initManualCrop(files);
+                }
+            } else if (isBatchMode) {
+                const files = Array.from(e.target.files);
+                if (files.length > 0) {
+                    processBatchImages(files);
+                }
+            } else {
+                const file = e.target.files[0];
+                if (file) {
+                    processImage(file);
+                }
+            }
+        });
+
+        // 尺寸输入框和重置按钮
+        const targetWidthInput = document.getElementById('targetWidth');
+        const targetHeightInput = document.getElementById('targetHeight');
+        const sizeResetBtn = document.getElementById('sizeResetBtn');
+        const processedImageTitle = document.querySelector('#previewSection .preview-box:last-child h3');
+
+        // 更新预览标题
+        function updatePreviewTitle() {
+            const width = parseInt(targetWidthInput.value) || 1024;
+            const height = parseInt(targetHeightInput.value) || 1024;
+            if (processedImageTitle) {
+                processedImageTitle.textContent = `处理后的图片 (${width}×${height})`;
+            }
+        }
+
+        // 监听尺寸输入变化
+        targetWidthInput.addEventListener('input', updatePreviewTitle);
+        targetHeightInput.addEventListener('input', updatePreviewTitle);
+
+        // 重置按钮事件
+        sizeResetBtn.addEventListener('click', () => {
+            targetWidthInput.value = 1024;
+            targetHeightInput.value = 1024;
+            updatePreviewTitle();
+        });
+
+        // 初始化预览标题
+        updatePreviewTitle();
+
+        // 拖拽上传
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const files = Array.from(e.dataTransfer.files).filter(f => f.type.startsWith('image/'));
+            
+            if (files.length === 0) {
+                showStatus('请选择有效的图片文件！', 'error');
+                return;
+            }
+
+            if (isBatchMode) {
+                processBatchImages(files);
+            } else {
+                if (files.length > 0) {
+                    processImage(files[0]);
+                }
+            }
+        });
+
+        // 处理图片
+        function processImage(file) {
+            showProgress(0);
+            showStatus('正在处理图片...', 'success');
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    showProgress(30);
+                    
+                    // 显示原始图片信息
+                    originalImage.src = e.target.result;
+                    originalInfo.textContent = `尺寸: ${img.width} × ${img.height} 像素 | 大小: ${formatFileSize(file.size)}`;
+
+                    showProgress(50);
+
+                    // 获取目标尺寸
+                    const targetWidth = parseInt(document.getElementById('targetWidth').value) || 1024;
+                    const targetHeight = parseInt(document.getElementById('targetHeight').value) || 1024;
+
+                    // 处理图片
+                    const processed = resizeAndCropToTargetSize(img, targetWidth, targetHeight);
+                    
+                    showProgress(80);
+                    
+                    // 显示处理后的图片
+                    processedImage.src = processed;
+                    processedInfo.textContent = `尺寸: ${targetWidth} × ${targetHeight} 像素`;
+                    
+                    processedImageDataUrl = processed;
+                    
+                    showProgress(100);
+                    showStatus('图片处理完成！', 'success');
+                    previewSection.classList.add('active');
+                    
+                    setTimeout(() => {
+                        hideProgress();
+                    }, 500);
+                };
+                img.onerror = () => {
+                    showStatus('图片加载失败，请检查文件格式！', 'error');
+                    hideProgress();
+                };
+                img.src = e.target.result;
+            };
+            reader.onerror = () => {
+                showStatus('文件读取失败！', 'error');
+                hideProgress();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // 压缩并裁剪到指定尺寸
+        function resizeAndCropToTargetSize(img, targetWidth, targetHeight) {
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            
+            // 设置目标尺寸
+            canvas.width = targetWidth;
+            canvas.height = targetHeight;
+
+            // 计算缩放比例，让较长的一边先达到目标尺寸
+            // 如果宽度先到达目标，则高度会被裁剪；如果高度先到达目标，则宽度会被裁剪
+            const scaleWidth = targetWidth / img.width;
+            const scaleHeight = targetHeight / img.height;
+            const scale = Math.max(scaleWidth, scaleHeight);
+            
+            const scaledWidth = img.width * scale;
+            const scaledHeight = img.height * scale;
+
+            // 创建临时canvas进行缩放
+            const tempCanvas = document.createElement('canvas');
+            const tempCtx = tempCanvas.getContext('2d');
+            tempCanvas.width = scaledWidth;
+            tempCanvas.height = scaledHeight;
+            tempCtx.drawImage(img, 0, 0, scaledWidth, scaledHeight);
+
+            // 计算裁剪位置（居中裁剪）
+            // 如果宽度先到达目标，则裁剪上下（高度）
+            // 如果高度先到达目标，则裁剪左右（宽度）
+            const sourceX = Math.max(0, (scaledWidth - targetWidth) / 2);
+            const sourceY = Math.max(0, (scaledHeight - targetHeight) / 2);
+            
+            // 裁剪尺寸就是目标尺寸
+            const cropWidth = Math.min(targetWidth, scaledWidth);
+            const cropHeight = Math.min(targetHeight, scaledHeight);
+
+            // 先填充白色背景（处理小于目标尺寸的情况）
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, targetWidth, targetHeight);
+
+            // 绘制到目标canvas（居中显示）
+            // 如果缩放后尺寸小于目标尺寸，居中放置
+            const destX = (targetWidth - cropWidth) / 2;
+            const destY = (targetHeight - cropHeight) / 2;
+            
+            ctx.drawImage(
+                tempCanvas,
+                sourceX, sourceY, cropWidth, cropHeight,  // 源图像区域
+                destX, destY, cropWidth, cropHeight       // 目标canvas区域（居中）
+            );
+
+            return canvas.toDataURL('image/jpeg', 0.92);
+        }
+
+        // 下载图片
+        downloadBtn.addEventListener('click', () => {
+            if (processedImageDataUrl) {
+                const link = document.createElement('a');
+                link.download = `processed_1024x1024_${Date.now()}.jpg`;
+                link.href = processedImageDataUrl;
+                link.click();
+                showStatus('图片下载已开始！', 'success');
+            }
+        });
+
+        // 重置
+        resetBtn.addEventListener('click', () => {
+            fileInput.value = '';
+            previewSection.classList.remove('active');
+            processedImageDataUrl = null;
+            hideStatus();
+        });
+
+        batchResetBtn.addEventListener('click', () => {
+            resetBatch();
+        });
+
+        // 批量处理图片
+        async function processBatchImages(files) {
+            batchFiles = files;
+            batchResults = [];
+            batchList.innerHTML = '';
+            batchButtonGroup.style.display = 'none';
+            batchProgress.style.display = 'block';
+
+            // 创建文件列表
+            files.forEach((file, index) => {
+                const item = document.createElement('div');
+                item.className = 'batch-item';
+                item.id = `batch-item-${index}`;
+                item.innerHTML = `
+                    <div class="batch-item-name">${file.name}</div>
+                    <div class="batch-item-status pending" id="status-${index}">等待中</div>
+                `;
+                batchList.appendChild(item);
+            });
+
+            showStatus(`开始处理 ${files.length} 张图片...`, 'success');
+            showProgress(0);
+
+            // 逐个处理图片
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                const statusEl = document.getElementById(`status-${i}`);
+                statusEl.textContent = '处理中...';
+                statusEl.className = 'batch-item-status processing';
+
+                try {
+                    const processed = await processImageFile(file);
+                    batchResults.push({
+                        name: file.name.replace(/\.[^/.]+$/, '') + '_1024x1024.jpg',
+                        data: processed
+                    });
+
+                    statusEl.textContent = '完成';
+                    statusEl.className = 'batch-item-status success';
+                } catch (error) {
+                    statusEl.textContent = '失败';
+                    statusEl.className = 'batch-item-status error';
+                    console.error(`处理 ${file.name} 失败:`, error);
+                }
+
+                const progress = Math.round(((i + 1) / files.length) * 100);
+                showProgress(progress);
+                batchProgress.textContent = `处理进度: ${i + 1} / ${files.length}`;
+            }
+
+            showProgress(100);
+            batchProgress.textContent = `全部完成！共处理 ${batchResults.length} 张图片`;
+            showStatus(`批量处理完成！共成功处理 ${batchResults.length} 张图片`, 'success');
+            batchButtonGroup.style.display = 'flex';
+
+            setTimeout(() => {
+                hideProgress();
+            }, 1000);
+        }
+
+        // 处理单个图片文件（返回Promise）
+        function processImageFile(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        try {
+                            // 获取目标尺寸
+                            const targetWidth = parseInt(document.getElementById('targetWidth').value) || 1024;
+                            const targetHeight = parseInt(document.getElementById('targetHeight').value) || 1024;
+                            const processed = resizeAndCropToTargetSize(img, targetWidth, targetHeight);
+                            resolve(processed);
+                        } catch (error) {
+                            reject(error);
+                        }
+                    };
+                    img.onerror = () => reject(new Error('图片加载失败'));
+                    img.src = e.target.result;
+                };
+                reader.onerror = () => reject(new Error('文件读取失败'));
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // 下载ZIP压缩包
+        downloadZipBtn.addEventListener('click', async () => {
+            if (batchResults.length === 0) {
+                showStatus('没有可下载的图片！', 'error');
+                return;
+            }
+
+            showStatus('正在创建压缩包...', 'success');
+            downloadZipBtn.disabled = true;
+            downloadZipBtn.textContent = '打包中...';
+
+            try {
+                const zip = new JSZip();
+
+                // 将base64转换为blob并添加到zip
+                for (const result of batchResults) {
+                    // 从data URL提取base64数据
+                    const base64Data = result.data.split(',')[1];
+                    zip.file(result.name, base64Data, { base64: true });
+                }
+
+                // 生成ZIP文件
+                const zipBlob = await zip.generateAsync({ type: 'blob' });
+                
+                // 下载
+                const link = document.createElement('a');
+                link.download = `processed_images_${Date.now()}.zip`;
+                link.href = URL.createObjectURL(zipBlob);
+                link.click();
+                URL.revokeObjectURL(link.href);
+
+                showStatus('压缩包下载已开始！', 'success');
+            } catch (error) {
+                console.error('创建压缩包失败:', error);
+                showStatus('创建压缩包失败，请重试！', 'error');
+            } finally {
+                downloadZipBtn.disabled = false;
+                downloadZipBtn.textContent = '下载压缩包 (ZIP)';
+            }
+        });
+
+        // 重置批量处理
+        function resetBatch() {
+            fileInput.value = '';
+            batchFiles = [];
+            batchResults = [];
+            batchList.innerHTML = '';
+            batchProgress.style.display = 'none';
+            batchButtonGroup.style.display = 'none';
+            hideStatus();
+        }
+
+        // 工具函数
+        function showProgress(percent) {
+            progressBar.style.display = 'block';
+            progressFill.style.width = percent + '%';
+        }
+
+        function hideProgress() {
+            setTimeout(() => {
+                progressBar.style.display = 'none';
+                progressFill.style.width = '0%';
+            }, 500);
+        }
+
+        function showStatus(message, type) {
+            statusMessage.textContent = message;
+            statusMessage.className = `status-message ${type}`;
+            statusMessage.style.display = 'block';
+        }
+
+        function hideStatus() {
+            statusMessage.style.display = 'none';
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
+        }
+
+        // ========== RPG Maker 转换功能 ==========
+        const rpgConverterUploadArea = document.getElementById('rpgConverterUploadArea');
+        const rpgConverterFileInput = document.getElementById('rpgConverterFileInput');
+        const rpgConverterFileList = document.getElementById('rpgConverterFileList');
+        const rpgConverterProgress = document.getElementById('rpgConverterProgress');
+        const rpgConverterProgressBar = document.getElementById('rpgConverterProgressBar');
+        const rpgConverterProgressFill = document.getElementById('rpgConverterProgressFill');
+        const rpgConverterStatusMessage = document.getElementById('rpgConverterStatusMessage');
+        const rpgConverterConvertBtn = document.getElementById('rpgConverterConvertBtn');
+        const rpgConverterDownloadBtn = document.getElementById('rpgConverterDownloadBtn');
+        const rpgConverterResetBtn = document.getElementById('rpgConverterResetBtn');
+
+        // 点击上传区域
+        rpgConverterUploadArea.addEventListener('click', () => {
+            rpgConverterFileInput.click();
+        });
+
+        // 文件选择
+        rpgConverterFileInput.addEventListener('change', (e) => {
+            const files = Array.from(e.target.files);
+            if (files.length > 0) {
+                addRpgConverterFiles(files);
+            }
+        });
+
+        // 拖拽上传
+        rpgConverterUploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            rpgConverterUploadArea.classList.add('dragover');
+        });
+
+        rpgConverterUploadArea.addEventListener('dragleave', () => {
+            rpgConverterUploadArea.classList.remove('dragover');
+        });
+
+            rpgConverterUploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            rpgConverterUploadArea.classList.remove('dragover');
+            const files = Array.from(e.dataTransfer.files).filter(f => 
+                f.type.startsWith('image/') || 
+                f.name.toLowerCase().endsWith('.rpgmvp') || 
+                f.name.toLowerCase().endsWith('.png_')
+            );
+            
+            if (files.length === 0) {
+                showRpgConverterStatus('请选择有效的图片文件！', 'error');
+                return;
+            }
+
+            addRpgConverterFiles(files);
+        });
+
+        // 添加文件到列表
+        function addRpgConverterFiles(files) {
+            files.forEach(file => {
+                // 检查是否已存在
+                if (rpgConverterFiles.find(f => f.name === file.name && f.size === file.size)) {
+                    return;
+                }
+                rpgConverterFiles.push(file);
+                addRpgConverterFileItem(file, rpgConverterFiles.length - 1);
+            });
+            showRpgConverterStatus(`已添加 ${files.length} 个文件`, 'success');
+        }
+
+        // 添加文件项到列表
+        function addRpgConverterFileItem(file, index) {
+            const item = document.createElement('div');
+            item.className = 'rpg-converter-file-item';
+            item.id = `rpg-converter-file-${index}`;
+            item.innerHTML = `
+                <div class="rpg-converter-file-name">${file.name}</div>
+                <div class="rpg-converter-file-status pending" id="rpg-converter-status-${index}">等待中</div>
+            `;
+            rpgConverterFileList.appendChild(item);
+        }
+
+        // 绑定开始转换按钮事件
+        rpgConverterConvertBtn.addEventListener('click', () => {
+            processRpgConverterFiles();
+        });
+
+        // 处理RPG图片转换
+        async function processRpgConverterFiles() {
+            if (rpgConverterFiles.length === 0) {
+                showRpgConverterStatus('请先添加文件！', 'error');
+                return;
+            }
+
+            rpgConverterConvertBtn.disabled = true;
+            rpgConverterConvertBtn.textContent = '转换中...';
+            rpgConverterProgress.style.display = 'block';
+            rpgConverterProgressBar.style.display = 'block';
+            rpgConverterResults = [];
+
+            for (let i = 0; i < rpgConverterFiles.length; i++) {
+                const file = rpgConverterFiles[i];
+                const statusEl = document.getElementById(`rpg-converter-status-${i}`);
+                
+                if (statusEl) {
+                    statusEl.textContent = '处理中...';
+                    statusEl.className = 'rpg-converter-file-status processing';
+                }
+
+                try {
+                    const pngData = await convertRpgImageToPng(file);
+                    rpgConverterResults.push({
+                        name: file.name.replace(/\.[^/.]+$/, '') + '.png',
+                        data: pngData
+                    });
+
+                    if (statusEl) {
+                        statusEl.textContent = '完成';
+                        statusEl.className = 'rpg-converter-file-status success';
+                    }
+                } catch (error) {
+                    console.error(`处理 ${file.name} 失败:`, error);
+                    if (statusEl) {
+                        statusEl.textContent = '失败';
+                        statusEl.className = 'rpg-converter-file-status error';
+                    }
+                }
+
+                const progress = Math.round(((i + 1) / rpgConverterFiles.length) * 100);
+                showRpgConverterProgress(progress);
+                rpgConverterProgress.textContent = `处理进度: ${i + 1} / ${rpgConverterFiles.length}`;
+            }
+
+            showRpgConverterProgress(100);
+            rpgConverterProgress.textContent = `全部完成！共处理 ${rpgConverterResults.length} 张图片`;
+            showRpgConverterStatus(`批量处理完成！共成功处理 ${rpgConverterResults.length} 张图片`, 'success');
+            rpgConverterConvertBtn.disabled = false;
+            rpgConverterConvertBtn.textContent = '开始转换';
+            rpgConverterDownloadBtn.style.display = 'block';
+
+            setTimeout(() => {
+                hideRpgConverterProgress();
+            }, 1000);
+        }
+
+        // 转换RPG图片为PNG
+        function convertRpgImageToPng(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        canvas.width = img.width;
+                        canvas.height = img.height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0);
+                        
+                        // 转换为PNG格式的Data URL
+                        const pngDataUrl = canvas.toDataURL('image/png');
+                        resolve(pngDataUrl);
+                    };
+                    img.onerror = () => reject(new Error('图片加载失败'));
+                    img.src = e.target.result;
+                };
+                reader.onerror = () => reject(new Error('文件读取失败'));
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // 下载ZIP压缩包
+        rpgConverterDownloadBtn.addEventListener('click', async () => {
+            if (rpgConverterResults.length === 0) {
+                showRpgConverterStatus('没有可下载的图片！', 'error');
+                return;
+            }
+
+            if (typeof JSZip === 'undefined') {
+                showRpgConverterStatus('JSZip库未加载，无法创建压缩包！', 'error');
+                return;
+            }
+
+            showRpgConverterStatus('正在创建压缩包...', 'success');
+            rpgConverterDownloadBtn.disabled = true;
+            rpgConverterDownloadBtn.textContent = '打包中...';
+
+            try {
+                const zip = new JSZip();
+
+                for (const result of rpgConverterResults) {
+                    // 从data URL提取base64数据
+                    const base64Data = result.data.split(',')[1];
+                    zip.file(result.name, base64Data, { base64: true });
+                }
+
+                // 生成ZIP文件
+                const zipBlob = await zip.generateAsync({ type: 'blob' });
+                
+                // 下载
+                const link = document.createElement('a');
+                link.download = `rpg_converted_images_${Date.now()}.zip`;
+                link.href = URL.createObjectURL(zipBlob);
+                link.click();
+                URL.revokeObjectURL(link.href);
+
+                showRpgConverterStatus('压缩包下载已开始！', 'success');
+            } catch (error) {
+                console.error('创建压缩包失败:', error);
+                showRpgConverterStatus('创建压缩包失败，请重试！', 'error');
+            } finally {
+                rpgConverterDownloadBtn.disabled = false;
+                rpgConverterDownloadBtn.textContent = '下载压缩包 (ZIP)';
+            }
+        });
+
+        // 重置RPG转换
+        rpgConverterResetBtn.addEventListener('click', () => {
+            rpgConverterFileInput.value = '';
+            rpgConverterFiles = [];
+            rpgConverterResults = [];
+            rpgConverterFileList.innerHTML = '';
+            rpgConverterProgress.style.display = 'none';
+            rpgConverterProgressBar.style.display = 'none';
+            rpgConverterDownloadBtn.style.display = 'none';
+            hideRpgConverterStatus();
+        });
+
+        // RPG转换工具函数
+        function showRpgConverterProgress(percent) {
+            rpgConverterProgressBar.style.display = 'block';
+            rpgConverterProgressFill.style.width = percent + '%';
+        }
+
+        function hideRpgConverterProgress() {
+            setTimeout(() => {
+                rpgConverterProgressBar.style.display = 'none';
+                rpgConverterProgressFill.style.width = '0%';
+            }, 500);
+        }
+
+        function showRpgConverterStatus(message, type) {
+            rpgConverterStatusMessage.textContent = message;
+            rpgConverterStatusMessage.className = `status-message ${type}`;
+            rpgConverterStatusMessage.style.display = 'block';
+        }
+
+        function hideRpgConverterStatus() {
+            rpgConverterStatusMessage.style.display = 'none';
+        }
+
+        // ========== 手动裁剪模式核心逻辑 ==========
+        
+        // 初始化手动裁剪
+        function initManualCrop(files) {
+            manualCropState.batchFiles = files;
+            manualCropState.currentBatchIndex = 0;
+            manualCropState.batchResults = [];
+            
+            // 获取目标尺寸
+            manualCropState.targetWidth = parseInt(targetWidthInput.value) || 1024;
+            manualCropState.targetHeight = parseInt(targetHeightInput.value) || 1024;
+            
+            // 加载第一张图片
+            loadManualCropImage(files[0], 0);
+        }
+
+        // 加载图片到手动裁剪
+        function loadManualCropImage(file, index) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    manualCropState.currentImage = img;
+                    manualCropState.currentImageData = e.target.result;
+                    
+                    // 自动适配图片尺寸
+                    autoFitImageForCrop(img);
+                    
+                    // 初始化裁剪框
+                    initCropbox();
+                    
+                    // 更新信息显示
+                    const total = manualCropState.batchFiles.length;
+                    if (total > 1) {
+                        manualCropInfo.textContent = `第 ${index + 1} / ${total} 张 | 目标尺寸: ${manualCropState.targetWidth} × ${manualCropState.targetHeight}`;
+                        manualCropNextBtn.style.display = 'block';
+                    } else {
+                        manualCropInfo.textContent = `目标尺寸: ${manualCropState.targetWidth} × ${manualCropState.targetHeight}`;
+                        manualCropNextBtn.style.display = 'none';
+                    }
+                    
+                    manualCropControls.style.display = 'flex';
+                };
+                img.onerror = () => {
+                    showStatus('图片加载失败！', 'error');
+                };
+                img.src = e.target.result;
+            };
+            reader.onerror = () => {
+                showStatus('文件读取失败！', 'error');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // 图片自动适配规则（核心算法）
+        function autoFitImageForCrop(img) {
+            const imgWidth = img.width;
+            const imgHeight = img.height;
+            const targetWidth = manualCropState.targetWidth;
+            const targetHeight = manualCropState.targetHeight;
+            
+            // 计算原图长边/短边
+            const imgLongSide = Math.max(imgWidth, imgHeight);
+            const imgShortSide = Math.min(imgWidth, imgHeight);
+            const imgAspectRatio = imgLongSide / imgShortSide;
+            
+            // 计算目标尺寸长边/短边
+            const targetLongSide = Math.max(targetWidth, targetHeight);
+            const targetShortSide = Math.min(targetWidth, targetHeight);
+            const targetAspectRatio = targetLongSide / targetShortSide;
+            
+            // 判断原图哪一边与目标尺寸对应边更接近
+            // 计算宽度比例和高度比例的差异
+            const widthRatioDiff = Math.abs((imgWidth / targetWidth) - (imgHeight / targetHeight));
+            const heightRatioDiff = Math.abs((imgHeight / targetHeight) - (imgWidth / targetWidth));
+            
+            let scale;
+            if (imgWidth >= imgHeight) {
+                // 原图是横向或正方形
+                if (widthRatioDiff <= heightRatioDiff) {
+                    // 宽度更接近，以宽度为基准缩放
+                    scale = targetWidth / imgWidth;
+                } else {
+                    // 高度更接近，以高度为基准缩放
+                    scale = targetHeight / imgHeight;
+                }
+            } else {
+                // 原图是纵向
+                if (heightRatioDiff <= widthRatioDiff) {
+                    // 高度更接近，以高度为基准缩放
+                    scale = targetHeight / imgHeight;
+                } else {
+                    // 宽度更接近，以宽度为基准缩放
+                    scale = targetWidth / imgWidth;
+                }
+            }
+            
+            // 计算缩放后的尺寸
+            manualCropState.scaledImageWidth = imgWidth * scale;
+            manualCropState.scaledImageHeight = imgHeight * scale;
+            
+            // 设置图片尺寸
+            manualCropImage.src = img.src;
+            manualCropImage.width = manualCropState.scaledImageWidth;
+            manualCropImage.height = manualCropState.scaledImageHeight;
+        }
+
+        // 初始化裁剪框
+        function initCropbox() {
+            const viewportRect = manualCropViewport.getBoundingClientRect();
+            const viewportWidth = viewportRect.width;
+            const viewportHeight = viewportRect.height;
+            
+            // 裁剪框初始尺寸为目标尺寸（按视口比例缩放）
+            const viewportScale = Math.min(
+                viewportWidth / manualCropState.scaledImageWidth,
+                viewportHeight / manualCropState.scaledImageHeight
+            );
+            
+            const cropboxWidth = manualCropState.targetWidth * viewportScale;
+            const cropboxHeight = manualCropState.targetHeight * viewportScale;
+            
+            // 裁剪框居中
+            const cropboxX = (viewportWidth - cropboxWidth) / 2;
+            const cropboxY = (viewportHeight - cropboxHeight) / 2;
+            
+            manualCropState.cropboxX = cropboxX;
+            manualCropState.cropboxY = cropboxY;
+            manualCropState.cropboxWidth = cropboxWidth;
+            manualCropState.cropboxHeight = cropboxHeight;
+            
+            updateCropboxPosition();
+            manualCropCropbox.style.display = 'block';
+        }
+
+        // 更新裁剪框位置
+        function updateCropboxPosition() {
+            manualCropCropbox.style.left = manualCropState.cropboxX + 'px';
+            manualCropCropbox.style.top = manualCropState.cropboxY + 'px';
+            manualCropCropbox.style.width = manualCropState.cropboxWidth + 'px';
+            manualCropCropbox.style.height = manualCropState.cropboxHeight + 'px';
+        }
+
+        // 裁剪框移动和缩放事件处理
+        manualCropCropbox.addEventListener('mousedown', (e) => {
+            if (e.target === manualCropCropbox || e.target.classList.contains('manual-crop-resize-handle')) {
+                e.preventDefault();
+                e.stopPropagation();
+                
+                if (e.target.classList.contains('manual-crop-resize-handle')) {
+                    // 开始缩放
+                    manualCropState.isResizing = true;
+                    manualCropState.resizeHandle = e.target.className.split(' ').find(c => ['nw', 'ne', 'sw', 'se'].includes(c));
+                    manualCropState.resizeStartX = e.clientX;
+                    manualCropState.resizeStartY = e.clientY;
+                    manualCropState.resizeStartWidth = manualCropState.cropboxWidth;
+                    manualCropState.resizeStartHeight = manualCropState.cropboxHeight;
+                    
+                    // 计算鼠标在裁剪框中的相对位置（用于缩放基点）
+                    const cropboxRect = manualCropCropbox.getBoundingClientRect();
+                    manualCropState.resizeMouseX = e.clientX - cropboxRect.left;
+                    manualCropState.resizeMouseY = e.clientY - cropboxRect.top;
+                } else {
+                    // 开始移动
+                    manualCropState.isDragging = true;
+                    manualCropState.dragStartX = e.clientX - manualCropState.cropboxX;
+                    manualCropState.dragStartY = e.clientY - manualCropState.cropboxY;
+                }
+            }
+        });
+
+        document.addEventListener('mousemove', (e) => {
+            if (manualCropState.isDragging) {
+                // 移动裁剪框
+                const viewportRect = manualCropViewport.getBoundingClientRect();
+                let newX = e.clientX - viewportRect.left - manualCropState.dragStartX;
+                let newY = e.clientY - viewportRect.top - manualCropState.dragStartY;
+                
+                // 限制在视口内
+                newX = Math.max(0, Math.min(newX, viewportRect.width - manualCropState.cropboxWidth));
+                newY = Math.max(0, Math.min(newY, viewportRect.height - manualCropState.cropboxHeight));
+                
+                manualCropState.cropboxX = newX;
+                manualCropState.cropboxY = newY;
+                updateCropboxPosition();
+            } else if (manualCropState.isResizing) {
+                // 缩放裁剪框（以鼠标位置为基点）
+                const viewportRect = manualCropViewport.getBoundingClientRect();
+                const mouseX = e.clientX - viewportRect.left;
+                const mouseY = e.clientY - viewportRect.top;
+                
+                const deltaX = e.clientX - manualCropState.resizeStartX;
+                const deltaY = e.clientY - manualCropState.resizeStartY;
+                
+                const handle = manualCropState.resizeHandle;
+                let newWidth = manualCropState.resizeStartWidth;
+                let newHeight = manualCropState.resizeStartHeight;
+                let newX = manualCropState.cropboxX;
+                let newY = manualCropState.cropboxY;
+                
+                // 计算缩放比例（以鼠标位置为基点）
+                const mouseRelX = manualCropState.resizeMouseX / manualCropState.resizeStartWidth;
+                const mouseRelY = manualCropState.resizeMouseY / manualCropState.resizeStartHeight;
+                
+                if (handle === 'se') {
+                    // 右下角
+                    newWidth = Math.max(50, manualCropState.resizeStartWidth + deltaX);
+                    newHeight = Math.max(50, manualCropState.resizeStartHeight + deltaY);
+                } else if (handle === 'sw') {
+                    // 左下角
+                    newWidth = Math.max(50, manualCropState.resizeStartWidth - deltaX);
+                    newHeight = Math.max(50, manualCropState.resizeStartHeight + deltaY);
+                    newX = manualCropState.cropboxX + (manualCropState.resizeStartWidth - newWidth);
+                } else if (handle === 'ne') {
+                    // 右上角
+                    newWidth = Math.max(50, manualCropState.resizeStartWidth + deltaX);
+                    newHeight = Math.max(50, manualCropState.resizeStartHeight - deltaY);
+                    newY = manualCropState.cropboxY + (manualCropState.resizeStartHeight - newHeight);
+                } else if (handle === 'nw') {
+                    // 左上角
+                    newWidth = Math.max(50, manualCropState.resizeStartWidth - deltaX);
+                    newHeight = Math.max(50, manualCropState.resizeStartHeight - deltaY);
+                    newX = manualCropState.cropboxX + (manualCropState.resizeStartWidth - newWidth);
+                    newY = manualCropState.cropboxY + (manualCropState.resizeStartHeight - newHeight);
+                }
+                
+                // 限制在视口内
+                const viewportRect2 = manualCropViewport.getBoundingClientRect();
+                if (newX < 0) {
+                    newWidth += newX;
+                    newX = 0;
+                }
+                if (newY < 0) {
+                    newHeight += newY;
+                    newY = 0;
+                }
+                if (newX + newWidth > viewportRect2.width) {
+                    newWidth = viewportRect2.width - newX;
+                }
+                if (newY + newHeight > viewportRect2.height) {
+                    newHeight = viewportRect2.height - newY;
+                }
+                
+                manualCropState.cropboxX = newX;
+                manualCropState.cropboxY = newY;
+                manualCropState.cropboxWidth = Math.max(50, newWidth);
+                manualCropState.cropboxHeight = Math.max(50, newHeight);
+                updateCropboxPosition();
+            }
+        });
+
+        document.addEventListener('mouseup', () => {
+            manualCropState.isDragging = false;
+            manualCropState.isResizing = false;
+            manualCropState.resizeHandle = null;
+        });
+
+        // 确认裁剪
+        manualCropConfirmBtn.addEventListener('click', () => {
+            performCrop();
+        });
+
+        // 确认并进入下一张
+        manualCropNextBtn.addEventListener('click', () => {
+            performCrop();
+            if (manualCropState.currentBatchIndex < manualCropState.batchFiles.length - 1) {
+                manualCropState.currentBatchIndex++;
+                loadManualCropImage(
+                    manualCropState.batchFiles[manualCropState.currentBatchIndex],
+                    manualCropState.currentBatchIndex
+                );
+            } else {
+                // 所有图片处理完成
+                downloadManualCropResults();
+            }
+        });
+
+        // 取消裁剪
+        manualCropCancelBtn.addEventListener('click', () => {
+            resetManualCrop();
+        });
+
+        // 执行裁剪
+        function performCrop() {
+            if (!manualCropState.currentImage) return;
+            
+            // 计算裁剪框在图片上的实际位置和尺寸
+            const viewportRect = manualCropViewport.getBoundingClientRect();
+            const imageRect = manualCropImage.getBoundingClientRect();
+            
+            // 计算图片在视口中的偏移
+            const imageOffsetX = (viewportRect.width - manualCropState.scaledImageWidth) / 2;
+            const imageOffsetY = (viewportRect.height - manualCropState.scaledImageHeight) / 2;
+            
+            // 计算裁剪框相对于图片的位置
+            const cropX = (manualCropState.cropboxX - imageOffsetX) / (manualCropState.scaledImageWidth / manualCropState.currentImage.width);
+            const cropY = (manualCropState.cropboxY - imageOffsetY) / (manualCropState.scaledImageHeight / manualCropState.currentImage.height);
+            const cropWidth = manualCropState.cropboxWidth / (manualCropState.scaledImageWidth / manualCropState.currentImage.width);
+            const cropHeight = manualCropState.cropboxHeight / (manualCropState.scaledImageHeight / manualCropState.currentImage.height);
+            
+            // 创建canvas进行裁剪
+            const canvas = document.createElement('canvas');
+            canvas.width = manualCropState.targetWidth;
+            canvas.height = manualCropState.targetHeight;
+            const ctx = canvas.getContext('2d');
+            
+            // 绘制裁剪后的图片并缩放到目标尺寸
+            ctx.drawImage(
+                manualCropState.currentImage,
+                cropX, cropY, cropWidth, cropHeight,
+                0, 0, manualCropState.targetWidth, manualCropState.targetHeight
+            );
+            
+            const croppedDataUrl = canvas.toDataURL('image/jpeg', 0.92);
+            
+            // 保存结果
+            if (manualCropState.batchFiles.length > 1) {
+                manualCropState.batchResults.push({
+                    name: manualCropState.batchFiles[manualCropState.currentBatchIndex].name.replace(/\.[^/.]+$/, '') + '_cropped.jpg',
+                    data: croppedDataUrl
+                });
+            } else {
+                // 单张模式，直接下载
+                downloadImage(croppedDataUrl, 'cropped_image.jpg');
+            }
+        }
+
+        // 下载手动裁剪结果（批量模式）
+        async function downloadManualCropResults() {
+            if (manualCropState.batchResults.length === 0) return;
+            
+            if (typeof JSZip === 'undefined') {
+                showStatus('JSZip库未加载，无法创建压缩包！', 'error');
+                return;
+            }
+            
+            try {
+                const zip = new JSZip();
+                for (const result of manualCropState.batchResults) {
+                    const base64Data = result.data.split(',')[1];
+                    zip.file(result.name, base64Data, { base64: true });
+                }
+                
+                const zipBlob = await zip.generateAsync({ type: 'blob' });
+                const link = document.createElement('a');
+                link.download = `manual_cropped_images_${Date.now()}.zip`;
+                link.href = URL.createObjectURL(zipBlob);
+                link.click();
+                URL.revokeObjectURL(link.href);
+                
+                showStatus('压缩包下载已开始！', 'success');
+            } catch (error) {
+                console.error('创建压缩包失败:', error);
+                showStatus('创建压缩包失败，请重试！', 'error');
+            }
+        }
+
+        // 下载单张图片
+        function downloadImage(dataUrl, filename) {
+            const link = document.createElement('a');
+            link.download = filename;
+            link.href = dataUrl;
+            link.click();
+        }
+
+        // 重置手动裁剪
+        function resetManualCrop() {
+            manualCropState.currentImage = null;
+            manualCropState.currentImageData = null;
+            manualCropImage.src = '';
+            manualCropCropbox.style.display = 'none';
+            manualCropControls.style.display = 'none';
+            manualCropInfo.textContent = '请先选择图片';
+            manualCropState.batchFiles = [];
+            manualCropState.currentBatchIndex = -1;
+            manualCropState.batchResults = [];
+        }
+    </script>
+</body>
+</html>

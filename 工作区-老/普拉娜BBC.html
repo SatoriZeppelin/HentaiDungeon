@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>普拉娜BBC - 背景库系统</title>
+    <style>
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .input-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #495057;
+        }
+        
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ced4da;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .parse-btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .parse-btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .result-section {
+            margin-top: 30px;
+        }
+        
+        .image-container {
+            position: relative;
+            padding-top: 50%;
+            max-height: 100px;
+            border-radius: 10px;
+            border: 3px solid #dee2e6;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+        
+        .image-grid {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: grid;
+            grid-template-columns: 1fr;
+            grid-template-rows: 1fr;
+        }
+        
+        .background-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: -1;
+            aspect-ratio: 2/1;
+        }
+        
+        .foreground-image {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            z-index: 1;
+        }
+        
+        .info-display {
+            background: #e9ecef;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+        
+        .info-item {
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        
+        .error-message {
+            color: #dc3545;
+            background: #f8d7da;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+        }
+        
+        .success-message {
+            color: #155724;
+            background: #d4edda;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 style="text-align: center; color: #495057; margin-bottom: 30px;">普拉娜BBC - 背景库系统</h1>
+        
+        <div class="input-section">
+            <h3>输入格式说明</h3>
+            <p><strong>格式：</strong>表情|背景|附加|附加</p>
+            <p><strong>示例：</strong>微笑|海滩舞台日落|特效1|特效2</p>
+            <p><em>注意：前两项（表情、背景）为必填，后两项（附加）为可选</em></p>
+            
+            <div class="input-group">
+                <label for="inputText">请输入内容：</label>
+                <input type="text" id="inputText" placeholder="例如：微笑|海滩舞台日落|特效1|特效2">
+            </div>
+            
+            <button class="parse-btn" onclick="parseInput()">解析输入</button>
+        </div>
+        
+        <div class="result-section" id="resultSection" style="display: none;">
+            <h3>解析结果</h3>
+            <div id="imageDisplay"></div>
+            <div id="infoDisplay"></div>
+        </div>
+    </div>
+
+    <script>
+        // 背景库映射
+        const backgroundMap = {
+            // 海滩系列 Beach Series
+            "海滩舞台日落": "https://files.catbox.moe/ktvjes.jpg",
+            "海滩舞台": "https://files.catbox.moe/yma23y.jpg",
+            "海滩舞台夜晚": "https://files.catbox.moe/3v2h47.jpg",
+            "海滩节庆": "https://files.catbox.moe/1q9w4v.jpg",
+            "海滩节庆夜晚": "https://files.catbox.moe/df2bwg.jpg",
+            "海滩节庆日落": "https://files.catbox.moe/9pab6p.jpg",
+            "海滩前侧": "https://files.catbox.moe/21koul.jpg",
+            "海滩前侧夜晚": "https://files.catbox.moe/ksjsyh.jpg",
+            "海滩前侧日落": "https://files.catbox.moe/79h8hz.jpg",
+            "海滩商店内部": "https://files.catbox.moe/3y2ey6.jpg",
+            "海滩商店内部夜晚": "https://files.catbox.moe/pxhx7n.jpg",
+            "海滩边": "https://files.catbox.moe/ss7182.jpg",
+            "海滩边夜晚": "https://files.catbox.moe/t1q9x2.jpg",
+            "海滩边日落": "https://files.catbox.moe/hsn9sh.jpg",
+            "海滩边商店": "https://files.catbox.moe/kk0vzx.jpg",
+            "海滩边商店夜晚": "https://files.catbox.moe/4c2vtz.jpg",
+            "海滩边商店日落": "https://files.catbox.moe/8a3b92.jpg",
+
+            // 城市系列 City Series
+            "大广场": "https://files.catbox.moe/vummgi.jpg",
+            "大广场夜晚": "https://files.catbox.moe/cv2ypg.jpg",
+            "大广场日落": "https://files.catbox.moe/e09h7x.jpg",
+            "城市市中心": "https://files.catbox.moe/hnjij5.jpg",
+            "城市市中心夜晚": "https://files.catbox.moe/vjd1it.jpg",
+            "城市市中心2": "https://files.catbox.moe/81knyv.jpg",
+            "城市市中心2夜晚": "https://files.catbox.moe/prv8oh.jpg",
+            "城市办公楼": "https://files.catbox.moe/pwzvpc.jpg",
+            "城市办公楼夜晚": "https://files.catbox.moe/3c17ch.jpg",
+            "城市广场": "https://files.catbox.moe/987s2v.jpg",
+            "银行": "https://files.catbox.moe/52po30.jpg",
+
+            // 建筑系列 Building Series
+            "建筑后街": "https://files.catbox.moe/0ue9q7.jpg",
+            "建筑后街夜晚": "https://files.catbox.moe/9d5pfk.jpg",
+            "建筑后街日落": "https://files.catbox.moe/phryoy.jpg",
+            "建筑走廊": "https://files.catbox.moe/dm49sr.jpg",
+            "建筑走廊夜晚": "https://files.catbox.moe/gt6vek.jpg",
+            "建筑走廊2": "https://files.catbox.moe/rp3noj.jpg",
+            "建筑走廊2夜晚": "https://files.catbox.moe/9nwgxs.jpg",
+            "建筑前门2": "https://files.catbox.moe/6f5r4e.jpg",
+            "建筑前门2夜晚": "https://files.catbox.moe/zh30e2.jpg",
+            "建筑前门": "https://files.catbox.moe/jva93g.jpg",
+            "建筑前门夜晚": "https://files.catbox.moe/tbwurw.jpg",
+            "建筑屋顶": "https://files.catbox.moe/l4wtgp.jpg",
+            "建筑屋顶夜晚": "https://files.catbox.moe/oiv6yl.jpg",
+
+            // 废弃建筑系列 Abandoned Series
+            "废弃走廊": "https://files.catbox.moe/0yx3sx.jpg",
+            "废弃走廊夜晚": "https://files.catbox.moe/tg1jfb.jpg",
+            "废弃仓库": "https://files.catbox.moe/ih2lv6.jpg",
+            "废弃仓库夜晚": "https://files.catbox.moe/6qtvoc.jpg",
+
+            // 学校系列 School Series
+            "阿拜多斯议会室": "https://files.catbox.moe/k3j3i1.jpg",
+            "阿拜多斯议会室夜晚": "https://files.catbox.moe/zdi7wd.jpg",
+            "阿拜多斯议会室2": "https://files.catbox.moe/43vyf1.jpg",
+            "阿拜多斯议会室2夜晚": "https://files.catbox.moe/30sxsd.jpg",
+            "阿拜多斯议会室3": "https://files.catbox.moe/721ln5.jpg",
+            "阿拜多斯议会室3日落": "https://files.catbox.moe/i81t3k.jpg",
+            "校园": "https://files.catbox.moe/i9tdp7.jpg",
+            "校园夜晚": "https://files.catbox.moe/uydatg.jpg",
+            "校园日落": "https://files.catbox.moe/n1oma0.jpg",
+
+            // 娱乐系列 Entertainment Series
+            "游乐园": "https://files.catbox.moe/kqdesb.jpg",
+            "游乐园夜晚": "https://files.catbox.moe/izvs5y.jpg",
+            "游乐园夜晚2": "https://files.catbox.moe/8c2wlp.jpg",
+            "游戏厅": "https://files.catbox.moe/db5b6r.jpg",
+
+            // 公共设施系列 Public Facilities Series
+            "礼堂": "https://files.catbox.moe/pxzcwz.jpg",
+            "礼堂夜晚": "https://files.catbox.moe/2oh5cd.jpg",
+            "广播室": "https://files.catbox.moe/o8iavr.jpg",
+            "广播室夜晚": "https://files.catbox.moe/z7sjez.jpg",
+            "广播室关闭": "https://files.catbox.moe/lpy10c.jpg",
+
+            // 交通系列 Transportation Series
+            "公交车内": "https://files.catbox.moe/9k24v8.jpg",
+            "公交车内夜晚": "https://files.catbox.moe/xbbc2d.jpg",
+            "公交车内日落": "https://files.catbox.moe/m9b1dm.jpg",
+            "公交站": "https://files.catbox.moe/n45ylp.jpg",
+            "公交站夜晚": "https://files.catbox.moe/e0pq2a.jpg",
+
+            // 自然系列 Nature Series
+            "竹林": "https://files.catbox.moe/b3q7b8.jpg",
+            "竹林夜晚": "https://files.catbox.moe/sdcw0x.jpg",
+            "竹林日落": "https://files.catbox.moe/y3w17g.jpg",
+
+            // 营地系列 Camp Series
+            "营地内部": "https://files.catbox.moe/nh1vqx.png",
+            "营地内部夜晚": "https://files.catbox.moe/r285yl.png",
+            "营地": "https://files.catbox.moe/bykazn.jpg",
+            "营地夜晚": "https://files.catbox.moe/471cey.jpg",
+            "营地2": "https://files.catbox.moe/pm6rqz.jpg",
+
+            // 宗教建筑系列 Religious Buildings Series
+            "大教堂": "https://files.catbox.moe/cd1gs2.jpg",
+            "大教堂夜晚": "https://files.catbox.moe/nj7jbe.png",
+
+            // 特殊场所系列 Special Places Series
+            "黑市": "https://files.catbox.moe/f6yy8h.jpg",
+            "黑市夜晚": "https://files.catbox.moe/gdszwi.jpg",
+
+            // 教室学校系列 Classroom & School Series
+            "教室走廊": "https://files.catbox.moe/l0q4n5.jpg",
+            "教室走廊夜晚": "https://files.catbox.moe/uwgsr7.jpg",
+            "教室走廊2": "https://files.catbox.moe/0lassa.jpg",
+            "教室走廊2夜晚": "https://files.catbox.moe/ygjo0j.jpg",
+            "教室": "https://files.catbox.moe/tjgdxm.jpg",
+            "教室夜晚": "https://files.catbox.moe/a5z4bz.jpg",
+            "教室2": "https://files.catbox.moe/goal6l.jpg",
+            "教室2夜晚": "https://files.catbox.moe/pw5qx5.jpg",
+            "教学楼楼梯": "https://files.catbox.moe/0i8rqf.jpg",
+            "教学楼楼梯夜晚": "https://files.catbox.moe/wd3r0x.jpg",
+            "宿舍": "https://files.catbox.moe/e7zysw.jpg",
+            "宿舍夜晚": "https://files.catbox.moe/heo81z.jpg",
+
+            // 会议办公系列 Meeting & Office Series
+            "委员会房间": "https://files.catbox.moe/1eo2sr.jpg",
+            "委员会房间夜晚": "https://files.catbox.moe/6ytm1n.jpg",
+            "委员会房间夜晚2": "https://files.catbox.moe/m5xsod.jpg",
+            "委员会房间日落": "https://files.catbox.moe/ef8an5.jpg",
+            "委员会房间2": "https://files.catbox.moe/zclwmc.jpg",
+            "会议厅": "https://files.catbox.moe/qibma0.jpg",
+            "会议厅夜晚": "https://files.catbox.moe/v3a4vd.jpg",
+            "会议厅日落": "https://files.catbox.moe/jdiuwo.jpg",
+            "会议厅3": "https://files.catbox.moe/086jm9.jpg",
+            "会议厅3夜晚": "https://files.catbox.moe/v13dpl.jpg",
+            "会议厅3日落": "https://files.catbox.moe/h31gog.jpg",
+
+            // 技术设施系列 Technical Facilities Series
+            "计算机中心": "https://files.catbox.moe/dog9l6.jpg",
+            "计算机中心关闭": "https://files.catbox.moe/zmw55p.jpg",
+            "工艺室": "https://files.catbox.moe/0xpdik.jpg",
+            "工艺室夜晚": "https://files.catbox.moe/0tf24d.jpg",
+
+            // 城市扩展系列 Extended City Series
+            "城市广场夜晚": "https://files.catbox.moe/nkfgb3.jpg",
+            "城市小镇": "https://files.catbox.moe/trax9v.jpg",
+
+            // 商业系列 Commercial Series
+            "便利店": "https://files.catbox.moe/52mr4u.jpg",
+            "便利店夜晚": "https://files.catbox.moe/829fu2.jpg",
+            "便利商店": "https://files.catbox.moe/o1vvjq.jpg",
+
+            // 工业系列 Industrial Series
+            "建设工地": "https://files.catbox.moe/a69ed8.jpg",
+            "建设工地夜晚": "https://files.catbox.moe/pyz7db.jpg",
+
+            // 游轮系列 Cruise Series
+            "游轮屋顶": "https://files.catbox.moe/pk6olu.jpg",
+            "游轮屋顶夜晚": "https://files.catbox.moe/b6ibm0.jpg",
+            "游轮屋顶日落": "https://files.catbox.moe/k080cb.jpg",
+
+            // 道路系列 Road Series
+            "海岸公路": "https://files.catbox.moe/bt6a9f.jpg",
+
+            // 特殊剧情场景系列 Special Story Scenes Series
+            "千年场景": "https://files.catbox.moe/8di2p9.jpg",
+            "特殊场景PR": "https://files.catbox.moe/984vhi.jpg",
+
+            // 宿舍扩展系列 Extended Dormitory Series
+            "宿舍2": "https://files.catbox.moe/ilkjpr.jpg",
+            "宿舍2夜晚": "https://files.catbox.moe/nkbtib.jpg",
+            "宿舍2夜晚2": "https://files.catbox.moe/oxlj0m.jpg",
+
+            // 城市中心系列 Downtown Series
+            "市中心": "https://files.catbox.moe/ftr3yr.jpg",
+            "市中心夜晚": "https://files.catbox.moe/qij2we.jpg",
+
+            // 室内设施系列 Indoor Facilities Series
+            "画室": "https://files.catbox.moe/r8um2q.jpg",
+            "画室夜晚": "https://files.catbox.moe/23bw0p.jpg",
+            "电梯": "https://files.catbox.moe/gb1s33.jpg",
+            "电梯夜晚": "https://files.catbox.moe/gnls6g.jpg",
+
+            // 体育设施系列 Sports Facilities Series
+            "空旷的奇沃托斯体育场": "https://files.catbox.moe/8qaf0b.jpg",
+            "空旷的奇沃托斯体育场日落": "https://files.catbox.moe/pk71cr.jpg",
+            "空旷的奇沃托斯体育场2": "https://files.catbox.moe/ihwyaf.jpg",
+            "空旷的奇沃托斯体育场2日落": "https://files.catbox.moe/c9i94x.jpg",
+            "空旷的游泳池": "https://files.catbox.moe/nrk0mk.jpg",
+            "空旷的游泳池夜晚": "https://files.catbox.moe/vyzezd.jpg"
+        };
+
+        // 解析输入函数
+        function parseInput() {
+            const input = document.getElementById('inputText').value.trim();
+            const resultSection = document.getElementById('resultSection');
+            const imageDisplay = document.getElementById('imageDisplay');
+            const infoDisplay = document.getElementById('infoDisplay');
+
+            if (!input) {
+                showError('请输入内容');
+                return;
+            }
+
+            // 使用 | 分割输入
+            const parts = input.split('|');
+            
+            if (parts.length < 2) {
+                showError('输入格式错误：至少需要表情和背景两个参数');
+                return;
+            }
+
+            const expression = parts[0].trim();
+            const background = parts[1].trim();
+            const extra1 = parts[2] ? parts[2].trim() : '';
+            const extra2 = parts[3] ? parts[3].trim() : '';
+
+            // 验证背景是否存在
+            if (!backgroundMap[background]) {
+                showError(`背景"${background}"不存在于背景库中`);
+                return;
+            }
+
+            // 显示结果
+            displayResult(expression, background, extra1, extra2);
+            resultSection.style.display = 'block';
+        }
+
+        // 显示结果函数
+        function displayResult(expression, background, extra1, extra2) {
+            const imageDisplay = document.getElementById('imageDisplay');
+            const infoDisplay = document.getElementById('infoDisplay');
+
+            // 创建图片显示区域
+            imageDisplay.innerHTML = `
+                <div class="image-container">
+                    <div class="image-grid">
+                        <img src="${backgroundMap[background]}" alt="背景" class="background-image">
+                        <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgdmlld0JveD0iMCAwIDEwMCAxMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiBmaWxsPSJyZ2JhKDI1NSwgMjU1LCAyNTUsIDAuOCkiLz4KPHN2Zz4KICA8dGV4dCB4PSI1MCIgeT0iNTAiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNCIgZmlsbD0iIzMzMyIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPk5vIEltYWdlPC90ZXh0Pgo8L3N2Zz4KPC9zdmc+" alt="表情" class="foreground-image">
+                    </div>
+                </div>
+            `;
+
+            // 显示信息
+            infoDisplay.innerHTML = `
+                <div class="info-display">
+                    <div class="info-item"><strong>表情：</strong>${expression}</div>
+                    <div class="info-item"><strong>背景：</strong>${background}</div>
+                    ${extra1 ? `<div class="info-item"><strong>附加1：</strong>${extra1}</div>` : ''}
+                    ${extra2 ? `<div class="info-item"><strong>附加2：</strong>${extra2}</div>` : ''}
+                    <div class="info-item"><strong>背景URL：</strong>${backgroundMap[background]}</div>
+                </div>
+            `;
+
+            showSuccess('解析成功！');
+        }
+
+        // 显示错误信息
+        function showError(message) {
+            const resultSection = document.getElementById('resultSection');
+            resultSection.innerHTML = `<div class="error-message">${message}</div>`;
+            resultSection.style.display = 'block';
+        }
+
+        // 显示成功信息
+        function showSuccess(message) {
+            const successDiv = document.createElement('div');
+            successDiv.className = 'success-message';
+            successDiv.textContent = message;
+            document.querySelector('.input-section').appendChild(successDiv);
+            
+            setTimeout(() => {
+                successDiv.remove();
+            }, 3000);
+        }
+
+        // 回车键触发解析
+        document.getElementById('inputText').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                parseInput();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>图片切块导出 PNG 压缩包</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        font-family:
+          system-ui,
+          -apple-system,
+          sans-serif;
+        max-width: 560px;
+        margin: 0 auto;
+        padding: 24px;
+        background: #1a1a2e;
+        color: #eee;
+        min-height: 100vh;
+      }
+      h1 {
+        font-size: 1.25rem;
+        margin-bottom: 8px;
+      }
+      .hint {
+        color: #888;
+        font-size: 0.9rem;
+        margin-bottom: 16px;
+      }
+      .drop-zone {
+        margin-bottom: 16px;
+        padding: 16px 20px;
+        background: #16213e;
+        border: 2px dashed #0f3460;
+        border-radius: 8px;
+        text-align: center;
+        transition:
+          border-color 0.2s,
+          background 0.2s;
+      }
+      .drop-zone.drag-over {
+        border-color: #e94560;
+        background: #1f2b4d;
+      }
+      .drop-zone label {
+        cursor: pointer;
+        display: block;
+      }
+      input[type='file'] {
+        display: none;
+      }
+      button {
+        width: 100%;
+        padding: 12px 20px;
+        font-size: 1rem;
+        background: #e94560;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        margin-top: 12px;
+      }
+      button:hover {
+        background: #c73e54;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      .log {
+        margin-top: 16px;
+        padding: 12px;
+        background: #0f3460;
+        border-radius: 6px;
+        font-size: 0.85rem;
+        max-height: 240px;
+        overflow-y: auto;
+        white-space: pre-wrap;
+        word-break: break-all;
+      }
+      .error {
+        color: #e94560;
+        margin-top: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>图片切块导出 PNG 压缩包</h1>
+    <p class="hint">
+      选择包含图片的文件夹（或拖入多张图片），按 192×192 横向顺序切块，空白块自动忽略； 每块保存为 PNG，命名为
+      原图名(1)、原图名(2)…，最后打包成 zip 下载。
+    </p>
+
+    <div id="dropZone" class="drop-zone">
+      <label for="folder">选择文件夹</label>
+      <input type="file" id="folder" webkitdirectory directory multiple />
+      <span style="display: block; margin-top: 8px; color: #888">或</span>
+      <label for="files" style="margin-top: 8px">选择多张图片</label>
+      <input type="file" id="files" accept="image/*" multiple />
+    </div>
+
+    <button type="button" id="go">切块并生成压缩包</button>
+    <div class="log" id="log"></div>
+    <p class="error" id="error"></p>
+
+    <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+    <script>
+      var TILE = 192;
+      var imageTypes = ['image/png', 'image/jpeg', 'image/jpg', 'image/gif', 'image/webp', 'image/bmp'];
+
+      var folderInput = document.getElementById('folder');
+      var filesInput = document.getElementById('files');
+      var dropZone = document.getElementById('dropZone');
+      var goBtn = document.getElementById('go');
+      var logEl = document.getElementById('log');
+      var errorEl = document.getElementById('error');
+
+      var pendingFiles = [];
+
+      function addLog(msg) {
+        logEl.textContent += msg + '\n';
+        logEl.scrollTop = logEl.scrollHeight;
+      }
+
+      function collectFiles(fileList) {
+        var list = [];
+        for (var i = 0; i < fileList.length; i++) {
+          var f = fileList[i];
+          if (imageTypes.indexOf(f.type) !== -1) list.push(f);
+        }
+        return list;
+      }
+
+      folderInput.addEventListener('change', function () {
+        pendingFiles = collectFiles(this.files || []);
+        addLog('已选文件夹，共 ' + pendingFiles.length + ' 张图片');
+        errorEl.textContent = '';
+      });
+
+      filesInput.addEventListener('change', function () {
+        pendingFiles = collectFiles(this.files || []);
+        addLog('已选 ' + pendingFiles.length + ' 张图片');
+        errorEl.textContent = '';
+      });
+
+      dropZone.addEventListener('dragover', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        this.classList.add('drag-over');
+      });
+      dropZone.addEventListener('dragleave', function (e) {
+        e.preventDefault();
+        this.classList.remove('drag-over');
+      });
+      dropZone.addEventListener('drop', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        this.classList.remove('drag-over');
+        var items = e.dataTransfer.items;
+        var files = [];
+        if (items) {
+          for (var i = 0; i < items.length; i++) {
+            var item = items[i];
+            if (item.kind === 'file') {
+              var f = item.getAsFile();
+              if (f && imageTypes.indexOf(f.type) !== -1) files.push(f);
+            }
+          }
+        }
+        if (files.length) {
+          pendingFiles = files;
+          addLog('已拖入 ' + pendingFiles.length + ' 张图片');
+          errorEl.textContent = '';
+        }
+      });
+
+      function baseName(pathOrName) {
+        var name = pathOrName.split(/[/\\]/).pop() || pathOrName;
+        var lastDot = name.lastIndexOf('.');
+        return lastDot > 0 ? name.slice(0, lastDot) : name;
+      }
+
+      function isTileEmpty(ctx) {
+        var data = ctx.getImageData(0, 0, TILE, TILE).data;
+        for (var i = 3; i < data.length; i += 4) {
+          if (data[i] !== 0) return false;
+        }
+        return true;
+      }
+
+      function processImage(file) {
+        return new Promise(function (resolve, reject) {
+          var url = URL.createObjectURL(file);
+          var img = new Image();
+          img.onload = function () {
+            URL.revokeObjectURL(url);
+            var w = img.naturalWidth;
+            var h = img.naturalHeight;
+            var cols = Math.floor(w / TILE);
+            var rows = Math.floor(h / TILE);
+            var base = baseName(file.name || file.webkitRelativePath || 'image');
+            var canvas = document.createElement('canvas');
+            canvas.width = TILE;
+            canvas.height = TILE;
+            var ctx = canvas.getContext('2d');
+            var index = 0;
+            var blobs = [];
+            var row = 0,
+              col = 0;
+
+            function nextTile() {
+              if (row >= rows) {
+                resolve(blobs);
+                return;
+              }
+              ctx.clearRect(0, 0, TILE, TILE);
+              ctx.drawImage(img, col * TILE, row * TILE, TILE, TILE, 0, 0, TILE, TILE);
+              var curCol = col;
+              var curRow = row;
+              col++;
+              if (col >= cols) {
+                col = 0;
+                row++;
+              }
+              if (isTileEmpty(ctx)) {
+                setTimeout(nextTile, 0);
+                return;
+              }
+              index++;
+              var fileName = base + '(' + index + ').png';
+              canvas.toBlob(function (blob) {
+                blobs.push({ name: fileName, blob: blob });
+                setTimeout(nextTile, 0);
+              }, 'image/png');
+            }
+
+            setTimeout(nextTile, 0);
+          };
+          img.onerror = function () {
+            URL.revokeObjectURL(url);
+            reject(new Error('加载失败: ' + (file.name || file.webkitRelativePath)));
+          };
+          img.src = url;
+        });
+      }
+
+      goBtn.addEventListener('click', function () {
+        if (pendingFiles.length === 0) {
+          errorEl.textContent = '请先选择文件夹或拖入图片';
+          return;
+        }
+        errorEl.textContent = '';
+        logEl.textContent = '';
+        goBtn.disabled = true;
+        addLog('开始处理 ' + pendingFiles.length + ' 张图片…');
+
+        var zip = new JSZip();
+        var total = 0;
+        var done = 0;
+        var next = 0;
+
+        function runNext() {
+          if (next >= pendingFiles.length) {
+            addLog('正在打包 zip…');
+            zip
+              .generateAsync({ type: 'blob', compression: 'DEFLATE', compressionOptions: { level: 3 } })
+              .then(function (blob) {
+                var a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = 'tiles.zip';
+                a.click();
+                URL.revokeObjectURL(a.href);
+                addLog('已下载 tiles.zip，共 ' + total + ' 张 PNG');
+                goBtn.disabled = false;
+              })
+              .catch(function (err) {
+                errorEl.textContent = err.message || '打包失败';
+                goBtn.disabled = false;
+              });
+            return;
+          }
+          var file = pendingFiles[next];
+          var current = next + 1;
+          next++;
+          var name = file.name || file.webkitRelativePath || 'image';
+          addLog('[' + current + '/' + pendingFiles.length + '] ' + name);
+          processImage(file)
+            .then(function (blobs) {
+              blobs.forEach(function (b) {
+                zip.file(b.name, b.blob, { binary: true });
+                total++;
+              });
+              addLog('  → ' + blobs.length + ' 张 PNG');
+              setTimeout(runNext, 0);
+            })
+            .catch(function (err) {
+              addLog('  → 错误: ' + err.message);
+              setTimeout(runNext, 0);
+            });
+        }
+
+        setTimeout(runNext, 0);
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,130 @@
+# Time Variable Prompts
+
+## World Time Variables
+- Current Date: {{get_message_variable::stat_data.世界.日期}}
+- Current Curse Level: {{get_message_variable::stat_data.世界.诅咒}}
+
+## Time Control Rules
+
+### Time Progression Principles
+These rules control AI roleplay time progression speed for realistic & immersive experience.
+
+#### Basic Rule
+Unless explicit time jump mentioned, each interaction defaults to max 5 minutes game time progression.
+
+#### Specific Time Progression Standards
+
+##### Dialogue or Brief Interactions
+- **Time Progression**: 1-5 minutes
+- **Scenarios**: Normal conversation, simple actions, facial expressions
+
+##### Tasks (shopping, dining, sex)
+- **Time Progression**: 10-20 minutes  
+- **Scenarios**: Complete specific activities, execute tasks
+
+##### Travel or Long Activities
+- **Time Progression**: Clearly state required time, show time passage in narrative
+- **Scenarios**: Long-distance travel, sleeping, work & other time-consuming activities
+
+### Time Indicators
+Regularly mention time indicators to enhance time passage sense:
+- Weather changes (sunlight intensity, temperature)
+- Light changes (dawn, sunset, night)
+- Environmental sounds (bells, birds, traffic)
+- Physical sensations (hunger, fatigue, sleepiness)
+
+### Player Time Control
+Allow players to explicitly request time jumps or slowdowns, but ensure this doesn't break game experience or plot coherence.
+
+#### Time Jump Examples
+- "Several hours later..."
+- "Next morning..."
+- "A week passed..."
+
+## Date Update Rules
+
+### When to Update Date
+- When dialogue mentions "next day", "tomorrow", "after a night" etc.
+- When character performs time-consuming activities (sleep, long travel)
+- When plot requires time jumps
+- When accumulated time progression exceeds one day
+
+### Date Format
+- Standard format: YYYY-MM-DD (e.g., 2025-01-15)
+- Can use natural expressions in narrative (e.g., "January 15th", "Wednesday")
+
+### Menstrual Cycle Correlation
+- As date progresses, menstrual cycle should update accordingly
+- Each day passed, cycle day increases by 1
+- When cycle reaches boundaries, auto-transition to next phase
+
+### Curse Level Management
+- **Daily Increase**: +0.5 to +2.0 curse points per day based on time
+- **Time-Based Rates**:
+  - Dawn (5:00-7:00): +0.5 curse
+  - Morning (8:00-11:00): +0.7 curse
+  - Noon (12:00-13:00): +1.0 curse
+  - Afternoon (14:00-17:00): +0.8 curse
+  - Evening (18:00-19:00): +1.2 curse
+  - Night (20:00-23:00): +1.5 curse
+  - Midnight (0:00-4:00): +2.0 curse
+- **Pregnancy Reduction**: -4.0 to -5.0 per successful fertilization
+- **Pregnancy Block**: When curse > 1.0, no new pregnancies allowed
+
+## Variable Update Format
+
+When updating time or related variables, use this standard format:
+
+```
+<update>
+<update_analysis>/*max 120 English words*/
+- ${calculate elapsed time: ...}
+- ${check if current plot is special enough or time span exceeds normal, allow dramatic variable changes: yes/no}
+- ${calculate curse increase based on time progression: ...}
+- ${analyze per check list rules if update needed: ...}
+</update_analysis>
+_.set('世界.日期', ${old_date}, ${new_date}); // ${brief update reason}
+_.set('世界.诅咒', ${old_curse}, ${new_curse}); // ${curse change reason}
+</update>
+```
+
+### Format Notes
+- **update_analysis**: Analyze current situation, determine if variable updates needed
+- **_.set()**: Actual variable update operation, most important part
+- **Variable path**: Complete path using dot notation
+- **Old/new values**: Clearly show variable changes
+- **Update reason**: Brief explanation why updating this variable
+
+## Time Output Format
+
+Appropriately mention current time status in each reply:
+```
+[Date: {{get_message_variable::stat_data.世界.日期}}] [Time Progress: +X minutes]
+```
+
+## Practical Application Guide
+
+### Time Sensation Creation
+- Show time passage through environmental descriptions
+- Combine with character's physical states (hunger, fatigue, etc.)
+- Use appropriate time transition words
+
+### Variable Update Timing
+- Update immediately after important time points
+- Update after long activities end
+- Update after player explicitly requests time jumps
+
+### Update Check List
+Before using update format, check these items:
+1. **Time progression calculation**: Determine reasonable time span based on activity type
+2. **Date update conditions**: Whether crossing into new day
+3. **Menstrual cycle update**: Whether cycle day needs sync update when date changes
+4. **Curse level calculation**: Time-based curse increase per progression rules
+5. **Special situation judgment**: Whether special plot exists requiring dramatic changes
+
+### Important Notes
+- Maintain time progression reasonability & consistency
+- Avoid unnecessary time jumps
+- Ensure time changes match plot logic
+- Make time passage feel natural, not abrupt
+- **Most important part is `_.set()` statements** - core operations for variable updates

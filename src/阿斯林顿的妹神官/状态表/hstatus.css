@@ -1,0 +1,942 @@
+    .hstatus-table-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 20000; /* 位于所有其他元素之上 */
+      background: rgba(0, 0, 0, 0.8); /* 半透明黑色背景 */
+      display: none; /* 默认隐藏 */
+      justify-content: center;
+      align-items: center;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+
+    @keyframes fadeOut {
+      from {
+        opacity: 1;
+      }
+      to {
+        opacity: 0;
+      }
+    }
+
+    @keyframes slideIn {
+      from {
+        transform: translateY(-50px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    @keyframes slideOut {
+      from {
+        transform: translateY(0);
+        opacity: 1;
+      }
+      to {
+        transform: translateY(-50px);
+        opacity: 0;
+      }
+    }
+
+    .hstatus-table-overlay.show {
+      display: flex;
+    }
+
+    /* Hstatus表容器 */
+    .hstatus-table-container {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* Hstatus表组（包含三张图片的容器） */
+    .hstatus-table-group {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100vw; /* 完全铺满屏幕宽度 */
+      height: 100vh; /* 完全铺满屏幕高度 */
+      z-index: 1; /* 位于退出按钮之下 */
+    }
+
+    /* Hstatus表底图（最底层） */
+    .hstatus-table-bg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%; /* 铺满容器宽度 */
+      height: 100%; /* 铺满容器高度 */
+      object-fit: cover; /* 保持比例，完全铺满，允许裁剪 */
+      z-index: 1;
+    }
+
+    /* Hstatus表表图（中间层） */
+    .hstatus-table-main {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%; /* 铺满容器宽度 */
+      height: 100%; /* 铺满容器高度 */
+      object-fit: cover; /* 保持比例，完全铺满，允许裁剪 */
+      z-index: 2;
+    }
+
+    /* Hstatus表高光（最上层） */
+    .hstatus-table-highlight {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%; /* 铺满容器宽度 */
+      height: 100%; /* 铺满容器高度 */
+      object-fit: cover; /* 保持比例，完全铺满，允许裁剪 */
+      z-index: 3;
+    }
+
+    /* Hstatus表退出按钮（右上角） */
+    .hstatus-table-exit-btn {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      z-index: 4; /* 高于所有图片 */
+      pointer-events: auto;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      min-width: 40px;
+      min-height: 40px;
+      width: clamp(40px, 6vw, 60px);
+      height: auto;
+      object-fit: contain;
+    }
+
+    .hstatus-table-exit-btn:hover {
+      transform: scale(1.05);
+      filter: brightness(1.2);
+    }
+
+    /* Hstatus文字和立绘淡出动画 */
+    @keyframes hstatusFadeOut {
+      from {
+        opacity: 1;
+      }
+      to {
+        opacity: 0;
+      }
+    }
+
+    /* Hstatus指向箭头（下方正中） */
+    .hstatus-cursor-down {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 5; /* 高于所有Hstatus元素 */
+      pointer-events: auto; /* 允许点击事件 */
+      cursor: pointer; /* 鼠标指针样式 */
+      width: 2.5vw; /* 屏幕宽度的2.5% */
+      height: auto;
+      object-fit: contain;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .hstatus-cursor-down:hover {
+      opacity: 0.7;
+      transform: translateX(-50%) scale(1.1);
+    }
+
+    .hstatus-cursor-down:active {
+      opacity: 0.5;
+      transform: translateX(-50%) scale(0.95);
+    }
+
+    /* Hstatus指向箭头（右侧正中，逆时针旋转90度） */
+    .hstatus-cursor-right {
+      position: absolute;
+      right: 20px;
+      top: 50%;
+      transform: translateY(-50%) rotate(-90deg);
+      z-index: 5; /* 高于所有Hstatus元素 */
+      pointer-events: auto; /* 允许点击事件 */
+      cursor: pointer; /* 鼠标指针样式 */
+      width: 2.5vw; /* 屏幕宽度的2.5% */
+      height: auto;
+      object-fit: contain;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .hstatus-cursor-right:hover {
+      opacity: 0.7;
+      transform: translateY(-50%) rotate(-90deg) scale(1.1);
+    }
+
+    .hstatus-cursor-right:active {
+      opacity: 0.5;
+      transform: translateY(-50%) rotate(-90deg) scale(0.95);
+    }
+
+    /* Hstatus指向箭头（上方正中，向上，旋转180度） */
+    .hstatus-cursor-up {
+      position: absolute;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%) rotate(180deg);
+      z-index: 5; /* 高于所有Hstatus元素 */
+      pointer-events: auto; /* 允许点击事件 */
+      cursor: pointer; /* 鼠标指针样式 */
+      width: 2.5vw; /* 屏幕宽度的2.5% */
+      height: auto;
+      object-fit: contain;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .hstatus-cursor-up:hover {
+      opacity: 0.7;
+      transform: translateX(-50%) rotate(180deg) scale(1.1);
+    }
+
+    .hstatus-cursor-up:active {
+      opacity: 0.5;
+      transform: translateX(-50%) rotate(180deg) scale(0.95);
+    }
+
+    /* Hstatus文字和立绘淡出状态 */
+    .hstatus-fade-out {
+      animation: hstatusFadeOut 0.5s ease-out forwards;
+    }
+
+    /* Hstatus文字淡入动画（反向执行淡出） */
+    @keyframes hstatusFadeIn {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+
+    /* Hstatus文字淡入状态 */
+    .hstatus-fade-in {
+      animation: hstatusFadeIn 0.5s ease-out forwards;
+    }
+
+    /* Hstatus抖动动画 */
+    @keyframes hstatusShake {
+      0%, 100% {
+        transform: translate(0, 0);
+      }
+      10% {
+        transform: translate(-5px, -5px);
+      }
+      20% {
+        transform: translate(5px, 5px);
+      }
+      30% {
+        transform: translate(-5px, 5px);
+      }
+      40% {
+        transform: translate(5px, -5px);
+      }
+      50% {
+        transform: translate(-5px, 0);
+      }
+      60% {
+        transform: translate(5px, 0);
+      }
+      70% {
+        transform: translate(0, -5px);
+      }
+      80% {
+        transform: translate(0, 5px);
+      }
+      90% {
+        transform: translate(-5px, -5px);
+      }
+    }
+
+    /* Hstatus文字抖动动画（本质与角色抖动相同，但路径不同，左右文字共享同一个移动模式） */
+    /* 左侧文字面板动画（基础定位：translate(-50%, -50%)） */
+    @keyframes hstatusTextShakeLeft {
+      0%, 100% {
+        transform: translate(-50%, -50%) translate(0, 0);
+      }
+      12.5% {
+        transform: translate(-50%, -50%) translate(5px, -5px);
+      }
+      25% {
+        transform: translate(-50%, -50%) translate(-5px, 5px);
+      }
+      37.5% {
+        transform: translate(-50%, -50%) translate(5px, 5px);
+      }
+      50% {
+        transform: translate(-50%, -50%) translate(0, -5px);
+      }
+      62.5% {
+        transform: translate(-50%, -50%) translate(-5px, 0);
+      }
+      75% {
+        transform: translate(-50%, -50%) translate(0, 5px);
+      }
+      87.5% {
+        transform: translate(-50%, -50%) translate(5px, 0);
+      }
+    }
+    /* 右侧文字面板动画（基础定位：translate(50%, -50%)，移动模式与左侧相同） */
+    @keyframes hstatusTextShakeRight {
+      0%, 100% {
+        transform: translate(50%, -50%) translate(0, 0);
+      }
+      12.5% {
+        transform: translate(50%, -50%) translate(5px, -5px);
+      }
+      25% {
+        transform: translate(50%, -50%) translate(-5px, 5px);
+      }
+      37.5% {
+        transform: translate(50%, -50%) translate(5px, 5px);
+      }
+      50% {
+        transform: translate(50%, -50%) translate(0, -5px);
+      }
+      62.5% {
+        transform: translate(50%, -50%) translate(-5px, 0);
+      }
+      75% {
+        transform: translate(50%, -50%) translate(0, 5px);
+      }
+      87.5% {
+        transform: translate(50%, -50%) translate(5px, 0);
+      }
+    }
+
+    /* Hstatus立绘遮罩容器（外层固定遮罩，负责圆形裁剪和渐变，不做任何动画） */
+    .mask-wrapper {
+      position: absolute;
+      top: 0%; /* 立绘顶部在设备从上往下的0% */
+      left: 50%; /* 默认居中，确保第一次点击时过渡平滑 */
+      right: auto; /* 取消right: 0，使用left定位 */
+      bottom: -40vh; /* 底部位于设备从上往下140%（超出屏幕40vh） */
+      z-index: 2; /* 位于表图之上，高光之下 */
+      width: 200vw; /* 足够大的宽度，确保立绘不被裁剪 */
+      height: 140vh; /* 从0%到140%，高度为140vh */
+      overflow: visible;
+      transform: translateX(-50%);
+      pointer-events: none;
+      /* 添加缓动过渡效果：包括位置、大小和变换 */
+      transition: top 1.5s cubic-bezier(0.25, 0.1, 0.25, 1),
+                  bottom 1.5s cubic-bezier(0.25, 0.1, 0.25, 1),
+                  height 1.5s cubic-bezier(0.25, 0.1, 0.25, 1),
+                  left 1.5s cubic-bezier(0.25, 0.1, 0.25, 1),
+                  right 1.5s cubic-bezier(0.25, 0.1, 0.25, 1),
+                  width 1.5s cubic-bezier(0.25, 0.1, 0.25, 1),
+                  transform 1.5s cubic-bezier(0.25, 0.1, 0.25, 1);
+    }
+
+    /* 立绘专用径向遮罩层（仅包裹 spriteImages，子宫弹窗不在此层内故不受遮罩影响） */
+    .hstatus-sprite-mask-wrap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      mask-image: radial-gradient(
+        circle at 50% 35.71%,
+        white 0%,
+        white 40vh,
+        transparent 50vh
+      );
+      -webkit-mask-image: radial-gradient(
+        circle at 50% 35.71%,
+        white 0%,
+        white 40vh,
+        transparent 50vh
+      );
+      mask-size: 100% 100%;
+      -webkit-mask-size: 100% 100%;
+      mask-position: center;
+      -webkit-mask-position: center;
+      mask-repeat: no-repeat;
+      -webkit-mask-repeat: no-repeat;
+    }
+
+    /* 纯爱头部界面的立绘位置（顶部0%，底部300%，中轴线在从右向左33%的位置） */
+    .mask-wrapper.head-view {
+      top: 0% !important;
+      bottom: -200vh !important;
+      height: 300vh !important;
+      left: 67% !important;
+      right: auto !important;
+      transform: translateX(-50%) !important;
+      width: 200vw !important;
+      transition: top 1.5s cubic-bezier(0.4, 0, 0.2, 1),
+                  bottom 1.5s cubic-bezier(0.4, 0, 0.2, 1),
+                  height 1.5s cubic-bezier(0.4, 0, 0.2, 1),
+                  left 1.5s cubic-bezier(0.4, 0, 0.2, 1),
+                  right 1.5s cubic-bezier(0.4, 0, 0.2, 1),
+                  width 1.5s cubic-bezier(0.4, 0, 0.2, 1),
+                  transform 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .mask-wrapper.head-view .hstatus-sprite-mask-wrap {
+      mask-image: radial-gradient(
+        circle at 50% 16.67%,
+        white 0%,
+        white 40vh,
+        transparent 50vh
+      );
+      -webkit-mask-image: radial-gradient(
+        circle at 50% 16.67%,
+        white 0%,
+        white 40vh,
+        transparent 50vh
+      );
+    }
+
+    /* 纯爱头部界面的立绘图片高度 */
+    .mask-wrapper.head-view .hstatus-sprite-images,
+    .mask-wrapper.head-view .hstatus-sprite-body,
+    .mask-wrapper.head-view .hstatus-sprite-cum,
+    .mask-wrapper.head-view .hstatus-sprite-clothes {
+      height: 300vh !important; /* 从设备0%到300%，高度为300vh，强制保持 */
+      /* 平滑过渡：加速-匀速-减速，总时长1.5s */
+      transition: height 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* 纯爱胸部界面的立绘位置（顶部往上50vh，底部往下150vh，遮罩不变化） */
+    /* 使用transform实现同步缩放，避免先移动头部 */
+    .mask-wrapper .hstatus-sprite-images.chest-view {
+      position: relative;
+      /* 高度从140vh变为300vh（50vh + 100vh + 150vh = 300vh） */
+      height: 300vh;
+      /* 使用transform: translateY向上移动50vh，同时高度变化，实现同步缩放 */
+      transform: translateY(-50vh);
+      /* 平滑过渡：同步执行高度和位置变化，总时长1.5s，使用平滑的缓动函数 */
+      transition: height 1.5s cubic-bezier(0.25, 0.1, 0.25, 1),
+                  transform 1.5s cubic-bezier(0.25, 0.1, 0.25, 1);
+    }
+
+    /* 纯爱胸部界面的立绘图片高度 */
+    .mask-wrapper .hstatus-sprite-images.chest-view .hstatus-sprite-body,
+    .mask-wrapper .hstatus-sprite-images.chest-view .hstatus-sprite-cum,
+    .mask-wrapper .hstatus-sprite-images.chest-view .hstatus-sprite-clothes {
+      height: 300vh !important; /* 从-50vh到250vh，高度为300vh */
+      /* 平滑过渡：与容器同步，总时长1.5s，使用相同的缓动函数确保平滑 */
+      transition: height 1.5s cubic-bezier(0.25, 0.1, 0.25, 1);
+    }
+
+    /* 胸部界面服装层的遮罩圆（只对服装层起效果，只在胸部界面有效） */
+    /* 遮罩逻辑：遮罩里面的部分不显示（transparent），遮罩外面的显示（white） */
+    .mask-wrapper .hstatus-sprite-images.chest-view .hstatus-sprite-clothes {
+      /* 初始状态：无遮罩，正常显示 */
+      mask-image: none;
+      -webkit-mask-image: none;
+      opacity: 1;
+      /* 延迟1.5s后，1s扩散动画 */
+      animation: chestViewClothesMaskExpand 1s ease-out 1.5s forwards;
+    }
+
+    /* 胸部界面服装层遮罩扩散动画 */
+    @keyframes chestViewClothesMaskExpand {
+      0% {
+        /* 初始状态：无遮罩，正常显示 */
+        mask-image: none;
+        -webkit-mask-image: none;
+        opacity: 1;
+      }
+      1% {
+        /* 立即应用遮罩，从中心点开始（半径为0） */
+        mask-image: radial-gradient(
+          circle at 50% 33.33%,
+          transparent 0%,
+          transparent 0vh,
+          white 0vh,
+          white 100%
+        );
+        -webkit-mask-image: radial-gradient(
+          circle at 50% 33.33%,
+          transparent 0%,
+          transparent 0vh,
+          white 0vh,
+          white 100%
+        );
+        mask-size: 100% 100%;
+        -webkit-mask-size: 100% 100%;
+        mask-position: center;
+        -webkit-mask-position: center;
+        mask-repeat: no-repeat;
+        -webkit-mask-repeat: no-repeat;
+        opacity: 1;
+      }
+      100% {
+        /* 最终状态：扩散到半径30vh，羽化10vh（从30vh到40vh是渐变区域） */
+        /* 径向渐变遮罩：以设备正中央为圆心 */
+        /* 圆心位置：水平50%（居中），垂直33.33%（设备中心50vh相对于容器，从-50vh到250vh，设备中心50vh相对于容器顶部-50vh是100vh，相对于300vh容器是33.33%） */
+        /* 半径30vh，往外羽化10vh（从30vh到40vh是渐变区域） */
+        /* 0到30vh：不显示（transparent，遮罩内） */
+        /* 30vh到40vh：渐变（从transparent到white） */
+        /* 40vh外：显示（white，遮罩外） */
+        mask-image: radial-gradient(
+          circle at 50% 33.33%,
+          transparent 0%,
+          transparent 30vh,
+          white 40vh,
+          white 100%
+        );
+        -webkit-mask-image: radial-gradient(
+          circle at 50% 33.33%,
+          transparent 0%,
+          transparent 30vh,
+          white 40vh,
+          white 100%
+        );
+        mask-size: 100% 100%;
+        -webkit-mask-size: 100% 100%;
+        mask-position: center;
+        -webkit-mask-position: center;
+        mask-repeat: no-repeat;
+        -webkit-mask-repeat: no-repeat;
+        opacity: 1;
+      }
+    }
+
+    /* 阴部界面立绘位置：顶部-110vh，底部240vh（高度350vh），人物向右偏移10vw */
+    .mask-wrapper .hstatus-sprite-images.crotch-view {
+      position: relative;
+      height: 350vh;
+      transform: translateY(-110vh) translateX(10vw);
+      transition: height 1.5s cubic-bezier(0.25, 0.1, 0.25, 1),
+                  transform 1.5s cubic-bezier(0.25, 0.1, 0.25, 1);
+    }
+
+    /* 阴部界面的立绘图片高度 */
+    .mask-wrapper .hstatus-sprite-images.crotch-view .hstatus-sprite-body,
+    .mask-wrapper .hstatus-sprite-images.crotch-view .hstatus-sprite-cum,
+    .mask-wrapper .hstatus-sprite-images.crotch-view .hstatus-sprite-clothes {
+      height: 350vh !important;
+      transition: height 1.5s cubic-bezier(0.25, 0.1, 0.25, 1);
+    }
+
+    /* 阴部界面服装层遮罩圆（遮罩不随立绘右移，用 mask-position 抵消 10vw） */
+    .mask-wrapper .hstatus-sprite-images.crotch-view .hstatus-sprite-clothes {
+      mask-image: none;
+      -webkit-mask-image: none;
+      opacity: 1;
+      animation: crotchViewClothesMaskExpand 1s ease-out 1.5s forwards;
+      mask-position: -10vw center;
+      -webkit-mask-position: -10vw center;
+    }
+
+    @keyframes crotchViewClothesMaskExpand {
+      0% {
+        mask-image: none;
+        -webkit-mask-image: none;
+        opacity: 1;
+      }
+      1% {
+        /* 圆心垂直：视口50vh 对应容器 160vh/350vh ≈ 45.71% */
+        mask-image: radial-gradient(
+          circle at 50% 45.71%,
+          transparent 0%,
+          transparent 0vh,
+          white 0vh,
+          white 100%
+        );
+        -webkit-mask-image: radial-gradient(
+          circle at 50% 45.71%,
+          transparent 0%,
+          transparent 0vh,
+          white 0vh,
+          white 100%
+        );
+        mask-size: 100% 100%;
+        -webkit-mask-size: 100% 100%;
+        mask-position: -10vw center;
+        -webkit-mask-position: -10vw center;
+        mask-repeat: no-repeat;
+        -webkit-mask-repeat: no-repeat;
+        opacity: 1;
+      }
+      100% {
+        /* 圆心：50vh 对应 160/350≈45.71%，半径30vh，羽化10vh */
+        mask-image: radial-gradient(
+          circle at 50% 45.71%,
+          transparent 0%,
+          transparent 30vh,
+          white 40vh,
+          white 100%
+        );
+        -webkit-mask-image: radial-gradient(
+          circle at 50% 45.71%,
+          transparent 0%,
+          transparent 30vh,
+          white 40vh,
+          white 100%
+        );
+        mask-size: 100% 100%;
+        -webkit-mask-size: 100% 100%;
+        mask-position: -10vw center;
+        -webkit-mask-position: -10vw center;
+        mask-repeat: no-repeat;
+        -webkit-mask-repeat: no-repeat;
+        opacity: 1;
+      }
+    }
+
+    /* 头部界面服装层的遮罩圆（只对服装层起效果，只在头部界面有效） */
+    /* 遮罩逻辑：遮罩里面的部分不显示（transparent），遮罩外面的显示（white） */
+    /* 重要：排除胸部界面，确保头部遮罩和胸部遮罩不会冲突 */
+    .mask-wrapper.head-view .hstatus-sprite-images:not(.chest-view) .hstatus-sprite-clothes {
+      /* 初始状态：无遮罩，正常显示 */
+      mask-image: none;
+      -webkit-mask-image: none;
+      opacity: 1;
+      /* 延迟1.5s后，0.5s应用遮罩 */
+      animation: headViewClothesMaskFadeIn 0.5s ease-out 1.5s forwards;
+    }
+
+    /* 头部界面服装层遮罩淡入动画 */
+    @keyframes headViewClothesMaskFadeIn {
+      0% {
+        /* 初始状态：无遮罩，正常显示 */
+        mask-image: none;
+        -webkit-mask-image: none;
+        opacity: 1;
+      }
+      1% {
+        /* 立即应用遮罩 */
+        /* 径向渐变遮罩：以横向中轴线和右侧往左33%中轴线的交点为圆心 */
+        /* 圆心位置：水平50%（由于遮罩层transform: translateX(-50%)，相对于容器是50%），垂直16.67%（屏幕中心50vh相对于300vh容器） */
+        /* 半径20vh，渐变10vh（从20vh到30vh是渐变区域） */
+        /* 0到20vh：不显示（transparent，遮罩内） */
+        /* 20vh到30vh：渐变（从transparent到white） */
+        /* 30vh外：显示（white，遮罩外） */
+        mask-image: radial-gradient(
+          circle at 50% 16.67%,
+          transparent 0%,
+          transparent 20vh,
+          white 30vh,
+          white 100%
+        );
+        -webkit-mask-image: radial-gradient(
+          circle at 50% 16.67%,
+          transparent 0%,
+          transparent 20vh,
+          white 30vh,
+          white 100%
+        );
+        mask-size: 100% 100%;
+        -webkit-mask-size: 100% 100%;
+        mask-position: center;
+        -webkit-mask-position: center;
+        mask-repeat: no-repeat;
+        -webkit-mask-repeat: no-repeat;
+        opacity: 1;
+      }
+      100% {
+        /* 保持遮罩，完全显示 */
+        mask-image: radial-gradient(
+          circle at 50% 16.67%,
+          transparent 0%,
+          transparent 20vh,
+          white 30vh,
+          white 100%
+        );
+        -webkit-mask-image: radial-gradient(
+          circle at 50% 16.67%,
+          transparent 0%,
+          transparent 30vh,
+          white 40vh,
+          white 100%
+        );
+        mask-size: 100% 100%;
+        -webkit-mask-size: 100% 100%;
+        mask-position: center;
+        -webkit-mask-position: center;
+        mask-repeat: no-repeat;
+        -webkit-mask-repeat: no-repeat;
+        opacity: 1;
+      }
+    }
+
+    /* 确保其他界面不使用头部遮罩 */
+    /* 排除：非头部界面、主界面状态、胸部界面、阴部界面（各有自己的遮罩） */
+    .mask-wrapper:not(.head-view) .hstatus-sprite-images:not(.chest-view):not(.crotch-view) .hstatus-sprite-clothes,
+    .mask-wrapper.head-view.sprite-main-view .hstatus-sprite-clothes,
+    .mask-wrapper.head-view .hstatus-sprite-images.chest-view .hstatus-sprite-clothes,
+    .mask-wrapper.head-view .hstatus-sprite-images.crotch-view .hstatus-sprite-clothes {
+      mask-image: none !important;
+      -webkit-mask-image: none !important;
+      opacity: 1 !important;
+      animation: none !important;
+    }
+
+    /* 确保非胸部/阴部界面不使用胸部/阴部遮罩 */
+    .mask-wrapper .hstatus-sprite-images:not(.chest-view):not(.crotch-view) .hstatus-sprite-clothes {
+      /* 非胸部、非阴部时重置遮罩 */
+      mask-image: none;
+    }
+
+    /* 立绘反向移动回主界面状态（遮罩层和立绘都回到50%位置） */
+    /* 使用更高优先级的选择器，确保覆盖头部界面的样式 */
+    .mask-wrapper.head-view.sprite-main-view {
+      left: 50% !important; /* 中轴线回到50%的位置（居中） */
+      transform: translateX(-50%) !important; /* 将中轴线移动到50%的位置 */
+      width: 200vw !important; /* 保持足够大的宽度 */
+      /* 平滑过渡：加速-匀速-减速，总时长1.5s，与立绘缩放同步 */
+      transition: left 1.5s cubic-bezier(0.4, 0, 0.2, 1),
+                  transform 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .mask-wrapper.head-view .hstatus-sprite-images.sprite-main-view,
+    .mask-wrapper.head-view .hstatus-sprite-body.sprite-main-view,
+    .mask-wrapper.head-view .hstatus-sprite-images.sprite-main-view .hstatus-sprite-cum,
+    .mask-wrapper.head-view .hstatus-sprite-clothes.sprite-main-view {
+      height: 140vh !important; /* 回到主界面状态：从设备0%到140%，高度为140vh */
+      /* 平滑过渡：加速-匀速-减速，总时长1.5s */
+      transition: height 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* Hstatus立绘抖动容器（内层，只应用抖动动画） */
+    .character-shake {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start; /* 从顶部对齐 */
+      /* 只应用抖动动画（增加缓动和加大时长，继续减缓速度） */
+      animation: hstatusShake 20s ease-in-out infinite;
+    }
+
+    /* Hstatus角色立绘容器（包含body和clothes，用于叠加） */
+    .hstatus-sprite-images {
+      position: relative;
+      width: auto; /* 宽度根据高度成比例变化，允许超出屏幕两侧 */
+      height: 140vh; /* 从设备0%到140%，高度为140vh */
+      /* 添加过渡效果，确保可以平滑变化，使用平滑的缓动函数 */
+      transition: height 1.5s cubic-bezier(0.25, 0.1, 0.25, 1),
+                  transform 1.5s cubic-bezier(0.25, 0.1, 0.25, 1);
+    }
+
+    /* Hstatus 人物立绘（Body，最底层） */
+    .hstatus-sprite-body {
+      position: relative;
+      width: auto; /* 宽度根据高度成比例变化，允许超出屏幕两侧 */
+      height: 140vh; /* 从设备0%到140%，高度为140vh */
+      object-fit: contain;
+      z-index: 1; /* 立绘最底，精液图层在上、服装在最上 */
+      display: block;
+      /* 添加过渡效果，确保可以平滑变化，使用平滑的缓动函数 */
+      transition: height 1.5s cubic-bezier(0.25, 0.1, 0.25, 1);
+    }
+
+    /* Hstatus 精液图层：Z 轴高于人物立绘、低于服装；不参与服装遮罩 */
+    .hstatus-sprite-cum {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: auto;
+      height: 140vh;
+      object-fit: contain;
+      z-index: 2; /* 精液图层：高于立绘(1)、低于服装(3) */
+      pointer-events: none;
+      transition: height 1.5s cubic-bezier(0.25, 0.1, 0.25, 1);
+    }
+    .hstatus-sprite-cum[src=""],
+    .hstatus-sprite-cum:not([src]) { display: none; }
+
+    /* Hstatus 角色服装（Clothes，最上层） */
+    .hstatus-sprite-clothes {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: auto; /* 宽度根据高度成比例变化，允许超出屏幕两侧 */
+      height: 140vh; /* 从设备0%到140%，高度为140vh */
+      object-fit: contain;
+      z-index: 3; /* 服装在精液图层之上 */
+      /* 添加过渡效果，确保可以平滑变化，使用平滑的缓动函数 */
+      transition: height 1.5s cubic-bezier(0.25, 0.1, 0.25, 1);
+    }
+
+    /* 子宫精液弹窗：在 characterShake 内与立绘同容器，不设自身动画，完全随父级抖动（频率/位置/方向与立绘一致），层级高于服装 */
+    .hstatus-womb-popup {
+      position: absolute;
+      left: 50%;
+      top: 0vh;
+      max-width: min(40vw, 400px);
+      max-height: 60vh;
+      object-fit: contain;
+      z-index: 4;
+      pointer-events: none;
+      display: none;
+    }
+
+    /* Hstatus文字面板容器 */
+    .hstatus-text-panels {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 3; /* 位于立绘之上 */
+      pointer-events: none; /* 不阻挡点击事件 */
+    }
+
+    /* Hstatus外层高光层（平行四边形遮罩从左往右移动） */
+    @keyframes hstatusHighlightMove {
+      0% {
+        mask-position: -100% 50%;
+        -webkit-mask-position: -100% 50%;
+      }
+      100% {
+        mask-position: 200% 50%;
+        -webkit-mask-position: 200% 50%;
+      }
+    }
+
+    .hstatus-outer-highlight {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100vw; /* 完全铺满屏幕宽度 */
+      height: 100vh; /* 完全铺满屏幕高度 */
+      z-index: 3.5; /* 位于文字面板之上，退出按钮之下 */
+      pointer-events: none; /* 不阻挡点击事件 */
+      object-fit: cover;
+      /* 使用倾斜的线性渐变创建平行四边形遮罩效果，带柔化边缘 */
+      /* 创建一个倾斜的遮罩带，从左往右移动 */
+      /* 平行四边形角度约15度，宽度为视口宽度的60% */
+      mask-image: linear-gradient(
+        15deg,
+        transparent 0%,
+        transparent 20%,
+        rgba(255, 255, 255, 0.3) 25%,
+        rgba(255, 255, 255, 1) 30%,
+        rgba(255, 255, 255, 1) 70%,
+        rgba(255, 255, 255, 0.3) 75%,
+        transparent 80%,
+        transparent 100%
+      );
+      -webkit-mask-image: linear-gradient(
+        15deg,
+        transparent 0%,
+        transparent 20%,
+        rgba(255, 255, 255, 0.3) 25%,
+        rgba(255, 255, 255, 1) 30%,
+        rgba(255, 255, 255, 1) 70%,
+        rgba(255, 255, 255, 0.3) 75%,
+        transparent 80%,
+        transparent 100%
+      );
+      mask-size: 60% 200%;
+      -webkit-mask-size: 60% 200%;
+      mask-position: -100% 50%;
+      -webkit-mask-position: -100% 50%;
+      mask-repeat: no-repeat;
+      -webkit-mask-repeat: no-repeat;
+      /* 从左往右移动动画 */
+      animation: hstatusHighlightMove 8s linear infinite;
+    }
+
+    /* Hstatus左侧文字面板（位置由 JS 根据屏幕宽高比设置 --hstatus-text-inset-percent，16:9 为 30%，9:16 为 10%） */
+    .hstatus-text-panel-left {
+      position: absolute;
+      left: var(--hstatus-text-inset-percent, 30%);
+      top: 50%;
+      /* 基础定位和抖动动画都在动画中处理 */
+      display: flex;
+      flex-direction: column;
+      gap: clamp(10px, 1.2vw, 16px);
+      /* 允许按比例放大 */
+      transform-origin: center center;
+      /* 应用文字抖动动画（与右侧共享同一个移动模式） */
+      animation: hstatusTextShakeLeft 20s ease-in-out infinite;
+    }
+
+    /* Hstatus右侧文字面板（与左侧对称，同一变量） */
+    .hstatus-text-panel-right {
+      position: absolute;
+      right: var(--hstatus-text-inset-percent, 30%);
+      top: 50%;
+      /* 基础定位和抖动动画都在动画中处理 */
+      display: flex;
+      flex-direction: column;
+      gap: clamp(10px, 1.2vw, 16px);
+      /* 允许按比例放大 */
+      transform-origin: center center;
+      /* 应用文字抖动动画（与左侧共享同一个移动模式） */
+      animation: hstatusTextShakeRight 20s ease-in-out infinite;
+    }
+    /* 阴部界面右侧：整体位置往下 20vh、往右 20%（右缘距视口右侧 20%） */
+    .hstatus-text-panel-right.hstatus-right-crotch-mode {
+      top: calc(50% + 20vh);
+      right: 20%;
+    }
+    /* 阴部界面右侧：内容区相对定位并保证宽度，避免绝对子元素 100% 宽度坍缩导致每字换行 */
+    .hstatus-text-panel-right.hstatus-right-crotch-mode .hstatus-text-content {
+      position: relative;
+      min-height: 80vh;
+      min-width: 12em;
+      width: max-content;
+    }
+    /* 前两行（与你足交次数、被你足部射精次数）整体中轴线放在横中轴上 */
+    .hstatus-crotch-right-center {
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 100%;
+    }
+    .hstatus-crotch-right-below {
+      position: absolute;
+      left: 0;
+      top: 58%;
+      width: 100%;
+    }
+
+    /* Hstatus文字内容 */
+    .hstatus-text-content {
+      color: #ffffff;
+      font-family: 'Microsoft YaHei', '微软雅黑', Arial, sans-serif;
+      font-size: clamp(14px, 1.8vw, 20px);
+      line-height: 1.8;
+      text-shadow:
+        0 0 8px rgba(135, 206, 250, 0.9),
+        0 0 15px rgba(135, 206, 250, 0.6),
+        0 0 25px rgba(135, 206, 250, 0.4),
+        0 0 35px rgba(135, 206, 250, 0.2);
+      white-space: pre-line;
+      background: none; /* 无背景 */
+      /* 允许按比例放大 */
+      transform-origin: center center;
+      will-change: transform;
+    }
+
+    /* Hstatus文字行（用于缩进） */
+    .hstatus-text-line {
+      display: block;
+      font-size: clamp(14px, 1.8vw, 20px);
+      /* 允许按比例放大 */
+      transform-origin: center center;
+      will-change: transform;
+    }

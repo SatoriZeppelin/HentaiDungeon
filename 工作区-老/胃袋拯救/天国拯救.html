@@ -1,0 +1,2264 @@
+```
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title></title>
+  <style>
+    :root {
+        --gold-1: #7a5a12;
+        --gold-2: #a67c1b;
+        --gold-3: #d4af37;
+        --gold-4: #f6e27a;
+        --gold-5: #fff2b2;
+      }
+
+      html, body { height: auto; min-height: 100%; }
+
+    body {
+      margin: 0;
+        padding: 0; /* 贴边以填满可用宽高 */
+        font-size: 0; /* 隐藏文件开头反引号的可视占位，避免顶端出现一行空白或被裁切感 */
+        line-height: 0;
+        background: radial-gradient(1200px 800px at 50% 0%, #14120d, #0b0a08 60%, #060605);
+        overflow-x: hidden; /* 禁止横向滚动条 */
+        overflow-y: auto;   /* 仅允许纵向滚动 */
+      }
+
+      .frame {
+        --frame-pad: 20px;
+      position: relative;
+      width: 100%;
+        height: 100%; /* 填满父容器高度，面板不足时触发内部滚动 */
+        min-height: 600px; /* 至少 600px，不依赖父容器固定高度 */
+        box-sizing: border-box; /* 含边框与内边距，避免横向溢出 */
+        padding: var(--frame-pad); /* 内衬，避免羊皮纸紧贴金边 */
+        border: 10px solid transparent;
+        /* 双背景：内层为暗色，仅在 padding 区出现；外层为金色渐变，仅在边框区出现 */
+        background-image:
+          linear-gradient(#121212, #121212),
+          linear-gradient(145deg, var(--gold-1), var(--gold-3) 22%, var(--gold-5) 40%, var(--gold-2) 62%, var(--gold-4) 80%, var(--gold-1));
+        background-origin: padding-box, border-box;
+        background-clip: padding-box, border-box;
+        box-shadow:
+          0 10px 30px rgba(0, 0, 0, 0.5),
+          inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+        overflow-x: hidden; /* 禁止横向滚动条 */
+        overflow-y: auto;   /* 仅允许纵向滚动 */
+      }
+
+      /* 角部简洁装饰（L 形） */
+    .corner {
+      position: absolute;
+        width: 22px;
+        height: 22px;
+      pointer-events: none;
+        background-repeat: no-repeat;
+        background-size: 100% 3px, 3px 100%;
+        filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.4));
+      }
+
+      .corner.tl {
+        top: 6px;
+        left: 6px;
+        background-image:
+          linear-gradient(to right, var(--gold-4), var(--gold-2)),
+          linear-gradient(to bottom, var(--gold-4), var(--gold-2));
+        background-position: top left, top left;
+      }
+
+      .corner.tr {
+        top: 6px;
+        right: 6px;
+        background-image:
+          linear-gradient(to left, var(--gold-4), var(--gold-2)),
+          linear-gradient(to bottom, var(--gold-4), var(--gold-2));
+        background-position: top right, top right;
+      }
+
+      .corner.bl {
+        bottom: 6px;
+        left: 6px;
+        background-image:
+          linear-gradient(to right, var(--gold-4), var(--gold-2)),
+          linear-gradient(to top, var(--gold-4), var(--gold-2));
+        background-position: bottom left, bottom left;
+      }
+
+      .corner.br {
+        bottom: 6px;
+        right: 6px;
+        background-image:
+          linear-gradient(to left, var(--gold-4), var(--gold-2)),
+          linear-gradient(to top, var(--gold-4), var(--gold-2));
+        background-position: bottom right, bottom right;
+      }
+
+    .parchment {
+        --divider-h: 12px;
+        --divider-dark-gap: 10px; /* 分割线上下的黑色区域高度 */
+        --parch-b: 1px;
+        width: 100%;
+        min-height: 600px; /* 保持羊皮纸区域最小 600px */
+        aspect-ratio: 2 / 3; /* 高度 = 宽度 * 1.5 */
+        box-sizing: border-box; /* 100% 宽度包含边框，避免横向溢出 */
+        display: flex;
+        flex-direction: column;
+        position: relative; /* 为全局背景与覆盖层提供定位上下文 */
+        background-color: #f4e8c1; /* 羊皮纸底色 */
+        background-image:
+          radial-gradient(1000px 600px at 20% 10%, rgba(160, 120, 60, 0.15), transparent 60%),
+          radial-gradient(800px 500px at 80% 80%, rgba(120, 90, 40, 0.12), transparent 60%),
+          radial-gradient(400px 300px at 50% 50%, rgba(255, 255, 255, 0.3), transparent 60%),
+          repeating-linear-gradient(0deg, rgba(110, 82, 40, 0.04), rgba(110, 82, 40, 0.04) 2px, rgba(255, 255, 255, 0.04) 2px, rgba(255, 255, 255, 0.04) 4px);
+      box-shadow:
+          inset 0 0 60px rgba(0, 0, 0, 0.18),
+          inset 0 0 8px rgba(110, 82, 40, 0.35),
+          0 1px 0 rgba(255, 255, 255, 0.2);
+        border: var(--parch-b) solid rgba(110, 82, 40, 0.25);
+      }
+
+      /* 跨越上下区域的整体背景：两张图作为一个整体显示（支持脚本动态切换） */
+      .parchment::before {
+      content: "";
+      position: absolute;
+        inset: 0;
+        background-image: var(--bg-top, url('https://files.catbox.moe/uo5c86.png')), var(--bg-bottom, url('https://files.catbox.moe/v8hr1y.png'));
+        background-repeat: no-repeat, no-repeat;
+        background-position: top center, bottom center; /* 上图靠顶，中图靠底，组合为整体场景 */
+        background-size: cover, cover; /* 随宽度自适应覆盖 */
+        z-index: 0; /* 位于内容之下 */
+      pointer-events: none;
+      }
+
+      .stage {
+        flex: 2 1 0; /* 上部 2/3 区域：立绘区 */
+        position: relative; /* 立绘内容位于背景上方 */
+        z-index: 2;
+        overflow: hidden;
+      }
+
+      /* 立绘区左下角名牌（显示：角色名 · 立绘名） */
+      .nameplate {
+        position: absolute;
+        left: 12px;
+        bottom: 10px;
+        color: #f6e27a;
+        font: 16px/1.2 "STKaiti", "KaiTi", "Kaiti SC", "Songti SC", "Noto Serif SC", "Source Han Serif SC", "SimSun", Georgia, serif;
+        text-shadow: 0 1px 2px rgba(0,0,0,0.6), 0 0 1px rgba(0,0,0,0.6);
+        letter-spacing: 0.5px;
+        pointer-events: none;
+        z-index: 3;
+      }
+      .nameplate .np-top { font-weight: 700; font-size: 22px; }
+      .nameplate .np-bottom { font-weight: 700; font-size: 20px; opacity: .98; }
+
+      .divider {
+      position: relative;
+        flex: 0 0 var(--divider-h);
+        /* 让分割线横向延伸到黑色 padding 区域 */
+        margin-left: calc(var(--frame-pad) * -1 - var(--parch-b));
+        width: calc(100% + (var(--frame-pad) + var(--parch-b)) * 2);
+        box-sizing: border-box;
+        /* 通过水平内边距标出羊皮纸有效区域，用 background-clip 把渐变限制在该区域 */
+        padding-left: calc(var(--frame-pad) + var(--parch-b));
+        padding-right: calc(var(--frame-pad) + var(--parch-b));
+        background-image:
+          /* 底层：纯色金线，覆盖整条（含黑色区域），用于与溜边视觉连贯 */
+          linear-gradient(90deg, var(--gold-3), var(--gold-3)),
+          /* 顶层：仅在羊皮纸区域显示的金色渐变 */
+          linear-gradient(
+            90deg,
+            var(--gold-1),
+            var(--gold-3) 20%,
+            var(--gold-5) 45%,
+            var(--gold-2) 65%,
+            var(--gold-4) 85%,
+            var(--gold-1)
+          );
+        /* 将顶层渐变裁剪到 content-box（羊皮纸宽度内），底层纯色覆盖整条 */
+        background-clip: border-box, content-box;
+        z-index: 3;
+      box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.35),
+          inset 0 -1px 0 rgba(0, 0, 0, 0.25),
+          0 2px 6px rgba(0, 0, 0, 0.25);
+      }
+
+      /* 分割线上下的黑色区域，也跨越黑色 padding 区域 */
+      .divider::before,
+      .divider::after {
+      content: "";
+      position: absolute;
+        left: calc((var(--frame-pad) + var(--parch-b)) * -1);
+        width: calc(100% + (var(--frame-pad) + var(--parch-b)) * 2);
+        height: var(--divider-dark-gap);
+        background: #121212;
+      pointer-events: none;
+      }
+
+      .divider::before { top: calc(var(--divider-dark-gap) * -1); }
+      .divider::after { bottom: calc(var(--divider-dark-gap) * -1); }
+
+      .dialogue {
+        flex: 1 1 0; /* 下部 1/3 区域：对话区 */
+        position: relative; /* 为背景半透明覆盖层提供定位 */
+        z-index: 2;
+        overflow: hidden;
+      }
+
+      /* 对话区：仅让背景变暗 50%，不改变图片本身 */
+      .dialogue::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-color: rgba(244, 232, 193, 0.75); /* 半透明羊皮纸底色 */
+        background-image:
+          radial-gradient(800px 400px at 20% 10%, rgba(160, 120, 60, 0.12), transparent 60%),
+          radial-gradient(600px 300px at 80% 80%, rgba(120, 90, 40, 0.10), transparent 60%),
+          radial-gradient(300px 200px at 50% 40%, rgba(255, 255, 255, 0.22), transparent 60%),
+          repeating-linear-gradient(0deg, rgba(110, 82, 40, 0.04), rgba(110, 82, 40, 0.04) 2px, rgba(255, 255, 255, 0.04) 2px, rgba(255, 255, 255, 0.04) 4px);
+        box-shadow:
+          inset 0 0 30px rgba(0, 0, 0, 0.2),
+          inset 0 0 6px rgba(110, 82, 40, 0.25);
+        border: 1px solid rgba(110, 82, 40, 0.25);
+        z-index: 1; /* 处于背景上、文字下 */
+        pointer-events: none;
+      }
+      .dialogue > * { position: relative; z-index: 2; }
+
+      /* 分页指示（菱形），置于分割线中部且高于分割线 */
+      .divider .dialogue-indicators {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        display: flex;
+        gap: 12px;
+        z-index: 4; /* 高于 .divider 的 z-index: 3 */
+        pointer-events: auto; /* 允许点击 */
+      }
+      .divider .dialogue-indicators .diamond {
+      width: 14px;
+      height: 14px;
+      transform: rotate(45deg);
+        background: #ffffff;
+        cursor: pointer;
+        box-shadow:
+          inset 2px 2px 3px rgba(0,0,0,0.28),
+          inset -2px -2px 3px rgba(255,255,255,0.75),
+          0 0 0 2px var(--gold-3),       /* 2px 金色溜边 */
+          0 0 0 3px rgba(0,0,0,0.22);   /* 溜边外的轻微描边分离背景 */
+      }
+      .divider .dialogue-indicators .diamond.active {
+        /* 选中：纯金色渐变；仅保留外部投影与内部高光线，去除其它内阴影 */
+        background-image: linear-gradient(145deg, var(--gold-2), var(--gold-3) 45%, var(--gold-4) 80%);
+        box-shadow:
+          0 3px 6px rgba(0,0,0,0.35),            /* 外部投影 */
+          inset 0 1px 0 rgba(255,255,255,0.85),   /* 内部高光（保留） */
+          0 0 0 2px var(--gold-2),                /* 2px 金色溜边 */
+          0 0 0 3px rgba(0,0,0,0.28);             /* 外侧细描边 */
+      }
+
+      /* 文本框（靠左靠上对齐） */
+      .dialogue-box {
+        position: absolute;
+        inset: 0;
+        padding: 14px 18px 20px 18px;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        gap: 8px;
+        color: #2b1e0a;
+        font: 700 20px/1.9 "STKaiti", "KaiTi", "Kaiti SC", "Songti SC", "Noto Serif SC", "Source Han Serif SC", "SimSun", Georgia, serif; /* 古风字体加粗 */
+      user-select: none;
+    }
+      .dialogue-name { display: none; }
+      .dialogue-text {
+        white-space: pre-wrap;
+        word-break: break-word;
+        margin-top: 12px; /* 文本下移一点 */
+      }
+      /* 文本区右下角图标 */
+      .dialogue-icon {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        width: 40px;
+        height: 40px;
+        background: url('https://files.catbox.moe/z6iihd.png') no-repeat center / contain;
+        pointer-events: auto;
+        cursor: pointer;
+        opacity: 0.9;
+        transition: transform .12s ease, filter .12s ease;
+      }
+      .dialogue-icon:hover { transform: scale(1.08); filter: brightness(1.05); }
+      .dialogue-icon:active { transform: translateY(1px) scale(1.02); }
+
+      /* 菜单区模态层 */
+      .modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,0.55);
+        display: none; /* 通过 .show 切换可见 */
+        align-items: center;
+        justify-content: center;
+        z-index: 999;
+      }
+      .modal-overlay.show { display: flex; }
+      .status-panel {
+        width: min(86vw, 560px);
+        aspect-ratio: 2 / 3; /* 高度 = 宽度 * 1.5 */
+        box-sizing: border-box;
+        background-color: #f4e8c1;
+        background-image:
+          radial-gradient(1000px 600px at 20% 10%, rgba(160, 120, 60, 0.15), transparent 60%),
+          radial-gradient(800px 500px at 80% 80%, rgba(120, 90, 40, 0.12), transparent 60%),
+          radial-gradient(400px 300px at 50% 50%, rgba(255, 255, 255, 0.3), transparent 60%),
+          repeating-linear-gradient(0deg, rgba(110, 82, 40, 0.04), rgba(110, 82, 40, 0.04) 2px, rgba(255, 255, 255, 0.04) 2px, rgba(255, 255, 255, 0.04) 4px);
+        border: 10px solid transparent; /* 金色溜边（直角） */
+        border-image: conic-gradient(from 20deg,
+                        var(--gold-3), var(--gold-1), var(--gold-2), var(--gold-4), var(--gold-1), var(--gold-3)) 1;
+        border-radius: 0;
+        box-shadow:
+          0 20px 50px rgba(0,0,0,0.45),
+          inset 0 0 60px rgba(0,0,0,0.18),
+          inset 0 0 8px rgba(110, 82, 40, 0.35);
+        display: flex;
+        flex-direction: column;
+        padding: 16px 18px;
+        transform: translateY(8px) scale(0.98);
+        opacity: 0;
+        transition: transform .18s ease, opacity .18s ease;
+        position: relative; /* 供顶层溜边覆盖层定位 */
+      }
+      /* 顶层溜边覆盖层：保证内容与旗帜在其之下 */
+      .status-panel::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        border: 10px solid transparent;
+        border-image: conic-gradient(from 20deg,
+                        var(--gold-3), var(--gold-1), var(--gold-2), var(--gold-4), var(--gold-1), var(--gold-3)) 1;
+        border-radius: 0;
+        box-sizing: border-box;
+        z-index: 7;
+      }
+      .modal-overlay.show .status-panel { transform: translateY(0) scale(1); opacity: 1; }
+      .status-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 10px;
+        color: #2b1e0a;
+        font: 700 16px/1.2 "STKaiti", "KaiTi", "Kaiti SC", "Songti SC", "Noto Serif SC", "Source Han Serif SC", "SimSun", Georgia, serif;
+      }
+      .status-close {
+        width: 28px;
+        height: 28px;
+      background: linear-gradient(180deg, var(--gold-4), var(--gold-2));
+      border: 1px solid var(--gold-1);
+        box-shadow: 0 4px 10px rgba(202, 167, 88, 0.35), inset 0 1px 0 rgba(255,255,255,0.35);
+        cursor: pointer;
+        transition: transform .12s ease, filter .12s ease;
+      }
+      .status-close:hover { filter: saturate(1.08); }
+      .status-close:active { transform: translateY(1px); }
+
+      /* 菜单区内容区：置中 */
+      .status-body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        /* 统一定义金色圆环的尺寸，黑色圆环跟随减 12px */
+        --gold-ring-size: clamp(180px, 40vmin, 360px);
+      }
+
+      /* 顶部两侧竖直旗帜 */
+      .status-banners {
+        position: absolute;
+        /* 原对齐基础上再下移 5px */
+        top: -11px;
+        left: 0;
+        right: 0;
+        display: flex;
+        justify-content: flex-start; /* 靠左对齐 */
+        gap: 8px; /* 两旗之间间距 */
+        padding: 0 12px;
+        pointer-events: auto; /* 允许点击 */
+        z-index: 6; /* 低于 ::after 的 z-index:7，确保溜边在上，旗帜在下 */
+      }
+      .status-banners .banner {
+        width: 36px;
+        height: 56px; /* 缩小尺寸 */
+        background: linear-gradient(180deg, #2b1e0a, #0e0d0b);
+        border: 2px solid var(--gold-3);
+        border-bottom: none; /* 底部改为尖端，不要直线底边 */
+        box-shadow: 0 4px 10px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.15);
+        color: var(--gold-4);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding-top: 8px; /* 文字符号整体下移（配合缩放） */
+        writing-mode: vertical-rl;
+        text-orientation: upright;
+        font: 700 14px/1 "STKaiti", "KaiTi", "Kaiti SC", "Songti SC", "Noto Serif SC", "Source Han Serif SC", "SimSun", Georgia, serif;
+        letter-spacing: 1px;
+        position: relative;
+        cursor: pointer;
+        transition: transform .12s ease, filter .12s ease, box-shadow .12s ease;
+      }
+      .status-banners .banner:hover { filter: brightness(1.06); transform: translateY(-1px); }
+      .status-banners .banner:active { transform: translateY(1px); }
+      .status-banners .banner.active {
+        box-shadow: 0 6px 14px rgba(0,0,0,0.45), 0 0 10px rgba(212,175,55,0.35), inset 0 1px 0 rgba(255,255,255,0.25);
+        border-color: var(--gold-4);
+      }
+      .status-banners .banner::after {
+        content: "";
+        position: absolute;
+        bottom: -14px; /* 配合高度缩小尖端 */
+      left: 50%;
+        transform: translateX(-50%);
+        border-left: 18px solid transparent; /* 宽度一半 */
+        border-right: 18px solid transparent;
+        border-top: 14px solid #0e0d0b; /* 旗帜尖端同旗面黑色 */
+      }
+
+      /* 模式显示切换：在遮罩上标记 data-mode */
+      .modal-overlay[data-mode="malison"] .malison-orbit { display: grid; }
+      .modal-overlay[data-mode="malison"] .status-mode { display: none; }
+      .modal-overlay[data-mode="malison"] .settings-mode { display: none; }
+      .modal-overlay[data-mode="status"] .malison-orbit { display: none; }
+      .modal-overlay[data-mode="status"] .status-mode { display: flex; }
+      .modal-overlay[data-mode="status"] .settings-mode { display: none; }
+      .modal-overlay[data-mode="settings"] .malison-orbit { display: none; }
+      .modal-overlay[data-mode="settings"] .status-mode { display: none; }
+      .modal-overlay[data-mode="settings"] .settings-mode { display: flex; }
+      .status-mode { 
+        display: none; 
+        flex-direction: column;
+        align-items: center; 
+        justify-content: flex-start;
+        padding-top: 90px; /* 为顶部旗帜留出间距 */
+      }
+            .settings-mode {
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        padding-top: 90px; /* 为顶部旗帜留出间距 */
+      }
+
+      /* 设置界面文字样式 */
+      .settings-mode label {
+        color: #2b1e0a !important;
+        font-family: 'STKaiti', 'KaiTi', 'Kaiti SC', 'Songti SC', 'Noto Serif SC', 'Source Han Serif SC', 'SimSun', Georgia, serif !important;
+        font-size: 16px !important;
+        font-weight: 700 !important;
+        display: block !important;
+      }
+
+      .settings-mode span {
+        color: #2b1e0a !important;
+        font-family: 'STKaiti', 'KaiTi', 'Kaiti SC', 'Songti SC', 'Noto Serif SC', 'Source Han Serif SC', 'SimSun', Georgia, serif !important;
+        font-size: 14px !important;
+        font-weight: 700 !important;
+      }
+
+      .settings-mode h3 {
+        color: #2b1e0a !important;
+        font-family: 'STKaiti', 'KaiTi', 'Kaiti SC', 'Songti SC', 'Noto Serif SC', 'Source Han Serif SC', 'SimSun', Georgia, serif !important;
+        font-size: 18px !important;
+        font-weight: 700 !important;
+      }
+
+      /* 自定义滑块样式 */
+      .custom-slider {
+        -webkit-appearance: none;
+        appearance: none;
+        height: 6px;
+        border-radius: 3px;
+        background: #ddd;
+        outline: none;
+        opacity: 0.8;
+        transition: opacity 0.2s;
+      }
+
+      .custom-slider:hover {
+        opacity: 1;
+      }
+
+      .custom-slider::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: #2b1e0a;
+        cursor: pointer;
+        border: 2px solid #fff;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+      }
+
+      .custom-slider::-moz-range-thumb {
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: #2b1e0a;
+        cursor: pointer;
+        border: 2px solid #fff;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+      }
+
+      /* 重置按钮样式 */
+      .reset-button {
+        padding: 10px 24px;
+        background: linear-gradient(145deg, #f4e8c1, #e6d4a5);
+        border: 2px solid #8b6914;
+        border-radius: 6px;
+        color: #2b1e0a;
+        font-family: "STKaiti", "KaiTi", "Kaiti SC", "Songti SC", "Noto Serif SC", "Source Han Serif SC", "SimSun", Georgia, serif;
+        font-size: 16px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 3px 6px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.3);
+        letter-spacing: 0.5px;
+      }
+
+      .reset-button:hover {
+        background: linear-gradient(145deg, #e6d4a5, #d4c293);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.3);
+      }
+
+      .reset-button:active {
+        transform: translateY(0);
+        box-shadow: 0 2px 4px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.3);
+      }
+      /* 状态界面：为证件照区留出与顶部旗帜的间距，避免重叠 */
+      .modal-overlay[data-mode="status"] .id-card { margin-top: 0; }
+
+      /* 角色头像框容器 */
+      .character-avatars {
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+      }
+      .character-avatar {
+        width: 60px;
+        height: 60px;
+        border: 2px solid var(--gold-3);
+        box-sizing: border-box;
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        cursor: pointer;
+        transition: transform .12s ease, box-shadow .12s ease;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.15);
+      }
+      .character-avatar:hover {
+        transform: scale(1.05);
+        box-shadow: 0 4px 10px rgba(0,0,0,0.35), 0 0 8px rgba(212,175,55,0.25), inset 0 1px 0 rgba(255,255,255,0.25);
+      }
+      .character-avatar:active {
+        transform: scale(0.98);
+      }
+      .character-avatar.active {
+        border-color: var(--gold-4);
+        box-shadow: 0 6px 14px rgba(0,0,0,0.45), 0 0 12px rgba(212,175,55,0.45), inset 0 1px 0 rgba(255,255,255,0.35);
+        transform: scale(1.08);
+      }
+      .character-avatar.lumino { background-image: url('https://files.catbox.moe/tqjx5o.png'); }
+      .character-avatar.rodrika { background-image: url('https://files.catbox.moe/ot2qs9.png'); }
+      .character-avatar.misera { background-image: url('https://files.catbox.moe/jeniol.png'); }
+      .character-avatar.oxitana { background-image: url('https://files.catbox.moe/5d1e4p.png'); }
+
+      /* 状态界面：1:1 证件照样式方块（羊皮纸 + 棕色边框） */
+      .id-card {
+        width: min(70vmin, 420px); /* 扩大尺寸 */
+        aspect-ratio: 2 / 2.5; /* 宽:高 = 2:2.5（高为 2.5），降低高度 */
+        box-sizing: border-box;
+        background-color: #f4e8c1;
+        background-image:
+          radial-gradient(1000px 600px at 20% 10%, rgba(160,120,60,0.15), transparent 60%),
+          radial-gradient(800px 500px at 80% 80%, rgba(120,90,40,0.12), transparent 60%),
+          radial-gradient(400px 300px at 50% 50%, rgba(255,255,255,0.28), transparent 60%),
+          repeating-linear-gradient(0deg, rgba(110,82,40,0.04), rgba(110,82,40,0.04) 2px, rgba(255,255,255,0.04) 2px, rgba(255,255,255,0.04) 4px);
+        border: 3px solid #6e4b2b; /* 棕色边框 */
+        box-shadow:
+          inset 0 0 60px rgba(0,0,0,0.18),
+          inset 0 0 8px rgba(110,82,40,0.35),
+          0 1px 0 rgba(0,0,0,0.1);
+        display: flex;
+        flex-direction: column;
+        padding: 15px;
+      position: relative;
+      }
+
+      /* 身份证证件照框 */
+      .id-card-photo {
+        position: absolute;
+        top: 15px;
+        left: 15px;
+        width: calc((100% - 45px) / 2); /* 与正方框宽度相同：(总宽度 - 左边距 - 右边距 - 中间间距) / 2 */
+        aspect-ratio: 5 / 7; /* 宽:高 = 5:7 */
+        background-color: #f4e8c1;
+        background-image:
+          radial-gradient(400px 400px at 20% 10%, rgba(160,120,60,0.12), transparent 60%),
+          radial-gradient(300px 300px at 80% 80%, rgba(120,90,40,0.10), transparent 60%),
+          radial-gradient(200px 200px at 50% 50%, rgba(255,255,255,0.25), transparent 60%),
+          repeating-linear-gradient(0deg, rgba(110,82,40,0.04), rgba(110,82,40,0.04) 2px, rgba(255,255,255,0.04) 2px, rgba(255,255,255,0.04) 4px);
+        border: 2px solid #6e4b2b;
+      box-shadow:
+          inset 0 0 30px rgba(0,0,0,0.15),
+          inset 0 0 6px rgba(110,82,40,0.3),
+          0 1px 0 rgba(0,0,0,0.08);
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+      }
+
+      /* 身份证信息文字区域 */
+      .id-card-info {
+      position: absolute;
+        top: 15px;
+        left: calc(15px + ((100% - 45px) / 2) + 15px); /* 证件照右侧15px处开始 */
+        right: 15px;
+        color: #2b1e0a;
+        font: 700 12px/1.5 "STKaiti", "KaiTi", "Kaiti SC", "Songti SC", "Noto Serif SC", "Source Han Serif SC", "SimSun", Georgia, serif;
+        letter-spacing: 0.3px;
+      }
+      .id-card-info .info-line {
+        margin-bottom: 4px;
+        display: flex;
+        align-items: center;
+      }
+      .id-card-info .info-label {
+        color: #6e4b2b;
+        min-width: 70px;
+        font-weight: 700;
+      }
+      .id-card-info .info-value {
+        color: #2b1e0a;
+        font-weight: 600;
+      }
+
+      /* 身份证底部两个正方框容器 */
+      .id-card-bottom {
+        position: absolute;
+        top: calc((((100% - 45px) / 2) * 7/5) + 15px); /* 证件照顶部15px + 证件照高度(宽度*7/5) + 间距15px */
+        left: 15px;
+        right: 15px;
+        display: flex;
+        gap: 15px; /* 两个正方框之间的间距，与边界距离相同 */
+      }
+
+      /* 身份证底部正方框 */
+      .id-card-square {
+        flex: 1;
+        aspect-ratio: 1 / 1; /* 正方形 */
+        background-color: #f4e8c1;
+        background-image:
+          radial-gradient(400px 400px at 20% 10%, rgba(160,120,60,0.12), transparent 60%),
+          radial-gradient(300px 300px at 80% 80%, rgba(120,90,40,0.10), transparent 60%),
+          radial-gradient(200px 200px at 50% 50%, rgba(255,255,255,0.25), transparent 60%),
+          repeating-linear-gradient(0deg, rgba(110,82,40,0.04), rgba(110,82,40,0.04) 2px, rgba(255,255,255,0.04) 2px, rgba(255,255,255,0.04) 4px);
+        border: 2px solid #6e4b2b;
+        box-shadow:
+          inset 0 0 30px rgba(0,0,0,0.15),
+          inset 0 0 6px rgba(110,82,40,0.3),
+          0 1px 0 rgba(0,0,0,0.08);
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+      }
+
+      /* 左侧正方框（子宫图）添加红色背景 */
+      .id-card-square:first-child {
+        background-color: #DC5F65;
+      }
+
+      /* 诅咒界面布局：环绕中央圆环的放射排列 */
+      .malison-orbit {
+        position: relative;
+      display: grid;
+        place-items: center;
+        width: 100%;
+        height: 100%;
+        /* 轨道半径 = 金环半径 + 60px */
+        --orbit-radius: calc((var(--gold-ring-size) / 2) + 60px);
+        /* 轻微校正：整体向右、向下偏移，修正视觉歪斜 */
+        --orbit-offset-x: -40px; /* 累计向左偏移 40px */
+        --orbit-offset-y: -40px; /* 累计向上偏移 40px */
+      }
+      .malison-orbit .orbit-item {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 80px;
+        height: 80px;
+        transform: rotate(var(--angle)) translate(var(--orbit-radius)) rotate(calc(var(--angle) * -1)) translate(var(--orbit-offset-x), var(--orbit-offset-y));
+        transform-origin: center;
+        object-fit: cover;
+        border: none;
+        box-shadow: none;
+        background: transparent;
+      }
+      /* 菜单区主体：禁用水平滚动，仅允许必要的垂直滚动 */
+      .status-body { overflow-x: hidden !important; overflow-y: auto !important; }
+      /* 叠加容器：让多个元素左右/上下均居中并相互叠放 */
+      .status-body .rings {
+        position: relative;
+      display: grid;
+        place-items: center; /* 水平垂直置中 */
+      }
+      .status-body .rings > * { grid-area: 1 / 1; }
+      /* 金色圆环（置中显示） */
+      .gold-ring {
+        --ring: 12px;
+        width: var(--gold-ring-size);
+        aspect-ratio: 1 / 1;
+        background: conic-gradient(from 20deg,
+                     var(--gold-3), var(--gold-1), var(--gold-2), var(--gold-4), var(--gold-1), var(--gold-3));
+        /* 关键：将外轮廓裁成圆形，避免出现“方框 + 圆洞” */
+        border-radius: 50% !important;
+        -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - var(--ring)), #000 calc(100% - var(--ring)));
+        mask: radial-gradient(farthest-side, transparent calc(100% - var(--ring)), #000 calc(100% - var(--ring)));
+        box-shadow: 0 10px 24px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.35);
+        position: relative; z-index: 2; /* 高于黑色圆环 */
+      }
+      /* 黑色圆环（定尺寸：170px，厚度 15px） */
+      .black-ring {
+        --ring: 15px;
+        --malison-angle: 0deg; /* 从顶部开始顺时针的覆盖角度 */
+        --malison-color: rgba(138, 43, 226, 0.5); /* 浅紫色 */
+        width: calc(var(--gold-ring-size) - 20px);
+        aspect-ratio: 1 / 1;
+        background:
+          conic-gradient(from -90deg,
+            var(--malison-color) 0 var(--malison-angle),
+            rgba(0,0,0,0) var(--malison-angle) 360deg
+          ),
+          #0e0d0b; /* 基础黑色 */
+        border-radius: 50% !important;
+        -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - var(--ring)), #000 calc(100% - var(--ring)));
+        mask: radial-gradient(farthest-side, transparent calc(100% - var(--ring)), #000 calc(100% - var(--ring)));
+        box-shadow: 0 8px 18px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.15);
+        position: relative; z-index: 1;
+      }
+
+      /* 中央烫金数字 */
+      .ring-number {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font: 700 48px/1 "STKaiti", "KaiTi", "Kaiti SC", "Songti SC", "Noto Serif SC", "Source Han Serif SC", "SimSun", Georgia, cursive;
+        color: #0e0d0b; /* 内部填充为黑色 */
+        -webkit-text-stroke: 2px var(--gold-3); /* 外描边为金色 */
+        text-shadow:
+          0 0 6px rgba(212, 175, 55, 0.45), /* 金色辉光 */
+          0 2px 4px rgba(0,0,0,0.5);        /* 下投影增强立体感 */
+        pointer-events: none;
+        z-index: 4;
+      }
+
+      /* 内层金色圆环：宽度 = 黑色 - 20px，厚度 15px，Z 低于黑色圆环 */
+      .gold-ring-2 {
+        --ring: 15px;
+        width: calc(var(--gold-ring-size) - 40px); /* gold - 20 (black diff) - 20 = -40 */
+        aspect-ratio: 1 / 1;
+        background: conic-gradient(from 20deg,
+                     var(--gold-3), var(--gold-1), var(--gold-2), var(--gold-4), var(--gold-1), var(--gold-3));
+        border-radius: 50% !important;
+        -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - var(--ring)), #000 calc(100% - var(--ring)));
+        mask: radial-gradient(farthest-side, transparent calc(100% - var(--ring)), #000 calc(100% - var(--ring)));
+        box-shadow: 0 6px 14px rgba(0,0,0,0.22), inset 0 1px 0 rgba(255,255,255,0.3);
+        position: relative; z-index: 0; /* 低于黑色圆环 */
+      }
+      .dialogue-next {
+        position: absolute;
+        right: 10px;
+        bottom: 8px;
+        opacity: 0;
+        transition: opacity .2s ease;
+        pointer-events: none;
+      }
+      .dialogue-box.waiting .dialogue-next { opacity: 0.9; }
+
+      /* 右上角时间地点显示（常驻） */
+      .time-location {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        padding: 6px 10px;
+        background: rgba(244, 232, 193, 0.92);
+        border: 1px solid rgba(110, 82, 40, 0.4);
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25), inset 0 0 6px rgba(110, 82, 40, 0.2);
+        color: #2b1e0a;
+        font: 700 14px/1.2 "STKaiti", "KaiTi", "Kaiti SC", "Songti SC", "Noto Serif SC", "Source Han Serif SC", "SimSun", Georgia, serif;
+        letter-spacing: 0.5px;
+        pointer-events: none;
+        z-index: 4; /* 分割线之上可见 */
+        text-align: center;
+        white-space: pre-line; /* 支持换行显示 */
+      }
+
+      /* 场景标签（左上角，5 秒自动淡出） */
+      .scene-badge {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        padding: 6px 10px;
+        background: rgba(244, 232, 193, 0.92);
+        border: 1px solid rgba(110, 82, 40, 0.4);
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25), inset 0 0 6px rgba(110, 82, 40, 0.2);
+        color: #2b1e0a;
+        font: 700 14px/1.2 "STKaiti", "KaiTi", "Kaiti SC", "Songti SC", "Noto Serif SC", "Source Han Serif SC", "SimSun", Georgia, serif;
+        letter-spacing: 0.5px;
+        pointer-events: none;
+        opacity: 0;
+        transform: translateY(-4px);
+        transition: opacity .25s ease, transform .25s ease;
+        z-index: 4; /* 分割线之上可见 */
+      }
+      .scene-badge.show { opacity: 1; transform: translateY(0); }
+
+      /* 立绘层：跨越立绘区与对话区的统一整体 */
+      .sprite {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0; /* 填满羊皮纸高度 */
+        background-image: var(--sprite-url);
+        background-repeat: no-repeat;
+        background-position: center top;
+        background-size: auto 110%; /* 放大立绘 */
+        pointer-events: none;
+        image-rendering: -webkit-optimize-contrast;
+        z-index: 1; /* 降低立绘层级，确保名牌（称号/名字）在其之上 */
+      }
+
+      /* 欧西塔娜立绘映射 */
+      .sprite.欧西塔娜.不高兴 { --sprite-url: url('https://files.catbox.moe/x78fr2.png'); }
+      .sprite.欧西塔娜.耷拉眉毛 { --sprite-url: url('https://files.catbox.moe/s5exf3.png'); }
+      .sprite.欧西塔娜.耷拉眉毛张嘴 { --sprite-url: url('https://files.catbox.moe/8g3maw.png'); }
+      .sprite.欧西塔娜.大笑 { --sprite-url: url('https://files.catbox.moe/e7vp28.png'); }
+      .sprite.欧西塔娜.尴尬 { --sprite-url: url('https://files.catbox.moe/m5p5mq.png'); }
+      .sprite.欧西塔娜.高兴 { --sprite-url: url('https://files.catbox.moe/p9tk45.png'); }
+      .sprite.欧西塔娜.黑脸 { --sprite-url: url('https://files.catbox.moe/woufqd.png'); }
+      .sprite.欧西塔娜.抿嘴 { --sprite-url: url('https://files.catbox.moe/19lgaq.png'); }
+      .sprite.欧西塔娜.生气 { --sprite-url: url('https://files.catbox.moe/cq7oqr.png'); }
+      .sprite.欧西塔娜.受伤 { --sprite-url: url('https://files.catbox.moe/zgd5cd.png'); }
+      .sprite.欧西塔娜.张嘴 { --sprite-url: url('https://files.catbox.moe/71i88q.png'); }
+      .sprite.欧西塔娜.正常 { --sprite-url: url('https://files.catbox.moe/53lo3i.png'); }
+
+      /* 露米诺妮娅立绘映射 */
+      .sprite.露米诺妮娅.闭眼小张嘴 { --sprite-url: url('https://files.catbox.moe/uhievh.png'); }
+      .sprite.露米诺妮娅.不高兴小张嘴 { --sprite-url: url('https://files.catbox.moe/l50a2g.png'); }
+      .sprite.露米诺妮娅.不满 { --sprite-url: url('https://files.catbox.moe/iyix62.png'); }
+      .sprite.露米诺妮娅.非常不高兴 { --sprite-url: url('https://files.catbox.moe/nc784f.png'); }
+      .sprite.露米诺妮娅.尴尬 { --sprite-url: url('https://files.catbox.moe/fou5lm.png'); }
+      .sprite.露米诺妮娅.决定 { --sprite-url: url('https://files.catbox.moe/v4rcan.png'); }
+      .sprite.露米诺妮娅.猫唇 { --sprite-url: url('https://files.catbox.moe/43rgcn.png'); }
+      .sprite.露米诺妮娅.思考 { --sprite-url: url('https://files.catbox.moe/njjblo.png'); }
+      .sprite.露米诺妮娅.小张嘴 { --sprite-url: url('https://files.catbox.moe/08jrnu.png'); }
+      .sprite.露米诺妮娅.笑 { --sprite-url: url('https://files.catbox.moe/z529vg.png'); }
+      .sprite.露米诺妮娅.正常 { --sprite-url: url('https://files.catbox.moe/4e8bd8.png'); }
+      .sprite.露米诺妮娅.皱眉流汗 { --sprite-url: url('https://files.catbox.moe/6ajbby.png'); }
+
+      /* 弥赛菈立绘映射 */
+      .sprite.弥赛菈.闭眼 { --sprite-url: url('https://files.catbox.moe/be3dfq.png'); }
+      .sprite.弥赛菈.不自在 { --sprite-url: url('https://files.catbox.moe/zuikme.png'); }
+      .sprite.弥赛菈.大张嘴 { --sprite-url: url('https://files.catbox.moe/6p5zpu.png'); }
+      .sprite.弥赛菈.单眼笑 { --sprite-url: url('https://files.catbox.moe/yxwuwd.png'); }
+      .sprite.弥赛菈.尴尬 { --sprite-url: url('https://files.catbox.moe/nb3l96.png'); }
+      .sprite.弥赛菈.激动 { --sprite-url: url('https://files.catbox.moe/rngzpz.png'); }
+      .sprite.弥赛菈.流汗 { --sprite-url: url('https://files.catbox.moe/spv2ac.png'); }
+      .sprite.弥赛菈.生气 { --sprite-url: url('https://files.catbox.moe/d3lb3g.png'); }
+      .sprite.弥赛菈.受伤 { --sprite-url: url('https://files.catbox.moe/qmsam2.png'); }
+      .sprite.弥赛菈.嫌弃 { --sprite-url: url('https://files.catbox.moe/79lahd.png'); }
+      .sprite.弥赛菈.小张嘴 { --sprite-url: url('https://files.catbox.moe/dr9ha4.png'); }
+      .sprite.弥赛菈.小张嘴2 { --sprite-url: url('https://files.catbox.moe/ew55ww.png'); }
+      .sprite.弥赛菈.笑 { --sprite-url: url('https://files.catbox.moe/ets6cx.png'); }
+      .sprite.弥赛菈.正常 { --sprite-url: url('https://files.catbox.moe/gxcjkb.png'); }
+
+      /* 罗德莉卡立绘映射 */
+      .sprite.罗德莉卡.闭眼大笑 { --sprite-url: url('https://files.catbox.moe/i19gv6.png'); }
+      .sprite.罗德莉卡.闭眼嘟嘴 { --sprite-url: url('https://files.catbox.moe/5zap4d.png'); }
+      .sprite.罗德莉卡.闭眼抿嘴 { --sprite-url: url('https://files.catbox.moe/w6zo0i.png'); }
+      .sprite.罗德莉卡.大笑 { --sprite-url: url('https://files.catbox.moe/y74ds7.png'); }
+      .sprite.罗德莉卡.得意 { --sprite-url: url('https://files.catbox.moe/eajwgi.png'); }
+      .sprite.罗德莉卡.尴尬 { --sprite-url: url('https://files.catbox.moe/5ybe11.png'); }
+      .sprite.罗德莉卡.尴尬流汗 { --sprite-url: url('https://files.catbox.moe/za16mb.png'); }
+      .sprite.罗德莉卡.高兴 { --sprite-url: url('https://files.catbox.moe/l3itmm.png'); }
+      .sprite.罗德莉卡.惊讶 { --sprite-url: url('https://files.catbox.moe/kq9wej.png'); }
+      .sprite.罗德莉卡.哭 { --sprite-url: url('https://files.catbox.moe/3vow5s.png'); }
+      .sprite.罗德莉卡.困惑 { --sprite-url: url('https://files.catbox.moe/8b9rq5.png'); }
+      .sprite.罗德莉卡.抿嘴 { --sprite-url: url('https://files.catbox.moe/4afjba.png'); }
+      .sprite.罗德莉卡.生气 { --sprite-url: url('https://files.catbox.moe/7c8b3z.png'); }
+      .sprite.罗德莉卡.受伤 { --sprite-url: url('https://files.catbox.moe/pkgvvh.png'); }
+      .sprite.罗德莉卡.玩味 { --sprite-url: url('https://files.catbox.moe/tc8zu9.png'); }
+      .sprite.罗德莉卡.笑 { --sprite-url: url('https://files.catbox.moe/c9qwi8.png'); }
+      .sprite.罗德莉卡.正常 { --sprite-url: url('https://files.catbox.moe/21dpoi.png'); }
+
+      /* 防止任何默认圆角 */
+      *, *::before, *::after { border-radius: 0 !important; }
+  </style>
+</head>
+<body>
+    <div class="frame">
+      <span class="corner tl"></span>
+      <span class="corner tr"></span>
+      <span class="corner bl"></span>
+      <span class="corner br"></span>
+
+      <div class="parchment">
+        <div class="stage">
+          <div class="time-location"></div>
+          <div class="nameplate"><div class="np-top"></div><div class="np-bottom"></div></div>
+      </div>
+        <div class="sprite 欧西塔娜 正常"></div>
+      <div class="divider"><div class="dialogue-indicators"></div></div>
+        <div class="dialogue">
+          <div class="dialogue-box">
+            <div class="dialogue-name"></div>
+            <div class="dialogue-text"></div>
+            <div class="dialogue-icon" aria-hidden="true"></div>
+            
+  </div>
+        </div>
+        <!-- 菜单区模态根节点 -->
+        <div class="modal-overlay" aria-hidden="true">
+          <div class="status-panel" role="dialog" aria-label="菜单区">
+            <div class="status-header" aria-hidden="true" style="min-height: 0; margin-bottom: 0; position: relative;">
+              <div class="status-banners">
+                <div class="banner" data-mode="malison" title="帝国">帝国</div>
+                <div class="banner" data-mode="status" title="状态">状态</div>
+                <div class="banner" data-mode="settings" title="设置">设置</div>
+              </div>
+            </div>
+            <div class="status-body" style="flex:1; overflow:auto; color:#2b1e0a; font: 700 16px/1.6 'STKaiti', 'KaiTi', 'Kaiti SC', 'Songti SC', 'Noto Serif SC', 'Source Han Serif SC', 'SimSun', Georgia, serif;">
+              <div class="malison-orbit" aria-hidden="true">
+                <!-- 中央圆环 -->
+                <div class="rings malison-mode">
+                  <div class="gold-ring-2"></div>
+                  <div class="black-ring"></div>
+                  <div class="gold-ring"></div>
+                  <div class="ring-number"></div>
+                </div>
+                <!-- 环绕项目：左侧四个 + 右侧四个，按顺时针均分 -->
+                <!-- 索拉里斯置顶 -->
+                <img class="orbit-item" style="--angle: -90deg" alt="索拉里斯" src="https://files.catbox.moe/jveobb.png" />
+                <!-- 三个主教区：右、下、左 -->
+                <img class="orbit-item" style="--angle: 0deg" alt="白帆圣钥大主教区" src="https://files.catbox.moe/9mbui7.png" />
+                <img class="orbit-item" style="--angle: 90deg" alt="金穗圣母大主教区" src="https://files.catbox.moe/thj0yg.png" />
+                <img class="orbit-item" style="--angle: 180deg" alt="圣矛烈焰大主教区" src="https://files.catbox.moe/885amv.png" />
+                <!-- 非主教区：四个斜角（顺时针） -->
+                <img class="orbit-item" style="--angle: -45deg" alt="沃尔夫斯施韦特" src="https://files.catbox.moe/yhu64g.png" />
+                <img class="orbit-item" style="--angle: 45deg" alt="拉克布朗" src="https://files.catbox.moe/z1o05f.png" />
+                <img class="orbit-item" style="--angle: -135deg" alt="利奥鲁热" src="https://files.catbox.moe/vins4c.png" />
+                <img class="orbit-item" style="--angle: 135deg" alt="艾森托尔" src="https://files.catbox.moe/nivyt9.png" />
+              </div>
+              <div class="status-mode" aria-hidden="true">
+                <div class="character-avatars">
+                  <div class="character-avatar lumino" title="露米诺妮娅" data-character="露米诺妮娅"></div>
+                  <div class="character-avatar rodrika" title="罗德莉卡" data-character="罗德莉卡"></div>
+                  <div class="character-avatar misera" title="弥赛菈" data-character="弥赛菈"></div>
+                  <div class="character-avatar oxitana" title="欧西塔娜" data-character="欧西塔娜"></div>
+                </div>
+                <div class="id-card" aria-label="状态证件照">
+                  <div class="id-card-photo" aria-label="证件照"></div>
+                  <div class="id-card-info">
+                    <div class="info-line">
+                      <span class="info-label">所属家族：</span>
+                      <span class="info-value"></span>
+                    </div>
+                    <div class="info-line">
+                      <span class="info-label">效忠对象：</span>
+                      <span class="info-value"></span>
+                    </div>
+                    <div class="info-line">
+                      <span class="info-label">当前周期：</span>
+                      <span class="info-value"></span>
+                    </div>
+                    <div class="info-line">
+                      <span class="info-label">子宫精液量：</span>
+                      <span class="info-value"></span>
+                    </div>
+                    <div class="info-line">
+                      <span class="info-label">受孕概率：</span>
+                      <span class="info-value"></span>
+                    </div>
+                    <div class="info-line">
+                      <span class="info-label">处女：</span>
+                      <span class="info-value"></span>
+                    </div>
+                    <div class="info-line">
+                      <span class="info-label">恋人：</span>
+                      <span class="info-value"></span>
+                    </div>
+                  </div>
+                  <div class="id-card-bottom">
+                    <div class="id-card-square"></div>
+                    <div class="id-card-square"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="settings-mode" aria-hidden="true">
+                <div style="display: flex; flex-direction: column; align-items: center; justify-content: flex-start; height: 100%; padding: 20px; text-align: left; font-family: 'STKaiti', 'KaiTi', 'Kaiti SC', 'Songti SC', 'Noto Serif SC', 'Source Han Serif SC', 'SimSun', Georgia, serif;">
+                  <h3 style="margin-bottom: 30px; color: #2b1e0a; text-align: center; width: 100%; font-size: 18px; font-weight: 700;">界面设置</h3>
+                  
+                  <!-- 文本框字体大小设置 -->
+                  <div style="width: 100%; margin-bottom: 25px;">
+                    <label style="display: block; margin-bottom: 8px; font-weight: 700; color: #2b1e0a; font-size: 16px;">文本框字体大小</label>
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                      <input type="range" id="fontSizeSlider" min="14" max="32" value="20" class="custom-slider" style="flex: 1;">
+                      <span id="fontSizeValue" style="min-width: 40px; text-align: right; color: #2b1e0a; font-size: 14px; font-weight: 700;">20px</span>
+                    </div>
+                  </div>
+                  
+                  <!-- 菱形指示器大小设置 -->
+                  <div style="width: 100%; margin-bottom: 25px;">
+                    <label style="display: block; margin-bottom: 8px; font-weight: 700; color: #2b1e0a; font-size: 16px;">菱形指示器大小</label>
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                      <input type="range" id="diamondSizeSlider" min="10" max="24" value="14" class="custom-slider" style="flex: 1;">
+                      <span id="diamondSizeValue" style="min-width: 40px; text-align: right; color: #2b1e0a; font-size: 14px; font-weight: 700;">14px</span>
+                    </div>
+                  </div>
+                  
+                  <!-- 重置按钮 -->
+                  <div style="width: 100%; text-align: center; margin-top: 20px;">
+                    <button id="resetSettings" class="reset-button">
+                      重置默认值
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+  </div>
+
+    <script>
+      (function() {
+        const parchment = document.querySelector('.parchment');
+        const stage = document.querySelector('.stage');
+        const box = document.querySelector('.dialogue-box');
+        const nameEl = document.querySelector('.dialogue-name');
+        const textEl = document.querySelector('.dialogue-text');
+        const nameplate = document.querySelector('.nameplate');
+        const timeLocationEl = document.querySelector('.time-location');
+        let forcedIndex = null; // 菱形点击强制跳转的目标索引
+        let currentBackgroundKey = null; // 当前已应用的背景键
+        let characterStatusData = {}; // 存储所有角色的状态数据
+
+        // 背景库（仅两项）
+        // 说明：为适配现有上下拼接的背景实现，两个键均将上下图设置为相同素材
+        const backgroundMap = {
+          '教堂大门': {
+            top: 'https://files.catbox.moe/uo5c86.png',
+            bottom: 'https://files.catbox.moe/uo5c86.png'
+          },
+          // 同义：教堂门口 → 教堂大门
+          '教堂门口': {
+            top: 'https://files.catbox.moe/uo5c86.png',
+            bottom: 'https://files.catbox.moe/uo5c86.png'
+          },
+          '教堂': {
+            top: 'https://files.catbox.moe/v8hr1y.png',
+            bottom: 'https://files.catbox.moe/v8hr1y.png'
+          }
+        };
+
+        function setBackgroundByKey(key) {
+          const conf = backgroundMap[key];
+          if (!conf) return;
+          if (parchment) {
+            parchment.style.setProperty('--bg-top', `url('${conf.top}')`);
+            parchment.style.setProperty('--bg-bottom', `url('${conf.bottom}')`);
+          }
+        }
+
+        function applyBackgroundForIndex(list, idx) {
+          // 向上回溯到最近一次“背景”
+          for (let b = idx; b >= 0; b--) {
+            const it = list[b];
+            if (it && it.action === '背景') {
+              const nextKey = it.f1;
+              if (nextKey) {
+                setBackgroundByKey(nextKey);
+                if (nextKey !== currentBackgroundKey) {
+                  // 背景发生切换时才显示场景标签
+                  const label = it.f2 || '';
+                  if (label) showSceneBadge(label, 5000);
+                  currentBackgroundKey = nextKey;
+                }
+              }
+              break;
+            }
+          }
+        }
+
+        let badgeTimer = null;
+        function showSceneBadge(text, ms = 5000) {
+          if (!stage) return;
+          let badge = stage.querySelector('.scene-badge');
+          if (!badge) {
+            badge = document.createElement('div');
+            badge.className = 'scene-badge';
+            stage.appendChild(badge);
+          }
+          badge.textContent = text;
+          void badge.offsetWidth; // 触发过渡
+          badge.classList.add('show');
+          clearTimeout(badgeTimer);
+          badgeTimer = setTimeout(() => {
+            badge.classList.remove('show');
+          }, ms);
+        }
+
+        // 时间段映射表
+        const timeMapping = {
+          '00:00': '午夜', '01:00': '午夜', '02:00': '午夜', '03:00': '午夜', '04:00': '午夜',
+          '05:00': '黎明', '06:00': '黎明', '07:00': '黎明',
+          '08:00': '上午', '09:00': '上午', '10:00': '上午', '11:00': '上午',
+          '12:00': '中午', '13:00': '中午',
+          '14:00': '下午', '15:00': '下午', '16:00': '下午', '17:00': '下午',
+          '18:00': '黄昏', '19:00': '黄昏',
+          '20:00': '夜晚', '21:00': '夜晚', '22:00': '夜晚', '23:00': '夜晚'
+        };
+
+        function convertTimeToTimeOfDay(timeStr) {
+          // 提取小时部分，支持 HH:MM 格式
+          const hourMatch = timeStr.match(/^(\d{1,2}):?\d*$/);
+          if (!hourMatch) return timeStr;
+          
+          const hour = parseInt(hourMatch[1], 10);
+          const hourKey = hour.toString().padStart(2, '0') + ':00';
+          return timeMapping[hourKey] || timeStr;
+        }
+
+        function updateTimeLocation(dateStr, timeStr, locationStr) {
+          if (!timeLocationEl) return;
+          // 解析日期：1194-12-26 -> 1194年12月26日
+          const dateParts = dateStr.split('-');
+          let formattedDate = '';
+          if (dateParts.length === 3) {
+            const year = dateParts[0];
+            const month = parseInt(dateParts[1], 10); // 去掉前导零
+            const day = parseInt(dateParts[2], 10);   // 去掉前导零
+            formattedDate = `${year}年${month}月${day}日`;
+          } else {
+            formattedDate = dateStr;
+          }
+          
+          // 转换时间为时间段
+          const timeOfDay = convertTimeToTimeOfDay(timeStr);
+          
+          // 使用换行分隔日期和时间段
+          timeLocationEl.textContent = `${formattedDate}\n${timeOfDay}`;
+        }
+
+        function tokenize(input) {
+          // 同时支持：
+          // 1) 单标签：<动作|a|b|c|d>
+          // 2) 成对标签：<动作>a|b|c|d</动作>
+          const normalized = String(input).replace(/<\s*([\w\u4e00-\u9fa5]+)\s*>([\s\S]*?)<\s*\/\s*\1\s*>/g, (_m, tag, inner) => {
+            return `<${tag}|${inner.trim()}>`;
+          });
+          
+          console.log('标准化后的输入:', normalized); // 调试信息
+          
+          const re = /<\s*([^|>]+)\s*\|\s*([^|>]*)\s*(?:\|\s*([^|>]*)\s*)?(?:\|\s*([^|>]*)\s*)?(?:\|\s*([^|>]*)\s*)?>/g;
+          const list = [];
+          let lastIndex = 0;
+          let m;
+          
+          while ((m = re.exec(normalized)) !== null) {
+            console.log('正则匹配结果:', m); // 调试信息
+            
+            // 检查标签前是否有纯文本内容
+            const beforeText = normalized.substring(lastIndex, m.index).trim();
+            if (beforeText) {
+              // 过滤掉单独的符号（如 > 或 < 等）
+              const cleanBeforeText = beforeText.replace(/^[<>]+$/, '').trim();
+              if (cleanBeforeText) {
+                // 将纯文本按段落分割，每段作为独立的侧写条目
+                const paragraphs = cleanBeforeText.split(/\n\s*\n/).filter(p => {
+                  const cleaned = p.trim().replace(/^[<>]+$/, '');
+                  return cleaned.length > 0;
+                });
+                paragraphs.forEach(paragraph => {
+                  const cleanParagraph = paragraph.trim();
+                  if (cleanParagraph && !cleanParagraph.match(/^[<>]+$/)) {
+                    list.push({
+                      action: '侧写',
+                      f1: cleanParagraph,
+                      f2: '',
+                      f3: '',
+                      f4: '',
+                    });
+                  }
+                });
+              }
+            }
+            
+            // 添加标签内容
+            list.push({
+              action: (m[1] || '').trim(),
+              f1: (m[2] || '').trim(),
+              f2: (m[3] || '').trim(),
+              f3: (m[4] || '').trim(),
+              f4: (m[5] || '').trim(),
+            });
+            
+            lastIndex = re.lastIndex;
+          }
+          
+          // 检查最后是否还有纯文本内容
+          const afterText = normalized.substring(lastIndex).trim();
+          if (afterText) {
+            // 过滤掉单独的符号（如 > 或 < 等）
+            const cleanAfterText = afterText.replace(/^[<>]+$/, '').trim();
+            if (cleanAfterText) {
+              // 将纯文本按段落分割，每段作为独立的侧写条目
+              const paragraphs = cleanAfterText.split(/\n\s*\n/).filter(p => {
+                const cleaned = p.trim().replace(/^[<>]+$/, '');
+                return cleaned.length > 0;
+              });
+              paragraphs.forEach(paragraph => {
+                const cleanParagraph = paragraph.trim();
+                if (cleanParagraph && !cleanParagraph.match(/^[<>]+$/)) {
+                  list.push({
+                    action: '侧写',
+                    f1: cleanParagraph,
+                    f2: '',
+                    f3: '',
+                    f4: '',
+                  });
+                }
+              });
+            }
+          }
+          
+          return list;
+        }
+
+        // 处理状态数据：根据对话中出现的角色自动生成状态
+        function processStatusData(list) {
+          // 清空之前的状态数据
+          characterStatusData = {};
+          
+          // 从对话中提取出现的角色
+          const dialogueItems = list.filter(item => item.action === '对话');
+          const appearingCharacters = new Set();
+          
+          dialogueItems.forEach(item => {
+            const character = item.f1; // 角色名在f1字段
+            if (['罗德莉卡', '欧西塔娜', '露米诺妮娅', '弥赛菈'].includes(character)) {
+              appearingCharacters.add(character);
+            }
+          });
+          
+          console.log('正文中出现的角色:', Array.from(appearingCharacters)); // 调试信息
+          
+          // 为每个出现的角色获取状态数据
+          appearingCharacters.forEach(character => {
+            try {
+              // 获取变量数据（这里需要替换为实际的变量获取方法）
+              let cumAmount = 0;
+              let cycleType = '卵泡';
+              let cycleDay = 1;
+              
+              // 尝试获取实际变量（如果可用）
+              try {
+                // 直接使用模板变量格式获取数据
+                console.log(`尝试获取变量 - 角色: ${character}`);
+                
+                // 根据角色名获取对应的变量值
+                if (character === '欧西塔娜') {
+                  cumAmount = parseInt(`{{get_message_variable::stat_data.角色.欧西塔娜.子宫内精液量}}`, 10) || 0;
+                  cycleType = `{{get_message_variable::stat_data.角色.欧西塔娜.排卵周期.0}}` || '卵泡';
+                  cycleDay = parseInt(`{{get_message_variable::stat_data.角色.欧西塔娜.排卵周期.1}}`, 10) || 1;
+                } else if (character === '露米诺妮娅') {
+                  cumAmount = parseInt(`{{get_message_variable::stat_data.角色.露米诺妮娅.子宫内精液量}}`, 10) || 0;
+                  cycleType = `{{get_message_variable::stat_data.角色.露米诺妮娅.排卵周期.0}}` || '卵泡';
+                  cycleDay = parseInt(`{{get_message_variable::stat_data.角色.露米诺妮娅.排卵周期.1}}`, 10) || 1;
+                } else if (character === '罗德莉卡') {
+                  cumAmount = parseInt(`{{get_message_variable::stat_data.角色.罗德莉卡.子宫内精液量}}`, 10) || 0;
+                  cycleType = `{{get_message_variable::stat_data.角色.罗德莉卡.排卵周期.0}}` || '卵泡';
+                  cycleDay = parseInt(`{{get_message_variable::stat_data.角色.罗德莉卡.排卵周期.1}}`, 10) || 1;
+                } else if (character === '弥赛菈') {
+                  cumAmount = parseInt(`{{get_message_variable::stat_data.角色.弥赛菈.子宫内精液量}}`, 10) || 0;
+                  cycleType = `{{get_message_variable::stat_data.角色.弥赛菈.排卵周期.0}}` || '卵泡';
+                  cycleDay = parseInt(`{{get_message_variable::stat_data.角色.弥赛菈.排卵周期.1}}`, 10) || 1;
+                }
+                
+                console.log(`角色 ${character} 获取到的数据 - 精液量: ${cumAmount}, 周期类型: ${cycleType}, 周期日: ${cycleDay}`);
+                
+              } catch (e) {
+                console.log('变量获取失败，使用默认值:', e);
+              }
+              
+              // 存储角色状态数据
+              characterStatusData[character] = {
+                statusType: cycleType,
+                value1: cycleDay.toString(),
+                value2: cumAmount.toString()
+              };
+              
+              console.log(`角色 ${character} 状态数据:`, characterStatusData[character]);
+              
+            } catch (e) {
+              console.error(`处理角色 ${character} 状态数据失败:`, e);
+            }
+          });
+
+          console.log('最终的角色状态数据:', characterStatusData); // 调试信息
+
+          // 更新角色头像显示，只显示有数据的角色
+          updateCharacterAvatars();
+          
+          // 默认显示第一个有数据的角色
+          const firstCharacter = Object.keys(characterStatusData)[0];
+          if (firstCharacter) {
+            updateStatusCard(firstCharacter);
+          }
+        }
+
+        // 更新角色头像显示，只显示有数据的角色
+        function updateCharacterAvatars() {
+          const avatarsContainer = document.querySelector('.character-avatars');
+          if (!avatarsContainer) return;
+
+          // 清空现有头像
+          avatarsContainer.innerHTML = '';
+
+          // 根据实际有数据的角色创建头像
+          Object.keys(characterStatusData).forEach(character => {
+            const avatar = document.createElement('div');
+            // 根据角色名设置对应的CSS类
+            const characterClass = {
+              '罗德莉卡': 'rodrika',
+              '露米诺妮娅': 'lumino', 
+              '弥赛菈': 'misera',
+              '欧西塔娜': 'oxitana'
+            }[character] || character.toLowerCase();
+            
+            avatar.className = `character-avatar ${characterClass}`;
+            avatar.title = character;
+            avatar.dataset.character = character;
+
+            // 设置头像图片
+            const characterPhotos = {
+              '罗德莉卡': 'https://files.catbox.moe/ot2qs9.png',
+              '露米诺妮娅': 'https://files.catbox.moe/tqjx5o.png',
+              '弥赛菈': 'https://files.catbox.moe/jeniol.png',
+              '欧西塔娜': 'https://files.catbox.moe/5d1e4p.png'
+            };
+
+            if (characterPhotos[character]) {
+              avatar.style.backgroundImage = `url('${characterPhotos[character]}')`;
+            }
+
+            avatarsContainer.appendChild(avatar);
+          });
+
+          console.log('更新角色头像，显示角色:', Object.keys(characterStatusData));
+        }
+
+        // 受孕判断函数
+        function checkPregnancy(character, pregnancyRate) {
+          // 只对欧西塔娜进行受孕判断
+          if (character !== '欧西塔娜') return false;
+          
+          // 获取当前妊娠状态（这里需要替换为实际的变量获取方法）
+          const currentPregnancy = false; // {{get_message_variable::角色.欧西塔娜.妊娠}} || false;
+          
+          // 如果已经怀孕了，直接返回
+          if (currentPregnancy) {
+            console.log('欧西塔娜已经怀孕，跳过受孕判断');
+            return false;
+          }
+          
+          // 检查诅咒水平，如果 > 1.0 则禁止新的妊娠（这里需要替换为实际的变量获取方法）
+          const currentCurse = 0; // {{get_message_variable::世界.诅咒}} || 0;
+          if (currentCurse > 1.0) {
+            console.log(`诅咒水平过高 (${currentCurse})，禁止新的妊娠事件`);
+            return false;
+          }
+          
+          // 解析受孕率百分比
+          const rateMatch = pregnancyRate.match(/(\d+\.?\d*)%/);
+          if (!rateMatch) return false;
+          
+          const rate = parseFloat(rateMatch[1]);
+          if (rate <= 0) return false;
+          
+          // 生成随机数判断是否受孕
+          const random = Math.random() * 100;
+          const isPregnant = random < rate;
+          
+          console.log(`受孕判断 - 受孕率: ${rate}%, 随机数: ${random.toFixed(2)}, 结果: ${isPregnant ? '受孕' : '未受孕'}`);
+          
+          if (isPregnant) {
+            // 计算诅咒减少
+            const statusData = characterStatusData[character];
+            const currentPhase = statusData ? statusData.statusType : '';
+            let curseReduction = -4.0; // 基础减少
+            if (currentPhase === '排卵') {
+              curseReduction -= 1.0; // 排卵期额外减少
+            }
+            
+            const newCurse = Math.max(0, currentCurse + curseReduction);
+            
+            console.log(`受孕成功，诅咒减少: ${currentCurse} -> ${newCurse} (减少${Math.abs(curseReduction)})`);
+            
+            // 使用 _.set 更新妊娠状态和诅咒水平
+            console.log('执行受孕更新: _.set("角色.欧西塔娜.妊娠", false, true)');
+            console.log(`执行诅咒更新: _.set("世界.诅咒", ${currentCurse}, ${newCurse})`);
+            
+            // 这里可以调用实际的变量更新函数
+            try {
+              // 如果有全局的变量更新函数，在这里调用
+              if (window.updateVariable) {
+                window.updateVariable('角色.欧西塔娜.妊娠', true);
+                window.updateVariable('世界.诅咒', newCurse);
+              }
+            } catch (e) {
+              console.log('变量更新失败:', e);
+            }
+            
+            // 显示受孕提示
+            showPregnancyNotification(curseReduction);
+          }
+          
+          return isPregnant;
+        }
+        
+        // 显示受孕通知
+        function showPregnancyNotification(curseReduction = -4.0) {
+          // 创建受孕提示框
+          const notification = document.createElement('div');
+          notification.style.cssText = `
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(255, 182, 193, 0.95);
+            border: 3px solid #d4af37;
+            padding: 20px 30px;
+            border-radius: 0;
+            color: #2b1e0a;
+            font: 700 18px/1.4 "STKaiti", "KaiTi", "Kaiti SC", serif;
+            text-align: center;
+            z-index: 9999;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+          `;
+          const reductionText = Math.abs(curseReduction).toFixed(1);
+          notification.innerHTML = `
+            <div style="margin-bottom: 10px; font-size: 24px;">🤱</div>
+            <div>欧西塔娜已受孕！</div>
+            <div style="margin-top: 5px; font-size: 16px; color: #4a90e2;">✨ 诅咒减少 ${reductionText} 点</div>
+            <div style="margin-top: 8px; font-size: 14px; opacity: 0.8;">Pregnancy confirmed, curse reduced</div>
+          `;
+          
+          document.body.appendChild(notification);
+          
+          // 显示动画
+          setTimeout(() => {
+            notification.style.opacity = '1';
+          }, 100);
+          
+          // 3秒后自动消失
+          setTimeout(() => {
+            notification.style.opacity = '0';
+            setTimeout(() => {
+              if (notification.parentNode) {
+                notification.parentNode.removeChild(notification);
+              }
+            }, 300);
+          }, 3000);
+        }
+
+        // 更新身份证显示
+        function updateStatusCard(character) {
+          const statusData = characterStatusData[character];
+          console.log('更新身份证 - 角色:', character, '状态数据:', statusData); // 调试信息
+          
+          // 角色大头照映射
+          const characterPhotos = {
+            '罗德莉卡': 'https://files.catbox.moe/ot2qs9.png',
+            '露米诺妮娅': 'https://files.catbox.moe/tqjx5o.png',
+            '弥赛菈': 'https://files.catbox.moe/jeniol.png',
+            '欧西塔娜': 'https://files.catbox.moe/5d1e4p.png'
+          };
+
+          // 更新证件照（角色大头照）
+          const photoElement = document.querySelector('.id-card-photo');
+          if (photoElement && characterPhotos[character]) {
+            photoElement.style.backgroundImage = `url('${characterPhotos[character]}')`;
+          }
+
+          // 更新信息文字区域
+          const infoLines = document.querySelectorAll('.id-card-info .info-line');
+          if (infoLines.length >= 5) {
+            // 更新"当前周期"信息（第3行，索引2）- 格式：F2期第F3天
+            const cycleValueElement = infoLines[2].querySelector('.info-value');
+            if (cycleValueElement) {
+              if (statusData && statusData.statusType && statusData.value1) {
+                cycleValueElement.textContent = statusData.statusType + '期第' + statusData.value1 + '天';
+              } else {
+                cycleValueElement.textContent = '未知';
+              }
+            }
+            
+            // 更新"子宫精液量"信息（第4行，索引3）
+            const cumValueElement = infoLines[3].querySelector('.info-value');
+            if (cumValueElement) {
+              if (statusData && statusData.value2) {
+                cumValueElement.textContent = statusData.value2 + 'ml';
+              } else {
+                cumValueElement.textContent = '0ml';
+              }
+            }
+            
+            // 更新"受孕概率"信息（第5行，索引4）
+            const pregnancyValueElement = infoLines[4].querySelector('.info-value');
+            if (pregnancyValueElement) {
+              // 根据周期状态和精液量计算受孕概率
+              let pregnancyRate = '0.00%';
+              if (statusData && statusData.statusType) {
+                const statusType = statusData.statusType;
+                const cumAmount = parseInt(statusData.value2, 10) || 0; // 子宫内精液ml数
+                
+                // 只有在黄体期和排卵期时才进行计算
+                if (statusType === '黄体' || statusType === '排卵') {
+                  // 使用新的曲线函数，满足关键点：
+                  // X=0 → Y=0%, X=100 → Y=10%, X=300 → Y=50%, X=500 → Y=100%, X>500 → Y=100%
+                  const x = cumAmount;
+                  let pregnancyPercent = 0;
+                  
+                  if (x <= 0) {
+                    pregnancyPercent = 0;
+                  } else if (x >= 500) {
+                    pregnancyPercent = 100;
+                  } else {
+                    // 使用分段三次样条插值来精确拟合关键点
+                    // 关键点：(0,0), (100,10), (300,50), (500,100)
+                    if (x <= 100) {
+                      // 0-100区间：使用二次函数 y = ax^2 + bx
+                      // 通过点(0,0)和(100,10)，设计平滑曲线
+                      pregnancyPercent = 0.001 * x * x;
+                    } else if (x <= 300) {
+                      // 100-300区间：使用三次函数连接(100,10)和(300,50)
+                      const t = (x - 100) / 200; // 归一化到[0,1]
+                      const y1 = 10, y2 = 50;
+                      // 使用平滑的三次插值
+                      pregnancyPercent = y1 + (y2 - y1) * (3 * t * t - 2 * t * t * t);
+                    } else {
+                      // 300-500区间：使用三次函数连接(300,50)和(500,100)
+                      const t = (x - 300) / 200; // 归一化到[0,1]
+                      const y1 = 50, y2 = 100;
+                      // 使用平滑的三次插值
+                      pregnancyPercent = y1 + (y2 - y1) * (3 * t * t - 2 * t * t * t);
+                    }
+                  }
+                  
+                  pregnancyRate = pregnancyPercent.toFixed(2) + '%';
+                  
+                  console.log(`角色${character} 受孕概率计算 - 状态:${statusType} 精液量:${cumAmount}ml 受孕率:${pregnancyRate}`); // 调试信息
+                  
+                  // 调用受孕判断函数
+                  checkPregnancy(character, pregnancyRate);
+                } else {
+                  // 其他周期（卵泡期、月经期）直接显示0
+                  pregnancyRate = '0.00%';
+                }
+              }
+              pregnancyValueElement.textContent = pregnancyRate;
+            }
+          }
+
+          // 根据状态类型选择子宫图片，并根据f4数值叠加精液图
+          const leftSquare = document.querySelector('.id-card-square:first-child');
+          if (leftSquare) {
+            if (statusData && statusData.statusType) {
+              let wombImageUrl = '';
+              if (statusData.statusType === '月经') {
+                wombImageUrl = 'https://files.catbox.moe/je1cmr.png';
+              } else if (['卵泡', '排卵', '黄体'].includes(statusData.statusType)) {
+                wombImageUrl = 'https://files.catbox.moe/cmnuyk.png';
+              }
+              
+              // 根据f4数值计算精液图
+              let cumImageUrl = '';
+                const f4Value = parseInt(statusData.value2, 10) || 0;
+              
+              if (f4Value > 0) { // 只有当精液量大于0时才显示精液图
+                let cumIndex = Math.floor(f4Value / 20);
+                // 限制最大索引为21（Womb_Cumflated_03.png）
+                if (cumIndex > 21) cumIndex = 21;
+                
+                // 精液图URL映射
+                const cumImages = [
+                  'https://files.catbox.moe/hbrrc1.png', // Womb_Cum_00.png (0-20)
+                  'https://files.catbox.moe/nyefdw.png', // Womb_Cum_01.png (21-40)
+                  'https://files.catbox.moe/yib14l.png', // Womb_Cum_02.png (41-60)
+                  'https://files.catbox.moe/9uyeal.png', // Womb_Cum_03.png (61-80)
+                  'https://files.catbox.moe/ytfxk2.png', // Womb_Cum_04.png (81-100)
+                  'https://files.catbox.moe/qfu3zd.png', // Womb_Cum_05.png (101-120)
+                  'https://files.catbox.moe/wet52z.png', // Womb_Cum_06.png (121-140)
+                  'https://files.catbox.moe/g2na0d.png', // Womb_Cum_07.png (141-160)
+                  'https://files.catbox.moe/p9f9t4.png', // Womb_Cum_08.png (161-180)
+                  'https://files.catbox.moe/myv74f.png', // Womb_Cum_09.png (181-200)
+                  'https://files.catbox.moe/wbdtmv.png', // Womb_Cum_10.png (201-220)
+                  'https://files.catbox.moe/8mb0f7.png', // Womb_Cum_11.png (221-240)
+                  'https://files.catbox.moe/utgisl.png', // Womb_Cum_12.png (241-260)
+                  'https://files.catbox.moe/aftu5j.png', // Womb_Cum_13.png (261-280)
+                  'https://files.catbox.moe/gug9s6.png', // Womb_Cum_14.png (281-300)
+                  'https://files.catbox.moe/cwnmn2.png', // Womb_Cum_15.png (301-320)
+                  'https://files.catbox.moe/p2xdjz.png', // Womb_Cum_16.png (321-340)
+                  'https://files.catbox.moe/5eg6z4.png', // Womb_Cum_17.png (341-360)
+                  'https://files.catbox.moe/k51aor.png', // Womb_Cumflated_00.png (361-380)
+                  'https://files.catbox.moe/o8r2vl.png', // Womb_Cumflated_01.png (381-400)
+                  'https://files.catbox.moe/3co3ro.png', // Womb_Cumflated_02.png (401-420)
+                  'https://files.catbox.moe/k22riy.png'  // Womb_Cumflated_03.png (421+)
+                ];
+                
+                if (cumIndex >= 0 && cumIndex < cumImages.length) {
+                  cumImageUrl = cumImages[cumIndex];
+                }
+                
+                console.log(`角色${character} f4值:${f4Value} 精液图索引:${cumIndex} 精液图URL:${cumImageUrl}`); // 调试信息
+              } else {
+                console.log(`角色${character} 精液量为0，不显示精液图`); // 调试信息
+              }
+              
+              // 设置叠加的背景图片：子宫图 + 精液图
+              if (wombImageUrl && cumImageUrl) {
+                leftSquare.style.backgroundImage = `url('${cumImageUrl}'), url('${wombImageUrl}')`;
+              } else if (wombImageUrl) {
+                leftSquare.style.backgroundImage = `url('${wombImageUrl}')`;
+              } else {
+                leftSquare.style.backgroundImage = '';
+              }
+              
+              // 确保背景图片正确显示
+              leftSquare.style.backgroundSize = 'cover, cover';
+              leftSquare.style.backgroundPosition = 'center, center';
+              leftSquare.style.backgroundRepeat = 'no-repeat, no-repeat';
+            } else {
+              leftSquare.style.backgroundImage = '';
+            }
+          }
+
+          // 根据f2（状态类型）和f3（数值1）控制右边正方框的图片
+          const rightSquare = document.querySelector('.id-card-square:last-child');
+          if (rightSquare && statusData) {
+            let rightImageUrl = '';
+            const statusType = statusData.statusType; // f2
+            const f3Value = parseInt(statusData.value1, 10) || 0; // f3
+            const f4Value = parseInt(statusData.value2, 10) || 0; // f4
+            
+            if (statusType === '卵泡' || statusType === '月经') {
+              if (f3Value >= 1 && f3Value <= 6) {
+                rightImageUrl = 'https://files.catbox.moe/q44dtn.png';
+              } else if (f3Value >= 7 && f3Value <= 14) {
+                rightImageUrl = 'https://files.catbox.moe/ylpfcd.png';
+              }
+            } else if (statusType === '排卵') {
+              // 排卵期不论f3是什么都显示这张图
+              rightImageUrl = 'https://files.catbox.moe/ao39yn.png';
+            } else if (statusType === '黄体') {
+              // 黄体期当f4不为0时显示这张图
+              if (f4Value !== 0) {
+                rightImageUrl = 'https://files.catbox.moe/ga18te.png';
+              }
+            }
+            
+            console.log(`角色${character} 右侧图片 - 状态:${statusType} f3:${f3Value} f4:${f4Value} 图片URL:${rightImageUrl}`); // 调试信息
+            
+            if (rightImageUrl) {
+              rightSquare.style.backgroundImage = `url('${rightImageUrl}')`;
+              rightSquare.style.backgroundSize = 'cover';
+              rightSquare.style.backgroundPosition = 'center';
+              rightSquare.style.backgroundRepeat = 'no-repeat';
+            } else {
+              rightSquare.style.backgroundImage = '';
+            }
+          }
+
+          // 更新头像激活状态
+          const avatars = document.querySelectorAll('.character-avatar');
+          avatars.forEach(avatar => {
+            if (avatar.dataset.character === character) {
+              avatar.classList.add('active');
+            } else {
+              avatar.classList.remove('active');
+            }
+          });
+        }
+
+        const knownExpressions = [
+          // 欧西塔娜
+          '不高兴','耷拉眉毛','耷拉眉毛张嘴','大笑','尴尬','高兴','黑脸','抿嘴','生气','受伤','张嘴','正常',
+          // 露米诺妮娅
+          '闭眼小张嘴','不高兴小张嘴','不满','非常不高兴','决定','猫唇','思考','小张嘴','笑','皱眉流汗',
+          // 弥赛菈
+          '闭眼','不自在','大张嘴','单眼笑','激动','流汗','嫌弃','小张嘴2',
+          // 罗德莉卡
+          '闭眼大笑','闭眼嘟嘴','闭眼抿嘴','得意','尴尬流汗','高兴','惊讶','哭','困惑','抿嘴','生气','受伤','玩味','笑','正常'
+        ];
+
+        function setSprite(characterKey, expression) {
+          const sprite = document.querySelector('.sprite');
+          if (!sprite) return;
+          
+          // 仅支持已配置的角色
+          const supported = new Set(['欧西塔娜','露米诺妮娅','弥赛菈','罗德莉卡']);
+          
+          // 如果是不支持的角色，保持当前立绘不变
+          if (!supported.has(characterKey)) {
+            return;
+          }
+          
+          // 如果是支持的角色，正常设置立绘
+          const classes = new Set(sprite.className.split(/\s+/).filter(Boolean));
+          classes.add('sprite');
+          
+          // 移除所有旧角色标记和表情
+          classes.delete('欧西塔娜');
+          classes.delete('露米诺妮娅');
+          classes.delete('弥赛菈');
+          classes.delete('罗德莉卡');
+          for (const exp of knownExpressions) classes.delete(exp);
+          
+          classes.add(characterKey);
+          classes.add(expression || '正常');
+          sprite.className = Array.from(classes).join(' ');
+        }
+
+        function waitForRightSideClick(container) {
+          return new Promise(resolve => {
+            function onClick(e) {
+              const rect = container.getBoundingClientRect();
+              const inside = e.clientY >= rect.top && e.clientY <= rect.bottom && e.clientX >= rect.left && e.clientX <= rect.right;
+              const isRight = (e.clientX - rect.left) > rect.width * 0.6;
+              if (inside && isRight) {
+                container.removeEventListener('click', onClick);
+                resolve();
+              }
+            }
+            container.addEventListener('click', onClick);
+          });
+        }
+
+        function waitForLeftSideClick(container) {
+          return new Promise(resolve => {
+            function onClick(e) {
+              const rect = container.getBoundingClientRect();
+              const inside = e.clientY >= rect.top && e.clientY <= rect.bottom && e.clientX >= rect.left && e.clientX <= rect.right;
+              const isLeft = (e.clientX - rect.left) < rect.width * 0.4;
+              if (inside && isLeft) {
+                container.removeEventListener('click', onClick);
+                resolve();
+              }
+            }
+            container.addEventListener('click', onClick);
+          });
+        }
+
+        function triggerRightClick(container) {
+          const rect = container.getBoundingClientRect();
+          container.dispatchEvent(new MouseEvent('click', {
+            clientX: rect.left + rect.width * 0.8,
+            clientY: rect.top + rect.height * 0.5,
+            bubbles: true
+          }));
+        }
+
+        // 状态栏（模态）交互
+        const modal = document.querySelector('.modal-overlay');
+        const closeBtn = document.querySelector('.status-close');
+        const bannerContainer = document.querySelector('.status-banners');
+        function showModal() { modal?.classList.add('show'); }
+        function hideModal() { modal?.classList.remove('show'); }
+        closeBtn?.addEventListener('click', (e) => { e.stopPropagation(); hideModal(); });
+        modal?.addEventListener('click', (e) => { if (e.target === modal) hideModal(); });
+
+        // 模式切换：点击旗帜切换并打开
+        function setMode(mode) {
+          if (!modal) return;
+          modal.setAttribute('data-mode', mode);
+          const banners = bannerContainer?.querySelectorAll('.banner');
+          banners?.forEach((b) => {
+            if (b.getAttribute('data-mode') === mode) b.classList.add('active');
+            else b.classList.remove('active');
+          });
+        }
+        bannerContainer?.addEventListener('click', (e) => {
+          const el = e.target;
+          if (!(el instanceof Element)) return;
+          const mode = el.getAttribute('data-mode');
+          if (!mode) return;
+          setMode(mode);
+          showModal();
+        });
+
+        async function runDirectives(list) {
+          // 在处理对话之前，先处理状态栏数据
+          processStatusData(list);
+          
+          let i = 0;
+          while (i < list.length) {
+            const item = list[i];
+            if (item.action === '背景') {
+              // <背景|教堂|阿格里庇娜大教堂>
+              const key = item.f1;
+              setBackgroundByKey(key);
+              if (key !== currentBackgroundKey) {
+                if (item.f2) showSceneBadge(item.f2, 5000);
+                currentBackgroundKey = key;
+              }
+              i++; // 背景不需要停顿
+              continue;
+            }
+            if (item.action === 'location_time') {
+              // <location_time|1194-12-26|12:00|皇城奥古斯塔利亚>
+              const dateStr = item.f1 || '';
+              const timeStr = item.f2 || '';
+              const locationStr = item.f3 || '';
+              updateTimeLocation(dateStr, timeStr, locationStr);
+              i++; // 时间地点不需要停顿
+              continue;
+            }
+            if (item.action === 'malison' || item.action === '诅咒') {
+              // <malison>2.25</malison> - 整数部分是诅咒等级，小数部分是进度
+              const value = parseFloat(item.f1 || '0') || 0;
+              const level = Math.floor(value); // 诅咒等级（整数部分）
+              const progress = value - level; // 进度（小数部分，0-0.99）
+              
+              // progress 表示当前等级内的进度，转换为圆环覆盖角度
+              const angle = Math.max(0, Math.min(1, progress)) * 360;
+              const black = document.querySelector('.black-ring');
+              const numEl = document.querySelector('.ring-number');
+              
+              if (black) {
+                black.style.setProperty('--malison-angle', angle + 'deg');
+                // 根据进度调整颜色透明度
+                black.style.setProperty('--malison-color', `rgba(138,43,226,${Math.max(0.15, Math.min(0.85, progress))})`);
+              }
+              if (numEl) numEl.textContent = String(level);
+              
+              console.log(`诅咒更新 - 数值: ${value}, 等级: ${level}, 进度: ${progress.toFixed(2)}, 角度: ${angle.toFixed(1)}°`);
+              i++;
+              continue;
+            }
+            if (item.action === '对话') {
+              // <对话|角色名|立绘名|表情|内容>
+              const role = item.f1 || '';
+              const spriteKey = item.f2 || role; // 当前仅支持欧西塔娜立绘
+              const expression = item.f3 || '正常';
+              const content = item.f4 || '';
+
+              // 确保渲染该对话前应用最近的背景（支持非连续对话与回退/跳转）
+              applyBackgroundForIndex(list, i);
+
+              if (nameEl) nameEl.textContent = '';
+              if (textEl) textEl.textContent = content;
+              // 使用角色名作为立绘角色标识，避免把"立绘名/称号"（如"圣座"）误传导致不匹配
+              setSprite(role, expression);
+              if (nameplate) {
+                const top = nameplate.querySelector('.np-top');
+                const bottom = nameplate.querySelector('.np-bottom');
+                // 只有当称号不为空且不等于角色名时才显示称号
+                if (top) top.textContent = (spriteKey && spriteKey !== role) ? spriteKey : '';
+                if (bottom) bottom.textContent = role || '';
+              }
+
+              // 指示器：对"对话"和"侧写"项生成菱形，背景不计入
+              const indicators = document.querySelector('.divider .dialogue-indicators');
+              if (indicators) {
+                indicators.innerHTML = '';
+                const convoIndices = [];
+                for (let t = 0; t < list.length; t++) {
+                  if (list[t].action === '对话' || list[t].action === '侧写' || list[t].action === '描述' || list[t].action === '环境' || list[t].action === '旁白') convoIndices.push(t);
+                }
+                const activeConvoIdx = convoIndices.indexOf(i);
+                for (let k = 0; k < convoIndices.length; k++) {
+                  const absoluteIdx = convoIndices[k];
+                  const dot = document.createElement('div');
+                  dot.className = 'diamond' + (k === activeConvoIdx ? ' active' : '');
+                  dot.dataset.index = String(absoluteIdx); // 存绝对索引
+                  indicators.appendChild(dot);
+                }
+                // 点击菱形跳转对应索引
+                indicators.onclick = (ev) => {
+                  const target = ev.target;
+                  if (!(target instanceof Element)) return;
+                  if (!target.classList.contains('diamond')) return;
+                  const dest = Number(target.dataset.index || '0');
+                  const d = list[dest];
+                  if (!d) return;
+                  
+                  if (d.action === '侧写' || d.action === '描述' || d.action === '环境' || d.action === '旁白') {
+                    // 侧写描述直接显示内容，不显示立绘和名牌
+                    if (nameEl) nameEl.textContent = '';
+                    if (textEl) textEl.textContent = d.f1 || '';
+                    // 清空名牌显示
+                    if (nameplate) {
+                      const top = nameplate.querySelector('.np-top');
+                      const bottom = nameplate.querySelector('.np-bottom');
+                      if (top) top.textContent = '';
+                      if (bottom) bottom.textContent = '';
+                    }
+                  } else if (d.action === '对话') {
+                    // 对话正常处理
+                  const role2 = d.f1 || '';
+                  const spriteKey2 = d.f2 || role2;
+                  const expression2 = d.f3 || '正常';
+                  const content2 = d.f4 || '';
+                  if (nameEl) nameEl.textContent = '';
+                  if (textEl) textEl.textContent = content2;
+                    setSprite(role2, expression2);
+                  if (nameplate) {
+                    const top = nameplate.querySelector('.np-top');
+                    const bottom = nameplate.querySelector('.np-bottom');
+                      // 只有当称号不为空且不等于角色名时才显示称号
+                      if (top) top.textContent = (spriteKey2 && spriteKey2 !== role2) ? spriteKey2 : '';
+                    if (bottom) bottom.textContent = role2 || '';
+                    }
+                  }
+                  // 更新激活态
+                  const kids = [...indicators.children];
+                  for (let idx2 = 0; idx2 < kids.length; idx2++) {
+                    const el = kids[idx2];
+                    const abs = Number(el.dataset.index || '-1');
+                    if (abs === dest) el.classList.add('active'); else el.classList.remove('active');
+                  }
+                  // 记下目标索引并触发一次"下一步"点击以结束等待
+                  forcedIndex = dest;
+                  triggerRightClick(box);
+                };
+              }
+
+              box?.classList.add('waiting');
+              const result = await Promise.race([
+                waitForRightSideClick(box).then(() => 'next'),
+                waitForLeftSideClick(box).then(() => 'prev')
+              ]);
+              box?.classList.remove('waiting');
+
+              // 若由菱形触发强制跳转，则优先使用 forcedIndex，且不做 prev/next 增减
+              if (forcedIndex !== null) {
+                i = forcedIndex;
+                forcedIndex = null;
+                continue;
+              }
+
+              if (result === 'prev') {
+                // 向前查找上一条"对话"或"侧写"
+                let j = i - 1;
+                while (j >= 0 && list[j].action !== '对话' && list[j].action !== '侧写' && list[j].action !== '描述' && list[j].action !== '环境' && list[j].action !== '旁白') j--;
+                if (j >= 0) {
+                  i = j;
+                }
+                continue;
+              }
+
+              // next：进入下一条
+              i++;
+              continue;
+            }
+            if (item.action === '立绘') {
+              // <立绘|角色名|表情> - 设置立绘，不显示对话内容
+              const character = item.f1 || '';
+              const expression = item.f2 || '正常';
+
+              // 设置立绘
+              setSprite(character, expression);
+              
+              // 更新名牌显示（只显示角色名，不显示称号）
+              if (nameplate) {
+                const top = nameplate.querySelector('.np-top');
+                const bottom = nameplate.querySelector('.np-bottom');
+                if (top) top.textContent = '';
+                if (bottom) bottom.textContent = character || '';
+              }
+
+              // 清空对话内容
+              if (nameEl) nameEl.textContent = '';
+              if (textEl) textEl.textContent = '';
+
+              i++; // 立绘设置不需要等待，直接进入下一条
+              continue;
+            }
+            if (item.action === '侧写' || item.action === '描述' || item.action === '环境' || item.action === '旁白') {
+              // <侧写|内容> 或 <描述|内容> 或 <环境|内容> 或 <旁白|内容> - 侧面描写
+              const content = item.f1 || '';
+
+              // 确保渲染该描述前应用最近的背景
+              applyBackgroundForIndex(list, i);
+
+              // 检查上文是否有立绘或对话
+              let hasRecentCharacter = false;
+              for (let j = i - 1; j >= 0; j--) {
+                const prevItem = list[j];
+                if (prevItem.action === '对话' || prevItem.action === '立绘') {
+                  hasRecentCharacter = true;
+                  break;
+                }
+                // 如果遇到背景切换，停止查找
+                if (prevItem.action === '背景') {
+                  break;
+                }
+              }
+
+              if (nameEl) nameEl.textContent = '';
+              if (textEl) textEl.textContent = content;
+              
+              // 根据上文情况决定是否清空名牌和立绘
+              if (!hasRecentCharacter) {
+                // 如果上文没有角色相关内容，清空立绘和名牌
+                const sprite = document.querySelector('.sprite');
+                if (sprite) {
+                  sprite.className = 'sprite'; // 只保留基础sprite类，清空立绘
+                }
+                
+                if (nameplate) {
+                  const top = nameplate.querySelector('.np-top');
+                  const bottom = nameplate.querySelector('.np-bottom');
+                  if (top) top.textContent = '';
+                  if (bottom) bottom.textContent = '';
+                }
+              }
+              // 如果有角色相关内容，保持当前立绘和名牌不变
+
+              // 指示器：对"对话"和"侧写"项生成菱形，背景不计入
+              const indicators = document.querySelector('.divider .dialogue-indicators');
+              if (indicators) {
+                indicators.innerHTML = '';
+                const convoIndices = [];
+                for (let t = 0; t < list.length; t++) {
+                  if (list[t].action === '对话' || list[t].action === '侧写' || list[t].action === '描述' || list[t].action === '环境' || list[t].action === '旁白') convoIndices.push(t);
+                }
+                const activeConvoIdx = convoIndices.indexOf(i);
+                for (let k = 0; k < convoIndices.length; k++) {
+                  const absoluteIdx = convoIndices[k];
+                  const dot = document.createElement('div');
+                  dot.className = 'diamond' + (k === activeConvoIdx ? ' active' : '');
+                  dot.dataset.index = String(absoluteIdx); // 存绝对索引
+                  indicators.appendChild(dot);
+                }
+                // 点击菱形跳转对应索引
+                indicators.onclick = (ev) => {
+                  const target = ev.target;
+                  if (!(target instanceof Element)) return;
+                  if (!target.classList.contains('diamond')) return;
+                  const dest = Number(target.dataset.index || '0');
+                  const d = list[dest];
+                  if (!d) return;
+                  
+                  if (d.action === '侧写' || d.action === '描述' || d.action === '环境' || d.action === '旁白') {
+                    // 侧写描述直接显示内容，不显示立绘和名牌
+                    if (nameEl) nameEl.textContent = '';
+                    if (textEl) textEl.textContent = d.f1 || '';
+                    // 清空名牌显示
+                    if (nameplate) {
+                      const top = nameplate.querySelector('.np-top');
+                      const bottom = nameplate.querySelector('.np-bottom');
+                      if (top) top.textContent = '';
+                      if (bottom) bottom.textContent = '';
+                    }
+                  } else if (d.action === '对话') {
+                    // 对话正常处理
+                    const role2 = d.f1 || '';
+                    const spriteKey2 = d.f2 || role2;
+                    const expression2 = d.f3 || '正常';
+                    const content2 = d.f4 || '';
+                    if (nameEl) nameEl.textContent = '';
+                    if (textEl) textEl.textContent = content2;
+                    setSprite(role2, expression2);
+                    if (nameplate) {
+                      const top = nameplate.querySelector('.np-top');
+                      const bottom = nameplate.querySelector('.np-bottom');
+                      // 只有当称号不为空且不等于角色名时才显示称号
+                      if (top) top.textContent = (spriteKey2 && spriteKey2 !== role2) ? spriteKey2 : '';
+                      if (bottom) bottom.textContent = role2 || '';
+                    }
+                  }
+                  // 更新激活态
+                  const kids = [...indicators.children];
+                  for (let idx2 = 0; idx2 < kids.length; idx2++) {
+                    const el = kids[idx2];
+                    const abs = Number(el.dataset.index || '-1');
+                    if (abs === dest) el.classList.add('active'); else el.classList.remove('active');
+                  }
+                  // 记下目标索引并触发一次"下一步"点击以结束等待
+                  forcedIndex = dest;
+                  triggerRightClick(box);
+                };
+              }
+
+              box?.classList.add('waiting');
+              const result = await Promise.race([
+                waitForRightSideClick(box).then(() => 'next'),
+                waitForLeftSideClick(box).then(() => 'prev')
+              ]);
+              box?.classList.remove('waiting');
+
+              // 若由菱形触发强制跳转，则优先使用 forcedIndex，且不做 prev/next 增减
+              if (forcedIndex !== null) {
+                i = forcedIndex;
+                forcedIndex = null;
+                continue;
+              }
+
+              if (result === 'prev') {
+                // 向前查找上一条"对话"或"侧写"
+                let j = i - 1;
+                while (j >= 0 && list[j].action !== '对话' && list[j].action !== '侧写' && list[j].action !== '描述' && list[j].action !== '环境' && list[j].action !== '旁白') j--;
+                if (j >= 0) {
+                  i = j;
+                }
+                continue;
+              }
+
+              // next：进入下一条
+              i++;
+              continue;
+            }
+
+            // 其它未识别条目直接跳过
+            i++;
+          }
+        }
+
+        window.updateContent = function(input) {
+          try {
+            const list = tokenize(String(input));
+            console.log('解析结果列表:', list);
+            runDirectives(list);
+          } catch (e) { 
+            console.error('updateContent 错误:', e);
+          }
+        };
+
+        // 绑定：点击右下角图标打开状态栏
+        document.querySelector('.dialogue-icon')?.addEventListener('click', (e) => {
+          e.stopPropagation();
+          showModal();
+        });
+
+        // 绑定：点击角色头像切换状态栏
+        document.addEventListener('click', (e) => {
+          if (e.target.classList.contains('character-avatar')) {
+            const character = e.target.dataset.character;
+            if (character) {
+              updateStatusCard(character);
+            }
+          }
+        });
+
+        // 设置功能逻辑
+        function initializeSettings() {
+          const fontSizeSlider = document.getElementById('fontSizeSlider');
+          const fontSizeValue = document.getElementById('fontSizeValue');
+          const diamondSizeSlider = document.getElementById('diamondSizeSlider');
+          const diamondSizeValue = document.getElementById('diamondSizeValue');
+          const resetButton = document.getElementById('resetSettings');
+
+          if (!fontSizeSlider || !diamondSizeSlider) return;
+
+          // 从localStorage读取保存的设置
+          const savedFontSize = localStorage.getItem('dialogueFontSize') || '20';
+          const savedDiamondSize = localStorage.getItem('diamondSize') || '14';
+
+          fontSizeSlider.value = savedFontSize;
+          fontSizeValue.textContent = savedFontSize + 'px';
+          diamondSizeSlider.value = savedDiamondSize;
+          diamondSizeValue.textContent = savedDiamondSize + 'px';
+
+          // 应用设置
+          applyFontSize(savedFontSize);
+          applyDiamondSize(savedDiamondSize);
+
+          // 字体大小滑块事件
+          fontSizeSlider.addEventListener('input', (e) => {
+            const fontSize = e.target.value;
+            fontSizeValue.textContent = fontSize + 'px';
+            applyFontSize(fontSize);
+            localStorage.setItem('dialogueFontSize', fontSize);
+          });
+
+          // 菱形大小滑块事件
+          diamondSizeSlider.addEventListener('input', (e) => {
+            const diamondSize = e.target.value;
+            diamondSizeValue.textContent = diamondSize + 'px';
+            applyDiamondSize(diamondSize);
+            localStorage.setItem('diamondSize', diamondSize);
+          });
+
+          // 重置按钮事件
+          resetButton?.addEventListener('click', () => {
+            fontSizeSlider.value = '20';
+            fontSizeValue.textContent = '20px';
+            diamondSizeSlider.value = '14';
+            diamondSizeValue.textContent = '14px';
+            applyFontSize('20');
+            applyDiamondSize('14');
+            localStorage.removeItem('dialogueFontSize');
+            localStorage.removeItem('diamondSize');
+          });
+        }
+
+        function applyFontSize(fontSize) {
+          const dialogueText = document.querySelector('.dialogue-text');
+          if (dialogueText) {
+            dialogueText.style.fontSize = fontSize + 'px';
+          }
+        }
+
+        function applyDiamondSize(diamondSize) {
+          const style = document.createElement('style');
+          style.id = 'dynamic-diamond-style';
+          style.textContent = `
+            .divider .dialogue-indicators .diamond {
+              width: ${diamondSize}px !important;
+              height: ${diamondSize}px !important;
+            }
+          `;
+          
+          // 移除旧的样式
+          const oldStyle = document.getElementById('dynamic-diamond-style');
+          if (oldStyle) oldStyle.remove();
+          
+          document.head.appendChild(style);
+        }
+
+        // 延迟初始化设置，确保DOM完全加载
+        setTimeout(initializeSettings, 100);
+
+        // 演示：自上而下执行；背景不等待；对话等待点击文本框右侧继续
+        window.updateContent(`
+$1
+  `);
+      })();
+    </script>
+</body>
+  
+</html>
+```
+[map]

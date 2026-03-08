@@ -1,0 +1,241 @@
+    .intro-mask {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      z-index: 50;
+      opacity: 0;
+      animation: fadeInIntro 1.2s ease-out 0.3s forwards;
+    }
+
+    @keyframes fadeInIntro {
+      from {
+        opacity: 0;
+        transform: scale(0.95);
+        filter: blur(5px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+        filter: blur(0);
+      }
+    }
+
+    .intro-mask video {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 1;
+      opacity: 0;
+      animation: fadeInVideo 1.5s ease-out 0.3s forwards;
+    }
+
+    /* 开始界面边角装饰 */
+    .intro-corner-decoration {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: url('https://files.catbox.moe/dtbqcz.png');
+      background-size: 100% 100%;
+      background-position: center center;
+      background-repeat: no-repeat;
+      z-index: 51;
+      pointer-events: none;
+      opacity: 0;
+      animation: fadeInIntro 1.2s ease-out 0.3s forwards;
+    }
+
+    @keyframes fadeInVideo {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+
+    .intro-logo {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      max-width: 45%;
+      max-height: 45%;
+      object-fit: contain;
+      pointer-events: none;
+      z-index: 52;
+      opacity: 0;
+      animation: fadeInLogo 1s ease-out 0.6s forwards;
+    }
+
+    @keyframes fadeInLogo {
+      from {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.9);
+      }
+      to {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+      }
+    }
+
+    .intro-mask.hidden {
+      display: none;
+    }
+
+    /* 左上角：两行字和链接 */
+    .intro-credits {
+      position: absolute;
+      top: clamp(12px, 3vw, 24px);
+      left: clamp(12px, 3vw, 24px);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 53;
+      pointer-events: auto;
+      max-width: 42vw;
+      opacity: 0;
+      animation: fadeInCredits 0.8s ease-out 1.1s forwards;
+    }
+
+    @keyframes fadeInCredits {
+      from {
+        opacity: 0;
+        transform: translateX(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .intro-credits a {
+      color: #fff;
+      font-size: clamp(14px, 3vw, 17px);
+      font-family: "Microsoft YaHei", "Noto Sans SC", "PingFang SC", sans-serif;
+      text-decoration: none;
+      text-shadow:
+        -1px 0 2px #000,
+        1px 0 2px #000,
+        0 -1px 2px #000,
+        0 1px 2px #000,
+        0 0 6px #000;
+      line-height: 1.35;
+      white-space: nowrap;
+    }
+
+    .intro-credits a:hover {
+      color: #f6e27a;
+    }
+
+    /* 左下角：CC 协议 */
+    .intro-license {
+      position: absolute;
+      bottom: clamp(10px, 2.5vw, 22px);
+      left: clamp(12px, 3vw, 24px);
+      z-index: 53;
+      pointer-events: auto;
+      max-width: calc(100vw - clamp(24px, 6vw, 48px));
+      opacity: 0;
+      animation: fadeInLicense 0.8s ease-out 1.1s forwards;
+    }
+
+    @keyframes fadeInLicense {
+      from {
+        opacity: 0;
+        transform: translateX(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .intro-license p {
+      margin: 0;
+      color: #fff;
+      font-size: clamp(10px, 2vw, 13px);
+      font-family: "Microsoft YaHei", "Noto Sans SC", "PingFang SC", sans-serif;
+      text-shadow:
+        -1px 0 2px #000,
+        1px 0 2px #000,
+        0 -1px 2px #000,
+        0 1px 2px #000,
+        0 0 6px #000;
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+
+    .intro-license a {
+      color: #fff;
+      text-decoration: none;
+      white-space: nowrap;
+      display: inline-block;
+    }
+
+    .intro-license a:hover {
+      color: #f6e27a;
+    }
+
+    /* 确保CC协议图标在同一行显示 */
+    .intro-license a img {
+      display: inline-block;
+      vertical-align: text-bottom;
+      white-space: nowrap;
+    }
+
+    /* 标题下方三个按钮容器 */
+    .title-buttons {
+      position: absolute;
+      left: 50%;
+      bottom: 12%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(12px, 4vw, 28px);
+      max-width: 75vw;
+      padding: 0 clamp(6px, 2vw, 16px);
+      box-sizing: border-box;
+      z-index: 53;
+      pointer-events: auto;
+      opacity: 0;
+      animation: fadeInButtons 1s ease-out 0.9s forwards;
+    }
+
+    @keyframes fadeInButtons {
+      from {
+        opacity: 0;
+        transform: translateX(-50%) translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+    }
+
+    /* 窄屏下按钮改为纵向排列 */
+    @media (max-width: 520px) {
+      .title-buttons {
+        flex-direction: column;
+        gap: clamp(10px, 3vw, 18px);
+        max-width: 90vw;
+        bottom: 10%;
+      }
+      .title-buttons img {
+        height: clamp(70px, 22vw, 116px);
+      }
+    }
+
+    /* 灰色蒙版 */

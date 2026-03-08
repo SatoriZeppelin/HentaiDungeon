@@ -1,0 +1,851 @@
+    /* 设置界面（二级弹窗） */
+    .settings-overlay {
+      position: fixed; /* 改为fixed定位，确保在菜单界面上方 */
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 90%;
+      max-width: 1000px;
+      max-height: 85vh;
+      /* 背景A */
+      background-image: url('https://files.catbox.moe/e5v3lc.png');
+      background-size: 100% 100%; /* 显示完全图片，允许放大缩小和扭曲 */
+      background-position: center center;
+      background-repeat: no-repeat;
+      border: none; /* 去掉金色包边 */
+      border-radius: 12px;
+      box-shadow: none; /* 去掉所有阴影效果，包括金色边框 */
+      z-index: 10001; /* 高于菜单界面的z-index: 10000 */
+      display: flex;
+      flex-direction: column;
+      opacity: 1;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+
+    /* 资源列表界面（三级弹窗） */
+    #resources-overlay {
+      z-index: 10002; /* 高于设置界面 */
+    }
+
+    .settings-overlay.hidden {
+      display: none;
+    }
+
+    .settings-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end; /* 改为flex-end，让元素对齐到底部 */
+      margin-bottom: 20px;
+      padding-bottom: 15px;
+      border-bottom: 2px solid #000; /* 改为黑色分割线 */
+      gap: 20px;
+    }
+
+    .settings-header-left {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      flex: 1;
+    }
+
+    .settings-title {
+      color: #fff;
+      font-size: clamp(24px, 4vw, 28px);
+      font-family: "Microsoft YaHei", "Noto Sans SC", "PingFang SC", sans-serif;
+      font-weight: bold;
+      text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 0 1px 0 #000, 0 -1px 0 #000, 1px 0 0 #000, -1px 0 0 #000; /* 内白外黑描边 */
+      margin-bottom: 10px; /* 标题和分割线之间的距离为20px */
+    }
+
+    .settings-close-btn {
+      width: auto;
+      height: auto;
+      min-width: 32px;
+      min-height: 32px;
+      background-image: url('https://files.catbox.moe/hkgfil.png');
+      background-size: contain;
+      background-position: center center;
+      background-repeat: no-repeat;
+      background-color: transparent;
+      border: none;
+      border-radius: 0;
+      cursor: pointer;
+      display: block;
+      transition: all 0.2s ease;
+      object-fit: contain;
+    }
+
+    .settings-close-btn:hover {
+      transform: scale(1.1);
+      filter: none; /* 移除发光效果 */
+    }
+
+    .settings-content {
+      display: flex;
+      flex: 1;
+      gap: 20px;
+      min-height: 0;
+      max-height: 100%;
+      overflow: hidden;
+      align-items: flex-start;
+    }
+
+    .settings-resource-list {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+      max-height: 100%;
+    }
+
+    .settings-resource-category {
+      margin-bottom: 15px;
+    }
+
+    .settings-category-title {
+      color: var(--gold-3);
+      font-size: clamp(16px, 2.5vw, 20px);
+      font-family: "Microsoft YaHei", "Noto Sans SC", "PingFang SC", sans-serif;
+      font-weight: bold;
+      margin-bottom: 10px;
+      padding: 8px;
+      background: rgba(212, 175, 55, 0.1);
+      border-left: 3px solid var(--gold-3);
+      border-radius: 4px;
+    }
+
+    .settings-resource-items {
+      flex: 1;
+      min-height: 0;
+      max-height: 400px; /* 默认最大高度，由JavaScript动态调整 */
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding-right: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      box-sizing: border-box;
+      /* 确保滚动条可见且可拖拽 */
+      scrollbar-width: thin; /* Firefox */
+      scrollbar-color: var(--gold-3) rgba(0, 0, 0, 0.3); /* Firefox */
+      /* 确保可以通过鼠标滚轮滚动 */
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .settings-resource-items::-webkit-scrollbar {
+      width: 12px;
+    }
+
+    .settings-resource-items::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 6px;
+    }
+
+    .settings-resource-items::-webkit-scrollbar-thumb {
+      background: var(--gold-3);
+      border-radius: 6px;
+      border: 2px solid rgba(0, 0, 0, 0.2);
+      cursor: grab;
+    }
+
+    .settings-resource-items::-webkit-scrollbar-thumb:hover {
+      background: var(--gold-4);
+      border-color: rgba(0, 0, 0, 0.3);
+    }
+
+    .settings-resource-items::-webkit-scrollbar-thumb:active {
+      background: var(--gold-2);
+      cursor: grabbing;
+    }
+
+    .settings-resource-items.dragging {
+      cursor: grabbing !important;
+      user-select: none;
+    }
+
+    .settings-resource-items.grabbable {
+      cursor: grab;
+    }
+
+    .settings-resource-items.grabbable:hover {
+      cursor: grab;
+    }
+
+    /* 确保资源列表项不会干扰拖拽 */
+    .settings-resource-item {
+      pointer-events: auto;
+    }
+
+    .settings-resource-item input[type="checkbox"],
+    .settings-resource-item label {
+      pointer-events: auto;
+    }
+
+    .settings-resource-item {
+      display: flex;
+      align-items: flex-start;
+      padding: 8px;
+      margin-bottom: 5px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 4px;
+      transition: background 0.2s ease;
+      min-height: 40px;
+    }
+
+    .settings-resource-item:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    /* 滚动指示器样式 */
+    .scroll-indicator {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(212, 175, 55, 0.8);
+      color: #000;
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-size: 12px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s;
+      z-index: 10;
+    }
+
+    .settings-resource-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-right: 10px;
+      margin-top: 2px;
+      cursor: pointer;
+      accent-color: var(--gold-3);
+      flex-shrink: 0;
+    }
+
+    .settings-resource-item label {
+      color: #fff;
+      font-size: clamp(13px, 2vw, 15px);
+      font-family: "Microsoft YaHei", "Noto Sans SC", "PingFang SC", sans-serif;
+      cursor: pointer;
+      flex: 1;
+      word-break: break-word;
+      overflow-wrap: break-word;
+      white-space: normal;
+      line-height: 1.4;
+      min-width: 0;
+      text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 0 1px 0 #000, 0 -1px 0 #000, 1px 0 0 #000, -1px 0 0 #000; /* 内白外黑描边 */
+    }
+
+    .settings-stats-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 768px) {
+      .settings-content {
+        flex-direction: column;
+        align-items: center; /* 小屏幕时内容居中 */
+      }
+
+      .settings-header {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .settings-header-left {
+        flex-direction: row;
+        align-items: center;
+        flex: 1;
+        min-width: 0;
+        gap: 10px;
+      }
+
+      .settings-title {
+        flex-shrink: 0;
+        white-space: nowrap;
+      }
+
+      .settings-stats-panel {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .settings-stats-info {
+        min-width: auto;
+        max-width: 150px;
+        width: 100%;
+        font-size: clamp(10px, 1.4vw, 12px);
+        padding: 8px 10px;
+      }
+
+      .settings-stats-btn {
+        padding: 6px 12px;
+        font-size: clamp(11px, 1.6vw, 13px);
+        white-space: nowrap;
+      }
+
+      .settings-close-btn {
+        flex-shrink: 0;
+      }
+
+      .settings-resource-list {
+        width: 100%;
+      }
+
+      .settings-menu {
+        align-items: center; /* 确保小屏幕时菜单内容居中 */
+      }
+
+      .settings-main-menu {
+        align-items: center; /* 确保小屏幕时按钮居中 */
+        width: 100%;
+      }
+    }
+
+    .settings-stats-btn {
+      padding: 8px 16px;
+      background-image: url('https://files.catbox.moe/8b71o8.png');
+      background-size: auto; /* 保持原始大小，不允许扩大 */
+      background-position: center center;
+      background-repeat: no-repeat;
+      background-color: transparent; /* 删除所有其他背景 */
+      border: none;
+      border-radius: 0; /* 删除圆角 */
+      color: #fff;
+      font-size: clamp(12px, 1.8vw, 14px);
+      font-family: "Microsoft YaHei", "Noto Sans SC", "PingFang SC", sans-serif;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: center;
+      white-space: nowrap;
+      text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 0 1px 0 #000, 0 -1px 0 #000, 1px 0 0 #000, -1px 0 0 #000; /* 内白外黑描边 */
+      min-height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .settings-stats-btn:hover {
+      background-image: url('https://files.catbox.moe/8b71o8.png');
+      background-size: auto; /* 保持原始大小，不允许扩大 */
+      background-position: center center;
+      background-repeat: no-repeat;
+      background-color: transparent;
+      transform: scale(1.02);
+      filter: none; /* 移除发光效果 */
+    }
+
+    .settings-stats-info {
+      background: transparent; /* 透明背景 */
+      border: 3px solid rgba(139, 90, 43, 0.9); /* 木质边框 */
+      border-radius: 4px;
+      padding: 10px 12px;
+      color: #fff;
+      font-size: clamp(11px, 1.6vw, 13px);
+      font-family: "Microsoft YaHei", "Noto Sans SC", "PingFang SC", sans-serif;
+      line-height: 1.5;
+      min-width: 200px;
+      max-width: 250px;
+      box-shadow:
+        inset 0 1px 2px rgba(0, 0, 0, 0.2),
+        inset 0 -1px 2px rgba(101, 67, 33, 0.3);
+      text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 0 1px 0 #000, 0 -1px 0 #000, 1px 0 0 #000, -1px 0 0 #000; /* 内白外黑描边 */
+    }
+
+    .settings-stats-info.hidden {
+      display: none;
+    }
+
+    .settings-stats-info-item {
+      margin-bottom: 6px;
+    }
+
+    .settings-stats-info-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .settings-stats-info-item strong {
+      color: #fff; /* 改为白色文字 */
+      text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 0 1px 0 #000, 0 -1px 0 #000, 1px 0 0 #000, -1px 0 0 #000; /* 内白外黑描边 */
+    }
+
+    .settings-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 20px;
+      padding-top: 15px;
+      border-top: 2px solid #000; /* 改为黑色分割线 */
+      gap: 10px;
+    }
+
+    .settings-action-btn {
+      padding: 12px 24px;
+      background-image: url('https://files.catbox.moe/8b71o8.png');
+      background-size: auto; /* 保持原始大小，不允许扩大 */
+      background-position: center center;
+      background-repeat: no-repeat;
+      background-color: transparent; /* 删除所有其他背景 */
+      border: none;
+      border-radius: 0; /* 删除圆角 */
+      color: #fff; /* 白色字体 */
+      font-size: clamp(14px, 2vw, 16px);
+      font-family: "Microsoft YaHei", "Noto Sans SC", "PingFang SC", sans-serif;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      flex: 1;
+      text-align: center;
+      text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 0 1px 0 #000, 0 -1px 0 #000, 1px 0 0 #000, -1px 0 0 #000; /* 内白外黑描边 */
+      min-height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .settings-action-btn:hover {
+      background-image: url('https://files.catbox.moe/8b71o8.png');
+      background-size: auto; /* 保持原始大小，不允许扩大 */
+      background-position: center center;
+      background-repeat: no-repeat;
+      background-color: transparent;
+      transform: scale(1.02);
+      filter: none; /* 移除发光效果 */
+    }
+
+    .settings-action-btn.delete {
+      background-image: url('https://files.catbox.moe/8b71o8.png');
+      background-size: auto; /* 保持原始大小，不允许扩大 */
+      background-position: center center;
+      background-repeat: no-repeat;
+      background-color: transparent;
+      border: none;
+      color: #fff; /* 白色字体 */
+      max-width: 200px;
+    }
+
+    .settings-action-btn.delete:hover {
+      background-image: url('https://files.catbox.moe/8b71o8.png');
+      background-size: auto; /* 保持原始大小，不允许扩大 */
+      background-position: center center;
+      background-repeat: no-repeat;
+      background-color: transparent;
+      transform: scale(1.02);
+      filter: none; /* 移除发光效果 */
+    }
+
+    /* 设置菜单层级 */
+    .settings-menu {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+      max-height: 100%;
+      overflow: hidden;
+    }
+
+    .settings-menu.hidden {
+      display: none;
+    }
+
+    /* 主菜单（一级） */
+    .settings-main-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      padding: 20px 0;
+      align-items: center; /* 按钮居中 */
+    }
+
+    .settings-main-menu-btn {
+      padding: 15px 25px;
+      background-image: url('https://files.catbox.moe/8b71o8.png');
+      background-size: auto; /* 保持原始大小，不允许扩大 */
+      background-position: center center;
+      background-repeat: no-repeat;
+      background-color: transparent; /* 删除所有其他背景 */
+      border: none;
+      border-radius: 0; /* 删除圆角 */
+      color: #fff; /* 白色字样 */
+      font-size: clamp(16px, 2.5vw, 20px);
+      font-family: "Microsoft YaHei", "Noto Sans SC", "PingFang SC", sans-serif;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: center;
+      position: relative;
+      word-break: keep-all;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 0 1px 0 #000, 0 -1px 0 #000, 1px 0 0 #000, -1px 0 0 #000; /* 内白外黑描边 */
+    }
+
+    .settings-main-menu-btn:hover {
+      background-image: url('https://files.catbox.moe/8b71o8.png');
+      background-size: auto; /* 保持原始大小，不允许扩大 */
+      background-position: center center;
+      background-repeat: no-repeat;
+      background-color: transparent;
+      transform: scale(1.02);
+      filter: none; /* 移除发光效果 */
+    }
+
+    /* 确保资源列表和正文格式按钮有通用背景 */
+    #settings-resource-list-btn,
+    #settings-text-format-btn {
+      background-image: url('https://files.catbox.moe/8b71o8.png');
+      background-size: auto;
+      background-position: center center;
+      background-repeat: no-repeat;
+      background-color: transparent;
+      border: none;
+    }
+
+    #settings-resource-list-btn:hover,
+    #settings-text-format-btn:hover {
+      background-image: url('https://files.catbox.moe/8b71o8.png');
+      background-size: auto;
+      background-position: center center;
+      background-repeat: no-repeat;
+      background-color: transparent;
+    }
+
+    /* 二级菜单（资源分类选择） */
+    .settings-category-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      padding: 20px 0;
+    }
+
+    .settings-category-btn {
+      padding: 15px 25px;
+      background-image: url('https://files.catbox.moe/8b71o8.png');
+      background-size: auto; /* 保持原始大小，不允许扩大 */
+      background-position: center center;
+      background-repeat: no-repeat;
+      background-color: transparent; /* 删除所有其他背景 */
+      border: none;
+      border-radius: 0; /* 删除圆角 */
+      color: #fff; /* 白色字样 */
+      font-size: clamp(16px, 2.5vw, 20px);
+      font-family: "Microsoft YaHei", "Noto Sans SC", "PingFang SC", sans-serif;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: center;
+      position: relative;
+      word-break: keep-all;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 0 1px 0 #000, 0 -1px 0 #000, 1px 0 0 #000, -1px 0 0 #000; /* 内白外黑描边 */
+    }
+
+    .settings-category-btn:hover {
+      background-image: url('https://files.catbox.moe/8b71o8.png');
+      background-size: auto; /* 保持原始大小，不允许扩大 */
+      background-position: center center;
+      background-repeat: no-repeat;
+      background-color: transparent;
+      transform: scale(1.02);
+      filter: none; /* 移除发光效果 */
+    }
+
+    /* 三级菜单（资源列表） */
+    .settings-resource-menu {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+      max-height: 100%;
+      overflow: hidden;
+    }
+
+    .settings-resource-menu-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #000; /* 改为黑色分割线 */
+    }
+
+    .settings-resource-menu-controls {
+      display: flex;
+      gap: 10px;
+    }
+
+    .settings-control-btn {
+      padding: 8px 16px;
+      background-image: url('https://files.catbox.moe/8b71o8.png');
+      background-size: auto; /* 保持原始大小，不允许扩大 */
+      background-position: center center;
+      background-repeat: no-repeat;
+      background-color: transparent; /* 删除所有其他背景 */
+      border: none;
+      border-radius: 0; /* 删除圆角 */
+      color: #fff; /* 白色字体 */
+      font-size: clamp(12px, 1.8vw, 14px);
+      font-family: "Microsoft YaHei", "Noto Sans SC", "PingFang SC", sans-serif;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 0 1px 0 #000, 0 -1px 0 #000, 1px 0 0 #000, -1px 0 0 #000; /* 内白外黑描边 */
+      min-height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .settings-control-btn:hover {
+      background-image: url('https://files.catbox.moe/8b71o8.png');
+      background-size: auto; /* 保持原始大小，不允许扩大 */
+      background-position: center center;
+      background-repeat: no-repeat;
+      background-color: transparent;
+      transform: scale(1.02);
+      filter: none; /* 移除发光效果 */
+    }
+
+    .settings-back-btn {
+      padding: 8px 16px;
+      background-image: url('https://files.catbox.moe/8b71o8.png');
+      background-size: auto; /* 保持原始大小，不允许扩大 */
+      background-position: center center;
+      background-repeat: no-repeat;
+      background-color: transparent; /* 删除所有其他背景 */
+      border: none;
+      border-radius: 0; /* 删除圆角 */
+      color: #fff; /* 白色字体 */
+      font-size: clamp(12px, 1.8vw, 14px);
+      font-family: "Microsoft YaHei", "Noto Sans SC", "PingFang SC", sans-serif;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 0 1px 0 #000, 0 -1px 0 #000, 1px 0 0 #000, -1px 0 0 #000; /* 内白外黑描边 */
+      min-height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .settings-back-btn:hover {
+      background-image: url('https://files.catbox.moe/8b71o8.png');
+      background-size: auto; /* 保持原始大小，不允许扩大 */
+      background-position: center center;
+      background-repeat: no-repeat;
+      background-color: transparent;
+      transform: scale(1.02);
+      filter: none; /* 移除发光效果 */
+    }
+
+    .settings-resource-menu-title {
+      color: #fff; /* 白色字体 */
+      font-size: clamp(18px, 3vw, 22px);
+      font-family: "Microsoft YaHei", "Noto Sans SC", "PingFang SC", sans-serif;
+      font-weight: bold;
+      text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 0 1px 0 #000, 0 -1px 0 #000, 1px 0 0 #000, -1px 0 0 #000; /* 内白外黑描边 */
+    }
+
+    /* 正文格式设置界面样式 */
+    .text-format-content {
+      display: flex;
+      flex-direction: column;
+      gap: 30px;
+      padding: 25px 0;
+      max-height: calc(85vh - 120px);
+      overflow-y: auto;
+    }
+
+    .text-format-section {
+      display: flex;
+      flex-direction: column;
+      gap: 25px;
+    }
+
+    .text-format-section-title {
+      color: #fff;
+      font-size: clamp(18px, 2.5vw, 20px);
+      font-family: "Microsoft YaHei", "Noto Sans SC", "PingFang SC", sans-serif;
+      font-weight: bold;
+      text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 0 1px 0 #000, 0 -1px 0 #000, 1px 0 0 #000, -1px 0 0 #000;
+      margin: 0;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .text-format-item {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .text-format-item-inline {
+      flex-direction: row;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .text-format-label {
+      color: #fff;
+      font-size: clamp(14px, 2vw, 16px);
+      font-family: "Microsoft YaHei", "Noto Sans SC", "PingFang SC", sans-serif;
+      text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 0 1px 0 #000, 0 -1px 0 #000, 1px 0 0 #000, -1px 0 0 #000;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .text-format-control-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .text-format-slider {
+      flex: 1;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.3);
+      border-radius: 3px;
+      outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .text-format-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      background: #fff;
+      border-radius: 50%;
+      cursor: pointer;
+      box-shadow: 0 0 4px rgba(0, 0, 0, 0.5);
+    }
+
+    .text-format-slider::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      background: #fff;
+      border-radius: 50%;
+      cursor: pointer;
+      border: none;
+      box-shadow: 0 0 4px rgba(0, 0, 0, 0.5);
+    }
+
+    .text-format-input {
+      width: 60px;
+      padding: 4px 8px;
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      border-radius: 4px;
+      color: #fff;
+      font-size: 14px;
+      text-align: center;
+    }
+
+    .text-format-input::-webkit-inner-spin-button,
+    .text-format-input::-webkit-outer-spin-button {
+      opacity: 1;
+    }
+
+    .text-format-unit {
+      color: #fff;
+      font-size: 14px;
+      text-shadow: 1px 1px 0 #000;
+      min-width: 30px;
+    }
+
+    .text-format-color-picker {
+      width: 50px;
+      height: 40px;
+      border: 2px solid rgba(255, 255, 255, 0.5);
+      border-radius: 4px;
+      cursor: pointer;
+      background: none;
+    }
+
+    .text-format-color-picker::-webkit-color-swatch-wrapper {
+      padding: 0;
+    }
+
+    .text-format-color-picker::-webkit-color-swatch {
+      border: none;
+      border-radius: 2px;
+    }
+
+    .text-format-select {
+      padding: 8px 12px;
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      border-radius: 4px;
+      color: #fff;
+      font-size: clamp(14px, 2vw, 16px);
+      font-family: "Microsoft YaHei", "Noto Sans SC", "PingFang SC", sans-serif;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .text-format-select option {
+      background: #333;
+      color: #fff;
+    }
+
+    .text-format-checkbox {
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+      accent-color: #6495ed;
+    }
+
+    .text-format-conditional {
+      transition: opacity 0.3s ease;
+    }
+
+    .text-format-test-box {
+      padding: 15px;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 6px;
+      color: #fff;
+      font-size: 16px;
+      line-height: 1.6;
+      min-height: 60px;
+      text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 0 1px 0 #000, 0 -1px 0 #000, 1px 0 0 #000, -1px 0 0 #000;
+    }
+
+    .text-format-test-box.typewriter-active {
+      position: relative;
+    }
+
+    .text-format-test-box.typewriter-active::after {
+      content: '|';
+      animation: blink 1s step-end infinite;
+      color: #fff;
+    }
+
+    @keyframes blink {
+      50% { opacity: 0; }
+    }

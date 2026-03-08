@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GAL界面</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            background: #000;
+        }
+
+        /* 主容器 */
+        .main-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 背景层 - 最底层，占满主容器 */
+        .background-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            background: linear-gradient(180deg, #87CEEB 0%, #FFB6C1 100%);
+            background-size: cover;
+            background-position: center;
+        }
+
+        .background-layer img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* 立绘层 - 背景之上，占满主容器 */
+        .character-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            padding: 0 20px 0 20px;
+        }
+
+        .character {
+            max-width: 75%;
+            max-height: 80%;
+            opacity: 0;
+            z-index: 10;
+        }
+
+        .character.active {
+            opacity: 1;
+        }
+
+        /* 角色动画效果 */
+        .character.jump {
+            animation: jumpAnimation 0.6s ease-in-out;
+        }
+
+        @keyframes jumpAnimation {
+            0% { transform: translateY(0); }
+            16.66% { transform: translateY(-20px); }
+            33.33% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+            66.66% { transform: translateY(0); }
+            83.33% { transform: translateY(-20px); }
+            100% { transform: translateY(0); }
+        }
+
+        .character.shake {
+            animation: shakeAnimation 0.8s ease-in-out;
+        }
+
+        @keyframes shakeAnimation {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+
+        .character.bounce {
+            animation: bounceAnimation 1s ease-in-out;
+        }
+
+        @keyframes bounceAnimation {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-15px); }
+            60% { transform: translateY(-10px); }
+        }
+
+        .character img {
+            width: 100%;
+            height: auto;
+            object-fit: contain;
+            object-position: bottom;
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
+        }
+
+        .character.left {
+            align-self: flex-end;
+            margin-left: 0;
+        }
+
+        .character.right {
+            align-self: flex-end;
+            margin-right: 0;
+        }
+
+        /* 对话栏层 - 占据主容器下面1/3 */
+        .dialogue-layer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 33.33vh;
+            z-index: 3;
+            background: linear-gradient(180deg, rgba(67,68,115,0) 0%, rgba(67,68,115,0.4) 20%, rgba(67,68,115,0.6) 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 20px 20px 80px 20px;
+        }
+
+        /* 对话框 */
+        .dialogue-box {
+            background: transparent;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: none;
+            backdrop-filter: none;
+            border: none;
+        }
+
+        /* 角色名称 */
+        .character-name {
+            font-size: 18px;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.8);
+            display: block;
+        }
+
+        /* 对话文本 */
+        .dialogue-text {
+            font-size: 16px;
+            font-weight: bold;
+            line-height: 1.6;
+            color: white;
+            word-wrap: break-word;
+            text-align: justify;
+        }
+
+        /* 继续指示器 */
+        .continue-indicator {
+            position: absolute;
+            bottom: 30px;
+            right: 30px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #3498db;
+            animation: pulse 1.5s infinite;
+            display: none;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.2); opacity: 0.7; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 480px) {
+            .dialogue-box {
+                padding: 15px;
+                margin-bottom: 15px;
+            }
+            
+            .character-name {
+                font-size: 16px;
+                margin-bottom: 12px;
+                padding-bottom: 6px;
+            }
+            
+            .dialogue-text {
+                font-size: 14px;
+            }
+            
+            .character-layer {
+                padding: 0 10px 0 10px;
+            }
+        }
+
+        /* 淡入动画 */
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <!-- 背景层 -->
+        <div class="background-layer" id="backgroundLayer">
+            <!-- 背景图片将通过JS动态设置 -->
+        </div>
+
+        <!-- 立绘层 -->
+        <div class="character-layer" id="characterLayer">
+            <div class="character left" id="characterLeft">
+                <!-- 左侧立绘 -->
+            </div>
+            <div class="character right" id="characterRight">
+                <!-- 右侧立绘 -->
+            </div>
+        </div>
+
+        <!-- 对话栏层 -->
+        <div class="dialogue-layer" id="dialogueLayer">
+            <div class="dialogue-box" id="dialogueBox">
+                <span class="character-name" id="characterName">系统</span>
+                <div class="dialogue-text" id="dialogueText">点击屏幕开始游戏...</div>
+            </div>
+            <div class="continue-indicator" id="continueIndicator"></div>
+        </div>
+    </div>
+
+    <script>
+        class GALInterface {
+            constructor() {
+                this.dialogueBox = document.getElementById('dialogueBox');
+                this.characterName = document.getElementById('characterName');
+                this.dialogueText = document.getElementById('dialogueText');
+                this.backgroundLayer = document.getElementById('backgroundLayer');
+                this.characterLeft = document.getElementById('characterLeft');
+                this.characterRight = document.getElementById('characterRight');
+                this.continueIndicator = document.getElementById('continueIndicator');
+                
+                this.currentDialogue = '';
+                this.currentCharacter = '';
+                this.currentBackground = '';
+                this.currentCharacters = { left: '', right: '' };
+                
+                // 新增：对话队列管理
+                this.dialogueQueue = [];
+                this.currentDialogueIndex = 0;
+                
+                this.init();
+            }
+
+            init() {
+                // 点击事件监听
+                document.addEventListener('click', () => {
+                    this.nextDialogue();
+                });
+
+                // 触摸事件监听（移动端）
+                document.addEventListener('touchend', (e) => {
+                    e.preventDefault();
+                    this.nextDialogue();
+                });
+
+                // 初始化window.updateContent函数
+                this.setupUpdateContent();
+                
+                // 确保对话区始终显示
+                this.showDialogue('系统', '点击屏幕开始游戏...');
+            }
+
+            // 设置从window.updateContent提取文本的函数
+            setupUpdateContent() {
+                window.updateContent = (content) => {
+                    this.processContent(content);
+                };
+                
+                // 初始化背景图片映射表
+                this.initBackgroundMap();
+                
+                // 初始化角色立绘映射表
+                this.initCharacterMap();
+            }
+
+            // 初始化背景图片映射表
+            initBackgroundMap() {
+                this.backgroundMap = {
+                    // 海滩系列 Beach Series
+                    "海滩舞台日落": "https://files.catbox.moe/ktvjes.jpg", // BG_BeachStage_Sunset
+                    "海滩舞台": "https://files.catbox.moe/yma23y.jpg", // BG_BeachStage
+                    "海滩舞台夜晚": "https://files.catbox.moe/3v2h47.jpg", // BG_BeachStage_Night
+                    "海滩节庆": "https://files.catbox.moe/1q9w4v.jpg", // BG_BeachFestival
+                    "海滩节庆夜晚": "https://files.catbox.moe/df2bwg.jpg", // BG_BeachFestival_Night
+                    "海滩节庆日落": "https://files.catbox.moe/9pab6p.jpg", // BG_BeachFestival_Sunset
+                    "海滩前侧": "https://files.catbox.moe/21koul.jpg", // BG_BeachFrontSide
+                    "海滩前侧夜晚": "https://files.catbox.moe/ksjsyh.jpg", // BG_BeachFrontSide_Night
+                    "海滩前侧日落": "https://files.catbox.moe/79h8hz.jpg", // BG_BeachFrontSide_Sunset
+                    "海滩商店内部": "https://files.catbox.moe/3y2ey6.jpg", // BG_BeachShopInSide
+                    "海滩商店内部夜晚": "https://files.catbox.moe/pxhx7n.jpg", // BG_BeachShopInSide_Night
+                    "海滩边": "https://files.catbox.moe/ss7182.jpg", // BG_Beachside
+                    "海滩边夜晚": "https://files.catbox.moe/t1q9x2.jpg", // BG_Beachside_Night
+                    "海滩边日落": "https://files.catbox.moe/hsn9sh.jpg", // BG_Beachside_Sunset
+                    "海滩边商店": "https://files.catbox.moe/kk0vzx.jpg", // BG_BeachsideShop
+                    "海滩边商店夜晚": "https://files.catbox.moe/4c2vtz.jpg", // BG_BeachsideShop_Night
+                    "海滩边商店日落": "https://files.catbox.moe/8a3b92.jpg", // BG_BeachsideShop_Sunset
+
+                    // 城市系列 City Series
+                    "大广场": "https://files.catbox.moe/vummgi.jpg", // BG_BigPlaza
+                    "大广场夜晚": "https://files.catbox.moe/cv2ypg.jpg", // BG_BigPlaza_Night
+                    "大广场日落": "https://files.catbox.moe/e09h7x.jpg", // BG_BigPlaza_Sunset
+                    "城市市中心": "https://files.catbox.moe/hnjij5.jpg", // BG_CityDowntown
+                    "城市市中心夜晚": "https://files.catbox.moe/vjd1it.jpg", // BG_CityDowntown_Night
+                    "城市市中心2": "https://files.catbox.moe/81knyv.jpg", // BG_CityDowntown2
+                    "城市市中心2夜晚": "https://files.catbox.moe/prv8oh.jpg", // BG_CityDowntown2_Night
+                    "城市办公楼": "https://files.catbox.moe/pwzvpc.jpg", // BG_CityOffice
+                    "城市办公楼夜晚": "https://files.catbox.moe/3c17ch.jpg", // BG_CityOffice_Night
+                    "城市广场": "https://files.catbox.moe/987s2v.jpg", // BG_CitySqaure
+                    "银行": "https://files.catbox.moe/52po30.jpg", // BG_Bank
+
+                    // 建筑系列 Building Series
+                    "建筑后街": "https://files.catbox.moe/0ue9q7.jpg", // BG_BuildingBackStreet
+                    "建筑后街夜晚": "https://files.catbox.moe/9d5pfk.jpg", // BG_BuildingBackStreet_Night
+                    "建筑后街日落": "https://files.catbox.moe/phryoy.jpg", // BG_BuildingBackStreet_Sunset
+                    "建筑走廊": "https://files.catbox.moe/dm49sr.jpg", // BG_BuildingCorridor
+                    "建筑走廊夜晚": "https://files.catbox.moe/gt6vek.jpg", // BG_BuildingCorridor_Night
+                    "建筑走廊2": "https://files.catbox.moe/rp3noj.jpg", // BG_BuildingCorridor2
+                    "建筑走廊2夜晚": "https://files.catbox.moe/9nwgxs.jpg", // BG_BuildingCorridor2_Night
+                    "建筑前门2": "https://files.catbox.moe/6f5r4e.jpg", // BG_BuildingFront2
+                    "建筑前门2夜晚": "https://files.catbox.moe/zh30e2.jpg", // BG_BuildingFront2_Night
+                    "建筑前门": "https://files.catbox.moe/jva93g.jpg", // BG_BuildingFrontGate
+                    "建筑前门夜晚": "https://files.catbox.moe/tbwurw.jpg", // BG_BuildingFrontGate_Night
+                    "建筑屋顶": "https://files.catbox.moe/l4wtgp.jpg", // BG_BuildingRooftop
+                    "建筑屋顶夜晚": "https://files.catbox.moe/oiv6yl.jpg", // BG_BuildingRooftop_Night
+
+                    // 废弃建筑系列 Abandoned Series
+                    "废弃走廊": "https://files.catbox.moe/0yx3sx.jpg", // BG_AbandonedCorridor
+                    "废弃走廊夜晚": "https://files.catbox.moe/tg1jfb.jpg", // BG_AbandonedCorridor_Night
+                    "废弃仓库": "https://files.catbox.moe/ih2lv6.jpg", // BG_AbandonedWarehouse
+                    "废弃仓库夜晚": "https://files.catbox.moe/6qtvoc.jpg", // BG_AbandonedWarehouse_Night
+
+                    // 学校系列 School Series
+                    "阿拜多斯议会室": "https://files.catbox.moe/k3j3i1.jpg", // BG_AbydosCouncilRoom
+                    "阿拜多斯议会室夜晚": "https://files.catbox.moe/zdi7wd.jpg", // BG_AbydosCouncilRoom_Night
+                    "阿拜多斯议会室2": "https://files.catbox.moe/43vyf1.jpg", // BG_AbydosCouncilRoom2
+                    "阿拜多斯议会室2夜晚": "https://files.catbox.moe/30sxsd.jpg", // BG_AbydosCouncilRoom2_Night
+                    "阿拜多斯议会室3": "https://files.catbox.moe/721ln5.jpg", // BG_AbydosCouncilRoom3
+                    "阿拜多斯议会室3日落": "https://files.catbox.moe/i81t3k.jpg", // BG_AbydosCouncilRoom3_Sunset
+                    "校园": "https://files.catbox.moe/i9tdp7.jpg", // BG_Campus
+                    "校园夜晚": "https://files.catbox.moe/uydatg.jpg", // BG_Campus_Night
+                    "校园日落": "https://files.catbox.moe/n1oma0.jpg", // BG_Campus_Sunset
+
+                    // 娱乐系列 Entertainment Series
+                    "游乐园": "https://files.catbox.moe/kqdesb.jpg", // BG_Amusement
+                    "游乐园夜晚": "https://files.catbox.moe/izvs5y.jpg", // BG_Amusement_Night
+                    "游乐园夜晚2": "https://files.catbox.moe/8c2wlp.jpg", // BG_Amusement_Night2
+                    "游戏厅": "https://files.catbox.moe/db5b6r.jpg", // BG_Arcade
+
+                    // 公共设施系列 Public Facilities Series
+                    "礼堂": "https://files.catbox.moe/pxzcwz.jpg", // BG_Auditorium
+                    "礼堂夜晚": "https://files.catbox.moe/2oh5cd.jpg", // BG_Auditorium_Night
+                    "广播室": "https://files.catbox.moe/o8iavr.jpg", // BG_Broadcastingroom
+                    "广播室夜晚": "https://files.catbox.moe/z7sjez.jpg", // BG_Broadcastingroom_Night
+                    "广播室关闭": "https://files.catbox.moe/lpy10c.jpg", // BG_Broadcastingroom_Off
+
+                    // 交通系列 Transportation Series
+                    "公交车内": "https://files.catbox.moe/9k24v8.jpg", // BG_BusInside
+                    "公交车内夜晚": "https://files.catbox.moe/xbbc2d.jpg", // BG_BusInside_Night
+                    "公交车内日落": "https://files.catbox.moe/m9b1dm.jpg", // BG_BusInside_sunset
+                    "公交站": "https://files.catbox.moe/n45ylp.jpg", // BG_BusStation
+                    "公交站夜晚": "https://files.catbox.moe/e0pq2a.jpg", // BG_BusStation_Night
+
+                    // 自然系列 Nature Series
+                    "竹林": "https://files.catbox.moe/b3q7b8.jpg", // BG_BambooForest
+                    "竹林夜晚": "https://files.catbox.moe/sdcw0x.jpg", // BG_BambooForest_Night
+                    "竹林日落": "https://files.catbox.moe/y3w17g.jpg", // BG_BambooForest_Sunset
+
+                    // 营地系列 Camp Series
+                    "营地内部": "https://files.catbox.moe/nh1vqx.png", // BG_CampInside
+                    "营地内部夜晚": "https://files.catbox.moe/r285yl.png", // BG_CampInside_Night
+                    "营地": "https://files.catbox.moe/bykazn.jpg", // BG_CampSite
+                    "营地夜晚": "https://files.catbox.moe/471cey.jpg", // BG_CampSite_Night
+                    "营地2": "https://files.catbox.moe/pm6rqz.jpg", // BG_CampSite2
+
+                    // 宗教建筑系列 Religious Buildings Series
+                    "大教堂": "https://files.catbox.moe/cd1gs2.jpg", // BG_Cathedral
+                    "大教堂夜晚": "https://files.catbox.moe/nj7jbe.png", // BG_Cathedral_Night
+
+                    // 特殊场所系列 Special Places Series
+                    "黑市": "https://files.catbox.moe/f6yy8h.jpg", // BG_BlackMarket
+                    "黑市夜晚": "https://files.catbox.moe/gdszwi.jpg", // BG_BlackMarket_Night
+
+                    // 教室学校系列 Classroom & School Series
+                    "教室走廊": "https://files.catbox.moe/l0q4n5.jpg", // BG_ClassCorridor
+                    "教室走廊夜晚": "https://files.catbox.moe/uwgsr7.jpg", // BG_ClassCorridor_Night
+                    "教室走廊2": "https://files.catbox.moe/0lassa.jpg", // BG_ClassCorridor2
+                    "教室走廊2夜晚": "https://files.catbox.moe/ygjo0j.jpg", // BG_ClassCorridor2_Night
+                    "教室": "https://files.catbox.moe/tjgdxm.jpg", // BG_ClassRoom
+                    "教室夜晚": "https://files.catbox.moe/a5z4bz.jpg", // BG_ClassRoom_Night
+                    "教室2": "https://files.catbox.moe/goal6l.jpg", // BG_ClassRoom2
+                    "教室2夜晚": "https://files.catbox.moe/pw5qx5.jpg", // BG_ClassRoom2_Night
+                    "教学楼楼梯": "https://files.catbox.moe/0i8rqf.jpg", // BG_ClassStairs
+                    "教学楼楼梯夜晚": "https://files.catbox.moe/wd3r0x.jpg", // BG_ClassStairs_Night
+                    "宿舍": "https://files.catbox.moe/e7zysw.jpg", // BG_Dormitory
+                    "宿舍夜晚": "https://files.catbox.moe/heo81z.jpg", // BG_Dormitory_Night
+
+                    // 会议办公系列 Meeting & Office Series
+                    "委员会房间": "https://files.catbox.moe/1eo2sr.jpg", // BG_CommitteeRoom
+                    "委员会房间夜晚": "https://files.catbox.moe/6ytm1n.jpg", // BG_CommitteeRoom_Night
+                    "委员会房间夜晚2": "https://files.catbox.moe/m5xsod.jpg", // BG_CommitteeRoom_Night2
+                    "委员会房间日落": "https://files.catbox.moe/ef8an5.jpg", // BG_CommitteeRoom_Sunset
+                    "委员会房间2": "https://files.catbox.moe/zclwmc.jpg", // BG_CommitteeRoom2
+                    "会议厅": "https://files.catbox.moe/qibma0.jpg", // BG_ConventionHall
+                    "会议厅夜晚": "https://files.catbox.moe/v3a4vd.jpg", // BG_ConventionHall_Night
+                    "会议厅日落": "https://files.catbox.moe/jdiuwo.jpg", // BG_ConventionHall_Sunset
+                    "会议厅3": "https://files.catbox.moe/086jm9.jpg", // BG_ConventionHall3
+                    "会议厅3夜晚": "https://files.catbox.moe/v13dpl.jpg", // BG_ConventionHall3_Night
+                    "会议厅3日落": "https://files.catbox.moe/h31gog.jpg", // BG_ConventionHall3_Sunset
+
+                    // 技术设施系列 Technical Facilities Series
+                    "计算机中心": "https://files.catbox.moe/dog9l6.jpg", // BG_ComputerCenter
+                    "计算机中心关闭": "https://files.catbox.moe/zmw55p.jpg", // BG_ComputerCenter_Off
+                    "工艺室": "https://files.catbox.moe/0xpdik.jpg", // BG_CraftChamber
+                    "工艺室夜晚": "https://files.catbox.moe/0tf24d.jpg", // BG_CraftChamber_Night
+
+                    // 城市扩展系列 Extended City Series
+                    "城市广场夜晚": "https://files.catbox.moe/nkfgb3.jpg", // BG_CitySqaure_Night
+                    "城市小镇": "https://files.catbox.moe/trax9v.jpg", // BG_CityTown
+
+                    // 商业系列 Commercial Series
+                    "便利店": "https://files.catbox.moe/52mr4u.jpg", // BG_Convenience
+                    "便利店夜晚": "https://files.catbox.moe/829fu2.jpg", // BG_Convenience_Night
+                    "便利商店": "https://files.catbox.moe/o1vvjq.jpg", // BG_ConvenienceStore
+
+                    // 工业系列 Industrial Series
+                    "建设工地": "https://files.catbox.moe/a69ed8.jpg", // BG_ConstructionSite
+                    "建设工地夜晚": "https://files.catbox.moe/pyz7db.jpg", // BG_ConstructionSite_Night
+
+                    // 游轮系列 Cruise Series
+                    "游轮屋顶": "https://files.catbox.moe/pk6olu.jpg", // BG_CruiseRooftop
+                    "游轮屋顶夜晚": "https://files.catbox.moe/b6ibm0.jpg", // BG_CruiseRooftop_Night
+                    "游轮屋顶日落": "https://files.catbox.moe/k080cb.jpg", // BG_CruiseRooftop_Sunset
+
+                    // 道路系列 Road Series
+                    "海岸公路": "https://files.catbox.moe/bt6a9f.jpg", // BG_CoastRoad
+
+                    // 特殊剧情场景系列 Special Story Scenes Series
+                    "千年场景": "https://files.catbox.moe/8di2p9.jpg", // BG_CS_Millenium_30
+                    "特殊场景PR": "https://files.catbox.moe/984vhi.jpg", // BG_CS_PR_03
+
+                    // 宿舍扩展系列 Extended Dormitory Series
+                    "宿舍2": "https://files.catbox.moe/ilkjpr.jpg", // BG_Dormitory2
+                    "宿舍2夜晚": "https://files.catbox.moe/nkbtib.jpg", // BG_Dormitory2_Night
+                    "宿舍2夜晚2": "https://files.catbox.moe/oxlj0m.jpg", // BG_Dormitory2_Night2
+
+                    // 城市中心系列 Downtown Series
+                    "市中心": "https://files.catbox.moe/ftr3yr.jpg", // BG_DownTown
+                    "市中心夜晚": "https://files.catbox.moe/qij2we.jpg", // BG_DownTown_Night
+
+                    // 室内设施系列 Indoor Facilities Series
+                    "画室": "https://files.catbox.moe/r8um2q.jpg", // BG_DrawingRoom
+                    "画室夜晚": "https://files.catbox.moe/23bw0p.jpg", // BG_DrawingRoom_Night
+                    "电梯": "https://files.catbox.moe/gb1s33.jpg", // BG_Elevator
+                    "电梯夜晚": "https://files.catbox.moe/gnls6g.jpg", // BG_Elevator_Night
+
+                    // 体育设施系列 Sports Facilities Series
+                    "空旷的奇沃托斯体育场": "https://files.catbox.moe/8qaf0b.jpg", // BG_Empty_KivotosStadium
+                    "空旷的奇沃托斯体育场日落": "https://files.catbox.moe/pk71cr.jpg", // BG_Empty_KivotosStadium_Sunset
+                    "空旷的奇沃托斯体育场2": "https://files.catbox.moe/ihwyaf.jpg", // BG_Empty_KivotosStadium2
+                    "空旷的奇沃托斯体育场2日落": "https://files.catbox.moe/c9i94x.jpg", // BG_Empty_KivotosStadium2_Sunset
+                    "空旷的游泳池": "https://files.catbox.moe/nrk0mk.jpg", // BG_EmptySwimmingPool
+                    "空旷的游泳池夜晚": "https://files.catbox.moe/vyzezd.jpg" // BG_EmptySwimmingPool_Night
+                };
+            }
+
+            // 初始化角色立绘映射表
+            initCharacterMap() {
+                this.characterMap = {
+                    "教授": {
+                        "微笑": "https://files.catbox.moe/wzbhct.png", // CH0277_spr_01.png
+                        "小张嘴": "https://files.catbox.moe/g61rqj.png", // CH0277_spr_02.png
+                        "闭眼微笑": "https://files.catbox.moe/hg4qkl.png", // CH0277_spr_03.png
+                        "无高光微笑": "https://files.catbox.moe/sym3dp.png", // CH0277_spr_04.png
+                        "皱眉抿嘴": "https://files.catbox.moe/ywlspa.png", // CH0277_spr_05.png
+                        "皱眉咋舌": "https://files.catbox.moe/zatk9r.png", // CH0277_spr_06.png
+                        "张嘴": "https://files.catbox.moe/z4ts87.png", // CH0277_spr_07.png
+                        "张嘴露齿": "https://files.catbox.moe/hbskqp.png", // CH0277_spr_08.png
+                        "皱眉2": "https://files.catbox.moe/le0nv4.png", // CH0277_spr_09.png
+                        "闭眼抿嘴": "https://files.catbox.moe/yfu36s.png", // CH0277_spr_10.png
+                        "闭眼小张嘴": "https://files.catbox.moe/j2gbxv.png", // CH0277_spr_11.png
+                        "闭眼大张嘴": "https://files.catbox.moe/s0ls8h.png", // CH0277_spr_12.png
+                        "晕了": "https://files.catbox.moe/lp24op.png", // CH0277_spr_13.png
+                        "阴影无高光抿嘴": "https://files.catbox.moe/iykdcs.png", // CH0277_spr_14.png
+                        "阴影无高光小张嘴": "https://files.catbox.moe/h8mer6.png", // CH0277_spr_15.png
+                        "阴影无高光微笑": "https://files.catbox.moe/xzqig6.png", // CH0277_spr_16.png
+                        "阴影闭眼微笑": "https://files.catbox.moe/4hj8sx.png", // CH0277_spr_17.png
+                        "阴影无高光抿嘴2": "https://files.catbox.moe/cvjimr.png", // CH0277_spr_18.png
+                        "阴影无高光皱眉微笑": "https://files.catbox.moe/122xzn.png", // CH0277_spr_19.png
+                        "阴影无高光皱眉抿嘴": "https://files.catbox.moe/zij2dx.png", // CH0277_spr_20.png
+                        "阴影无高光笑": "https://files.catbox.moe/rh8g2j.png", // CH0277_spr_21.png
+                        "阴影无高光皱眉咋舌": "https://files.catbox.moe/0n1tr9.png", // CH0277_spr_22.png
+                        "含泪": "https://files.catbox.moe/cjk8ez.png", // CH0277_spr_23.png
+                        "大哭": "https://files.catbox.moe/48jsdi.png", // CH0277_spr_24.png
+                        "闭眼微笑2": "https://files.catbox.moe/q206qo.png", // CH0277_spr_99.png
+                        "微笑2": "https://files.catbox.moe/wzbhct.png", // CH0277_spr_Eye_Close_01.png
+                        "微笑3": "https://files.catbox.moe/94q1os.png" // CH0277_spr_Idle_01.png
+                    },
+                    "小夏": {
+                        "正常": "https://files.catbox.moe/g7075h.png", // CH0155_spr_00.png
+                        "正常2": "https://files.catbox.moe/uhieq2.png", // CH0155_spr_01.png
+                        "小张嘴": "https://files.catbox.moe/2uc911.png", // CH0155_spr_02.png
+                        "闭眼笑": "https://files.catbox.moe/y80yfj.png", // CH0155_spr_03.png
+                        "小张嘴流汗": "https://files.catbox.moe/n0awqr.png", // CH0155_spr_04.png
+                        "小张嘴皱眉": "https://files.catbox.moe/h65k4k.png", // CH0155_spr_05.png
+                        "撇眉": "https://files.catbox.moe/4o8u2u.png", // CH0155_spr_06.png
+                        "兴奋": "https://files.catbox.moe/eivh8g.png", // CH0155_spr_07.png
+                        "闭眼": "https://files.catbox.moe/w3w8mw.png", // CH0155_spr_99.png
+                        "闭眼2": "https://files.catbox.moe/jd2vrd.png" // CH0155_spr_Eye_Close_01.png
+                    }
+                };
+            }
+
+            // 处理从updateContent传入的内容
+            processContent(content) {
+                try {
+                    // 清空对话队列，重新开始
+                    this.dialogueQueue = [];
+                    this.currentDialogueIndex = 0;
+                    
+                    // 按行处理内容
+                    const lines = content.split('\n').filter(line => line.trim());
+                    
+                    lines.forEach(line => {
+                        line = line.trim();
+                        
+                        // 检查是否为 <背景|名称> 格式
+                        const backgroundMatch = line.match(/<背景\|([^>]+)>/);
+                        if (backgroundMatch) {
+                            const backgroundName = backgroundMatch[1];
+                            this.setBackgroundByName(backgroundName);
+                            console.log(`设置背景: ${backgroundName}`);
+                            return;
+                        }
+
+                        // 检查是否为新格式 <角色名|位置|表情|动作|对话> 
+                        const newCharacterMatch = line.match(/<([^|]+)\|([^|]+)\|([^|]+)\|([^|]+)\|([^>]+)>/);
+                        if (newCharacterMatch) {
+                            const characterName = newCharacterMatch[1];
+                            const position = newCharacterMatch[2];
+                            const expression = newCharacterMatch[3];
+                            const action = newCharacterMatch[4];
+                            const dialogue = newCharacterMatch[5];
+                            
+                            // 添加到对话队列而不是立即显示
+                            this.dialogueQueue.push({
+                                type: 'dialogue',
+                                characterName,
+                                position,
+                                expression,
+                                action,
+                                dialogue
+                            });
+                            console.log(`添加对话到队列: ${characterName} - ${dialogue}`);
+                            return;
+                        }
+
+                        // 检查是否为简化格式 <角色名|表情|动作|对话> 
+                        const simpleCharacterMatch = line.match(/<([^|]+)\|([^|]+)\|([^|]+)\|([^>]+)>/);
+                        if (simpleCharacterMatch) {
+                            const characterName = simpleCharacterMatch[1];
+                            const expression = simpleCharacterMatch[2];
+                            const action = simpleCharacterMatch[3];
+                            const dialogue = simpleCharacterMatch[4];
+                            
+                            // 添加到对话队列而不是立即显示
+                            this.dialogueQueue.push({
+                                type: 'dialogue',
+                                characterName,
+                                position: '',
+                                expression,
+                                action,
+                                dialogue
+                            });
+                            console.log(`添加简化对话到队列: ${characterName} - ${dialogue}`);
+                            return;
+                        }
+
+                        // 检查是否为旧格式 <角色名||位置|表情> 
+                        const oldCharacterMatch = line.match(/<([^|]+)\|\|([^|]+)\|([^>]+)>/);
+                        if (oldCharacterMatch) {
+                            const characterName = oldCharacterMatch[1];
+                            const position = oldCharacterMatch[2];
+                            const expression = oldCharacterMatch[3];
+                            this.setCharacterByName(characterName, position, expression);
+                            console.log(`设置角色: ${characterName} 位置: ${position} 表情: ${expression}`);
+                            return;
+                        }
+                    });
+
+                    // 原有的格式处理逻辑（兼容旧格式）
+                    let dialogueData = {};
+                    
+                    lines.forEach(line => {
+                        if (line.includes(':') && !line.includes('<')) {
+                            const [key, value] = line.split(':', 2);
+                            dialogueData[key.trim()] = value.trim();
+                        }
+                    });
+
+                    // 更新界面
+                    if (dialogueData.bg) {
+                        this.setBackground(dialogueData.bg);
+                    }
+                    if (dialogueData.char_left) {
+                        this.setCharacter('left', dialogueData.char_left, '');
+                    }
+                    if (dialogueData.char_right) {
+                        this.setCharacter('right', dialogueData.char_right, '');
+                    }
+
+                    // 如果有传统格式的对话，也加入队列
+                    if (dialogueData.character && dialogueData.text) {
+                        this.dialogueQueue.push({
+                            type: 'simple',
+                            characterName: dialogueData.character,
+                            dialogue: dialogueData.text
+                        });
+                    }
+
+                    // 显示第一句对话
+                    if (this.dialogueQueue.length > 0) {
+                        this.showCurrentDialogue();
+                        this.showContinueIndicator();
+                    }
+                } catch (error) {
+                    console.error('处理内容时出错:', error);
+                    // 如果解析失败，直接显示原始内容
+                    this.showDialogue('系统', content);
+                }
+            }
+
+            // 根据中文名称设置背景
+            setBackgroundByName(backgroundName) {
+                const url = this.backgroundMap[backgroundName];
+                if (url) {
+                    this.setBackground(url);
+                    console.log(`成功加载背景: ${backgroundName} -> ${url}`);
+                } else {
+                    console.warn(`未找到背景图片: ${backgroundName}`);
+                    // 显示可用的背景列表
+                    console.log('可用背景:', Object.keys(this.backgroundMap));
+                }
+            }
+
+            // 根据角色名、位置和表情设置立绘
+            setCharacterByName(characterName, position, expression) {
+                const characterData = this.characterMap[characterName];
+                if (characterData) {
+                    const url = characterData[expression];
+                    if (url) {
+                        // 根据角色名称确定固定位置
+                        let actualPosition;
+                        
+                        // 固定角色位置：小夏在左边，教授在右边
+                        if (characterName === '小夏') {
+                            actualPosition = 'left';
+                        } else if (characterName === '教授') {
+                            actualPosition = 'right';
+                        } else {
+                            // 其他角色可以根据position参数指定位置
+                            if (position.includes('右') || position.toLowerCase().includes('right')) {
+                                actualPosition = 'right';
+                            } else {
+                                actualPosition = 'left';
+                            }
+                        }
+                        
+                        this.setCharacter(actualPosition, url, characterName);
+                        console.log(`成功加载角色立绘: ${characterName} ${expression} 位置: ${actualPosition} -> ${url}`);
+                    } else {
+                        console.warn(`未找到表情: ${characterName} -> ${expression}`);
+                        // 显示可用的表情列表
+                        console.log(`${characterName} 可用表情:`, Object.keys(characterData));
+                    }
+                } else {
+                    console.warn(`未找到角色: ${characterName}`);
+                    // 显示可用的角色列表
+                    console.log('可用角色:', Object.keys(this.characterMap));
+                }
+            }
+
+            // 设置角色立绘、动作和对话的完整功能
+            setCharacterWithActionAndDialogue(characterName, position, expression, action, dialogue) {
+                const characterData = this.characterMap[characterName];
+                if (characterData) {
+                    const url = characterData[expression];
+                    if (url) {
+                        // 根据角色名称确定固定位置
+                        let actualPosition;
+                        
+                        // 固定角色位置：小夏在左边，教授在右边
+                        if (characterName === '小夏') {
+                            actualPosition = 'left';
+                        } else if (characterName === '教授') {
+                            actualPosition = 'right';
+                        } else {
+                            // 其他角色可以根据position参数指定位置
+                            if (position.includes('右') || position.toLowerCase().includes('right')) {
+                                actualPosition = 'right';
+                            } else {
+                                actualPosition = 'left';
+                            }
+                        }
+                        
+                        // 设置立绘
+                        this.setCharacter(actualPosition, url, characterName);
+                        
+                        // 执行动作
+                        this.playCharacterAction(actualPosition, action);
+                        
+                        // 显示对话
+                        this.showDialogue(characterName, dialogue);
+                        
+                        console.log(`完整设置角色: ${characterName} ${expression} 位置: ${actualPosition} 动作: ${action} 对话: ${dialogue}`);
+                    } else {
+                        console.warn(`未找到表情: ${characterName} -> ${expression}`);
+                        console.log(`${characterName} 可用表情:`, Object.keys(characterData));
+                    }
+                } else {
+                    console.warn(`未找到角色: ${characterName}`);
+                    console.log('可用角色:', Object.keys(this.characterMap));
+                }
+            }
+
+            // 播放角色动作
+            playCharacterAction(position, action) {
+                const characterElement = position === 'left' ? this.characterLeft : this.characterRight;
+                
+                // 清除之前的动画类
+                characterElement.classList.remove('jump', 'shake', 'bounce');
+                
+                // 动作映射表
+                const actionMap = {
+                    '跳': 'jump',
+                    '震动': 'shake', 
+                    '摇晃': 'shake',
+                    '弹跳': 'bounce',
+                    '跳跃': 'jump'
+                };
+                
+                const animationClass = actionMap[action];
+                if (animationClass) {
+                    // 添加动画类
+                    characterElement.classList.add(animationClass);
+                    
+                    // 动画结束后移除类名，以便下次可以重新触发
+                    setTimeout(() => {
+                        characterElement.classList.remove(animationClass);
+                    }, 1000); // 1秒后移除
+                    
+                    console.log(`播放动作: ${action} -> ${animationClass}`);
+                } else {
+                    console.warn(`未知动作: ${action}`);
+                    console.log('可用动作:', Object.keys(actionMap));
+                }
+            }
+
+            // 显示对话
+            showDialogue(character, text) {
+                this.characterName.textContent = character || '系统';
+                this.dialogueText.textContent = text || '';
+            }
+
+            // 设置背景
+            setBackground(backgroundSrc) {
+                if (backgroundSrc) {
+                    this.backgroundLayer.innerHTML = `<img src="${backgroundSrc}" alt="背景图片">`;
+                } else {
+                    this.backgroundLayer.innerHTML = '';
+                }
+            }
+
+            // 设置立绘
+            setCharacter(position, characterSrc, characterName = '') {
+                const characterElement = position === 'left' ? this.characterLeft : this.characterRight;
+                
+                if (characterSrc) {
+                    characterElement.innerHTML = `<img src="${characterSrc}" alt="角色立绘">`;
+                    characterElement.classList.add('active');
+                    
+                } else {
+                    characterElement.innerHTML = '';
+                    characterElement.classList.remove('active');
+                }
+            }
+
+            // 显示当前对话
+            showCurrentDialogue() {
+                if (this.currentDialogueIndex >= this.dialogueQueue.length) {
+                    // 所有对话都显示完了，但保持对话区显示
+                    this.hideContinueIndicator();
+                    console.log('所有对话显示完毕');
+                    return;
+                }
+
+                const currentItem = this.dialogueQueue[this.currentDialogueIndex];
+                
+                if (currentItem.type === 'dialogue') {
+                    this.setCharacterWithActionAndDialogue(
+                        currentItem.characterName,
+                        currentItem.position,
+                        currentItem.expression,
+                        currentItem.action,
+                        currentItem.dialogue
+                    );
+                } else if (currentItem.type === 'simple') {
+                    this.showDialogue(currentItem.characterName, currentItem.dialogue);
+                }
+            }
+
+            // 下一段对话
+            nextDialogue() {
+                if (this.dialogueQueue.length === 0) {
+                    console.log('没有对话队列');
+                    return;
+                }
+
+                this.currentDialogueIndex++;
+                console.log(`切换到对话 ${this.currentDialogueIndex + 1}/${this.dialogueQueue.length}`);
+                
+                if (this.currentDialogueIndex >= this.dialogueQueue.length) {
+                    // 所有对话都显示完了，但保持最后一句对话显示
+                    this.hideContinueIndicator();
+                    console.log('所有对话显示完毕');
+                    return;
+                }
+
+                this.showCurrentDialogue();
+            }
+
+            // 隐藏继续指示器
+            hideContinueIndicator() {
+                this.continueIndicator.style.display = 'none';
+            }
+
+            // 显示继续指示器
+            showContinueIndicator() {
+                this.continueIndicator.style.display = 'block';
+            }
+        }
+
+        // 初始化GAL界面
+        const galInterface = new GALInterface();
+
+        window.updateContent(`
+        <背景|海滩舞台>
+        <教授|小张嘴|正常|蛤？>
+        <小夏|兴奋|正常|太好了！>
+        `);
+    </script>
+</body>
+</html>

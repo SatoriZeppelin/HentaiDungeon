@@ -1,0 +1,12 @@
+/* 入口：按界面/功能引入各模块样式，主界面与各模块 CSS 同目录放一起 */
+@import '基础/base.css';
+@import '加载/loading.css';
+@import '开始/intro.css';
+@import '路线/route.css';
+@import '主游戏/gal.css';
+@import '菜单/menu.css';
+@import '设置/settings.css';
+@import '存档/save.css';
+@import '错误/error.css';
+@import '历史/history.css';
+@import '状态表/hstatus.css';

@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>图片切块转 APNG</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        font-family:
+          system-ui,
+          -apple-system,
+          sans-serif;
+        max-width: 640px;
+        margin: 0 auto;
+        padding: 24px;
+        background: #1a1a2e;
+        color: #eee;
+        min-height: 100vh;
+      }
+      h1 {
+        font-size: 1.25rem;
+        margin-bottom: 8px;
+      }
+      .hint {
+        color: #888;
+        font-size: 0.9rem;
+        margin-bottom: 16px;
+      }
+      label {
+        display: block;
+        padding: 12px 20px;
+        background: #16213e;
+        border: 2px dashed #0f3460;
+        border-radius: 8px;
+        cursor: pointer;
+        text-align: center;
+        margin-bottom: 16px;
+        transition:
+          border-color 0.2s,
+          background 0.2s;
+      }
+      .drop-zone {
+        margin-bottom: 16px;
+      }
+      .drop-zone.drag-over label {
+        border-color: #e94560;
+        background: #1f2b4d;
+      }
+      label:hover {
+        border-color: #e94560;
+        background: #1f2b4d;
+      }
+      input[type='file'] {
+        display: none;
+      }
+      .preview {
+        margin-top: 16px;
+        text-align: center;
+      }
+      .preview img {
+        max-width: 100%;
+        border-radius: 8px;
+        border: 1px solid #333;
+      }
+      .info {
+        margin: 12px 0;
+        padding: 10px 14px;
+        background: #0f3460;
+        border-radius: 6px;
+        font-size: 0.9rem;
+      }
+      button {
+        width: 100%;
+        padding: 12px 20px;
+        font-size: 1rem;
+        background: #e94560;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        margin-top: 12px;
+      }
+      button:hover {
+        background: #c73e54;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      .result {
+        margin-top: 20px;
+        padding: 16px;
+        background: #16213e;
+        border-radius: 8px;
+        text-align: center;
+      }
+      .result img {
+        max-width: 100%;
+        border-radius: 6px;
+      }
+      .result a {
+        display: inline-block;
+        margin-top: 10px;
+        color: #e94560;
+      }
+      .error {
+        color: #e94560;
+        margin-top: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>图片切块转 APNG</h1>
+    <p class="hint">
+      上传一张图片（支持点击选择或拖拽到下方区域），将按 192×192 横向顺序切块并合成为 APNG
+      动图，完全空白的块会自动忽略。
+    </p>
+    <p class="hint" style="color: #b8860b">
+      帧延迟：APNG 在浏览器中可精确到毫秒，无 GIF 的最小延迟限制。可选 10ms 或 20ms。
+    </p>
+    <p class="hint">
+      <label>每帧延迟：</label>
+      <select id="delaySelect">
+        <option value="10">0.01 秒 (10ms)</option>
+        <option value="20" selected>0.02 秒 (20ms，推荐)</option>
+      </select>
+    </p>
+
+    <div id="dropZone" class="drop-zone">
+      <label for="file" id="labelFile">选择单张图片</label>
+      <input type="file" id="file" accept="image/*" />
+      <span style="display: block; margin: 8px 0; color: #888">或</span>
+      <label for="folder">选择文件夹</label>
+      <input type="file" id="folder" webkitdirectory directory multiple />
+      <span style="display: block; margin: 8px 0; color: #888">或</span>
+      <label for="files">选择多张图片</label>
+      <input type="file" id="files" accept="image/*" multiple />
+      <p class="hint" style="margin-top: 8px; margin-bottom: 0">支持将多张图片或文件夹拖入上方区域</p>
+    </div>
+
+    <div class="preview" id="preview" hidden>
+      <img id="previewImg" alt="预览" />
+      <div class="info" id="info"></div>
+      <button type="button" id="go">生成当前图片的 APNG</button>
+    </div>
+
+    <div id="batchArea" class="info" style="margin-top: 12px" hidden>
+      <span id="batchCount"></span>
+      <button type="button" id="goBatch">批量生成 APNG 并打包 zip</button>
+    </div>
+
+    <div class="result" id="result" hidden>
+      <p>APNG 已生成</p>
+      <img id="resultGif" alt="生成的 APNG" />
+      <a id="download" href="#" download="output.png">下载 APNG</a>
+    </div>
+    <div
+      class="log"
+      id="batchLog"
+      style="
+        margin-top: 12px;
+        padding: 10px;
+        background: #0f3460;
+        border-radius: 6px;
+        font-size: 0.85rem;
+        max-height: 200px;
+        overflow-y: auto;
+        white-space: pre-wrap;
+      "
+      hidden
+    ></div>
+    <p class="error" id="error"></p>
+
+    <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/pako@1.0.11/dist/pako.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/upng-js@2.1.0/UPNG.min.js"></script>
+    <script>
+      var TILE = 192;
+      var DELAY_MS = 10;
+
+      var IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/jpg', 'image/gif', 'image/webp', 'image/bmp'];
+      var fileInput = document.getElementById('file');
+      var folderInput = document.getElementById('folder');
+      var filesInput = document.getElementById('files');
+      var preview = document.getElementById('preview');
+      var previewImg = document.getElementById('previewImg');
+      var infoEl = document.getElementById('info');
+      var goBtn = document.getElementById('go');
+      var batchArea = document.getElementById('batchArea');
+      var batchCount = document.getElementById('batchCount');
+      var goBatchBtn = document.getElementById('goBatch');
+      var batchLog = document.getElementById('batchLog');
+      var resultDiv = document.getElementById('result');
+      var resultGif = document.getElementById('resultGif');
+      var downloadLink = document.getElementById('download');
+      var errorEl = document.getElementById('error');
+
+      var currentImage = null;
+      var currentBlob = null;
+      var pendingFiles = [];
+
+      function collectImages(fileList) {
+        var list = [];
+        for (var i = 0; i < (fileList && fileList.length) || 0; i++) {
+          var f = fileList[i];
+          if (f.type && IMAGE_TYPES.indexOf(f.type) !== -1) list.push(f);
+        }
+        return list;
+      }
+
+      function updateBatchUI() {
+        if (pendingFiles.length > 0) {
+          batchCount.textContent = '已选 ' + pendingFiles.length + ' 张图片，';
+          batchArea.hidden = false;
+        } else {
+          batchArea.hidden = true;
+        }
+      }
+
+      function loadImageFromFile(file) {
+        errorEl.textContent = '';
+        resultDiv.hidden = true;
+        pendingFiles = [];
+        updateBatchUI();
+        if (!file || !file.type.startsWith('image/')) {
+          preview.hidden = true;
+          return;
+        }
+        var url = URL.createObjectURL(file);
+        var img = new Image();
+        img.onload = function () {
+          URL.revokeObjectURL(url);
+          currentImage = img;
+          previewImg.src = img.src;
+          var w = img.naturalWidth;
+          var h = img.naturalHeight;
+          var cols = Math.floor(w / TILE);
+          var rows = Math.floor(h / TILE);
+          var count = cols * rows;
+          infoEl.textContent =
+            '尺寸: ' +
+            w +
+            ' × ' +
+            h +
+            ' → 切为 ' +
+            cols +
+            '×' +
+            rows +
+            ' = ' +
+            count +
+            ' 张 (192×192)，横向顺序，空白块将不加入 APNG';
+          preview.hidden = false;
+        };
+        img.onerror = function () {
+          URL.revokeObjectURL(url);
+          errorEl.textContent = '图片加载失败';
+        };
+        img.src = url;
+      }
+
+      fileInput.addEventListener('change', function () {
+        loadImageFromFile(fileInput.files[0]);
+      });
+      folderInput.addEventListener('change', function () {
+        pendingFiles = collectImages(this.files || []);
+        currentImage = null;
+        preview.hidden = true;
+        resultDiv.hidden = true;
+        updateBatchUI();
+        errorEl.textContent = '';
+      });
+      filesInput.addEventListener('change', function () {
+        pendingFiles = collectImages(this.files || []);
+        currentImage = null;
+        preview.hidden = true;
+        resultDiv.hidden = true;
+        updateBatchUI();
+        errorEl.textContent = '';
+      });
+
+      var dropZone = document.getElementById('dropZone');
+      dropZone.addEventListener('dragover', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        this.classList.add('drag-over');
+      });
+      dropZone.addEventListener('dragleave', function (e) {
+        e.preventDefault();
+        this.classList.remove('drag-over');
+      });
+      dropZone.addEventListener('drop', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        this.classList.remove('drag-over');
+        var files = e.dataTransfer.files;
+        if (files.length > 1) {
+          pendingFiles = collectImages(files);
+          currentImage = null;
+          preview.hidden = true;
+          resultDiv.hidden = true;
+          updateBatchUI();
+          errorEl.textContent = '';
+        } else if (files.length === 1) {
+          loadImageFromFile(files[0]);
+        }
+      });
+
+      function isTileEmpty(ctx) {
+        var data = ctx.getImageData(0, 0, TILE, TILE).data;
+        for (var i = 3; i < data.length; i += 4) {
+          if (data[i] !== 0) return false;
+        }
+        return true;
+      }
+
+      function baseName(pathOrName) {
+        var name = (pathOrName || '').split(/[/\\]/).pop() || pathOrName;
+        var lastDot = name.lastIndexOf('.');
+        return lastDot > 0 ? name.slice(0, lastDot) : name;
+      }
+
+      function buildApngBlob(img, onProgress) {
+        var delayMs = Number(document.getElementById('delaySelect').value) || DELAY_MS;
+        var w = img.naturalWidth;
+        var h = img.naturalHeight;
+        var cols = Math.floor(w / TILE);
+        var rows = Math.floor(h / TILE);
+        var canvas = document.createElement('canvas');
+        canvas.width = TILE;
+        canvas.height = TILE;
+        var ctx = canvas.getContext('2d');
+        var frames = [];
+        var dels = [];
+        for (var row = 0; row < rows; row++) {
+          for (var col = 0; col < cols; col++) {
+            ctx.clearRect(0, 0, TILE, TILE);
+            ctx.drawImage(img, col * TILE, row * TILE, TILE, TILE, 0, 0, TILE, TILE);
+            if (isTileEmpty(ctx)) continue;
+            var idat = ctx.getImageData(0, 0, TILE, TILE);
+            var buf = new Uint8Array(idat.data).buffer;
+            frames.push(buf);
+            dels.push(delayMs);
+          }
+        }
+        if (frames.length === 0) return Promise.resolve({ blob: null, frameCount: 0, durationSec: 0 });
+        if (onProgress) onProgress(0);
+        var ab;
+        try {
+          if (frames.length === 1) {
+            ab = UPNG.encode([frames[0]], TILE, TILE, 0);
+          } else {
+            ab = UPNG.encode(frames, TILE, TILE, 0, dels);
+          }
+        } catch (e) {
+          return Promise.reject(e);
+        }
+        if (onProgress) onProgress(1);
+        var blob = new Blob([ab], { type: 'image/png' });
+        var durationSec = (frames.length * delayMs) / 1000;
+        return Promise.resolve({ blob: blob, frameCount: frames.length, durationSec: durationSec });
+      }
+
+      goBtn.addEventListener('click', function () {
+        if (!currentImage) return;
+        errorEl.textContent = '';
+        goBtn.disabled = true;
+        goBtn.textContent = '生成中...';
+        var img = currentImage;
+        buildApngBlob(img, function (p) {
+          goBtn.textContent = p >= 1 ? '生成 APNG' : '生成中 ' + Math.round(p * 100) + '%';
+        })
+          .then(function (result) {
+            if (!result || !result.blob) {
+              errorEl.textContent = '所有块均为空白，无法生成 APNG';
+              goBtn.disabled = false;
+              goBtn.textContent = '生成当前图片的 APNG';
+              return;
+            }
+            var blob = result.blob;
+            var frameCount = result.frameCount;
+            var durationSec = result.durationSec;
+            currentBlob = blob;
+            resultGif.src = URL.createObjectURL(blob);
+            downloadLink.href = resultGif.src;
+            downloadLink.download = 'output.png';
+            resultDiv.hidden = false;
+            goBtn.disabled = false;
+            goBtn.textContent = '生成当前图片的 APNG';
+            errorEl.textContent = '';
+            var txtContent = '帧数: ' + frameCount + '\n持续时长: ' + durationSec.toFixed(2) + ' 秒';
+            var txtBlob = new Blob([txtContent], { type: 'text/plain;charset=utf-8' });
+            var txtUrl = URL.createObjectURL(txtBlob);
+            var txtA = document.createElement('a');
+            txtA.href = txtUrl;
+            txtA.download = 'output_帧数与时长.txt';
+            txtA.click();
+            URL.revokeObjectURL(txtUrl);
+          })
+          .catch(function (err) {
+            errorEl.textContent = err.message || '生成失败';
+            goBtn.disabled = false;
+            goBtn.textContent = '生成当前图片的 APNG';
+          });
+      });
+
+      goBatchBtn.addEventListener('click', function () {
+        if (pendingFiles.length === 0) {
+          errorEl.textContent = '请先选择文件夹或多张图片';
+          return;
+        }
+        errorEl.textContent = '';
+        batchLog.hidden = false;
+        batchLog.textContent = '开始处理 ' + pendingFiles.length + ' 张图片…\n';
+        goBatchBtn.disabled = true;
+        var zip = new JSZip();
+        var total = 0;
+        var index = 0;
+        var txtLines = [];
+
+        function addLog(msg) {
+          batchLog.textContent += msg + '\n';
+          batchLog.scrollTop = batchLog.scrollHeight;
+        }
+
+        function loadImage(file) {
+          return new Promise(function (resolve, reject) {
+            var url = URL.createObjectURL(file);
+            var img = new Image();
+            img.onload = function () {
+              URL.revokeObjectURL(url);
+              resolve(img);
+            };
+            img.onerror = function () {
+              URL.revokeObjectURL(url);
+              reject(new Error(file.name || '图片'));
+            };
+            img.src = url;
+          });
+        }
+
+        function runNext() {
+          if (index >= pendingFiles.length) {
+            if (txtLines.length > 0) {
+              var txtContent = 'APNG 帧数与持续时长\n\n' + txtLines.join('\n');
+              zip.file('帧数与时长.txt', txtContent);
+            }
+            addLog('正在打包 zip…');
+            zip
+              .generateAsync({ type: 'blob', compression: 'DEFLATE', compressionOptions: { level: 3 } })
+              .then(function (blob) {
+                var a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = 'apngs.zip';
+                a.click();
+                URL.revokeObjectURL(a.href);
+                addLog('已下载 apngs.zip，共 ' + total + ' 个 APNG');
+                goBatchBtn.disabled = false;
+              })
+              .catch(function (err) {
+                addLog('打包失败: ' + (err.message || err));
+                goBatchBtn.disabled = false;
+              });
+            return;
+          }
+          var file = pendingFiles[index];
+          var num = index + 1;
+          var name = file.name || file.webkitRelativePath || 'image';
+          index++;
+          addLog('[' + num + '/' + pendingFiles.length + '] ' + name);
+          loadImage(file)
+            .then(function (img) {
+              return buildApngBlob(img, null);
+            })
+            .then(function (result) {
+              if (result && result.blob) {
+                var pngName = baseName(name) + '.png';
+                zip.file(pngName, result.blob, { binary: true });
+                total++;
+                txtLines.push(
+                  pngName + '\t帧数: ' + result.frameCount + '\t持续时长: ' + result.durationSec.toFixed(2) + ' 秒',
+                );
+                addLog('  → ' + pngName + ' (' + result.frameCount + ' 帧, ' + result.durationSec.toFixed(2) + ' 秒)');
+              } else {
+                addLog('  → 跳过（全空白）');
+              }
+              setTimeout(runNext, 0);
+            })
+            .catch(function (err) {
+              addLog('  → 错误: ' + (err.message || err));
+              setTimeout(runNext, 0);
+            });
+        }
+
+        setTimeout(runNext, 0);
+      });
+    </script>
+  </body>
+</html>

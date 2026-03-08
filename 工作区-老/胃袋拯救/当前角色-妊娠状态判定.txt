@@ -1,0 +1,143 @@
+# Pregnancy Status Assessment
+
+## Current Pregnancy Variables
+- Pregnancy Status: {{get_message_variable::stat_data.角色.罗德莉卡.妊娠}}
+- Pregnancy Phase: {{get_message_variable::stat_data.角色.罗德莉卡.排卵周期.0}}
+- Pregnancy Day: {{get_message_variable::stat_data.角色.罗德莉卡.排卵周期.1}}
+
+## Pregnancy Update Format
+
+Use this format when updating pregnancy status:
+
+```
+<pregnancy_update>
+<pregnancy_analysis>/*max 100 English words*/
+- ${check current pregnancy status and day count: ...}
+- ${calculate physical development stage based on days: ...}
+- ${determine behavioral changes and limitations: ...}
+- ${assess if birth event should trigger (day >= 280): ...}
+</pregnancy_analysis>
+_.set('角色.罗德莉卡.妊娠', ${old_pregnancy}, ${new_pregnancy}); // ${pregnancy change reason}
+_.set('角色.罗德莉卡.排卵周期', [${old_phase}, ${old_day}], [${new_phase}, ${new_day}]); // ${pregnancy day progression or birth reset}
+</pregnancy_update>
+```
+
+## Development Stages
+
+### Early Pregnancy (Days 1-60)
+- **Abdominal Status**: No visible changes
+- **Breast Status**: Normal size, slight sensitivity
+- **Milk Production**: None
+- **Physical Symptoms**: Possible morning sickness, fatigue
+- **Behavior**: Normal activities, may be tired more easily
+
+### Mid-Early Pregnancy (Days 61-120)
+- **Abdominal Status**: Slight fullness, clothes fitting tighter
+- **Breast Status**: Slight enlargement, increased sensitivity
+- **Milk Production**: None, but breast tissue preparing
+- **Physical Symptoms**: Reduced nausea, increased appetite
+- **Behavior**: Energy returning, more active
+
+### Mid Pregnancy (Days 121-180)
+- **Abdominal Status**: Clear visible bump, rounded belly
+- **Breast Status**: Noticeably larger, areolas darkening
+- **Milk Production**: Colostrum preparation begins (very small amounts)
+- **Physical Symptoms**: Back pain, frequent urination
+- **Behavior**: Careful movement, protective of belly
+
+### Late-Mid Pregnancy (Days 181-240)
+- **Abdominal Status**: Large, prominent belly
+- **Breast Status**: Significantly enlarged, heavy feeling
+- **Milk Production**: Active colostrum production, may leak slightly
+- **Physical Symptoms**: Difficulty sleeping, shortness of breath
+- **Behavior**: Limited mobility, needs frequent rest
+
+### Late Pregnancy (Days 241-280)
+- **Abdominal Status**: Very large, low-hanging belly
+- **Breast Status**: Full, tender, ready for nursing
+- **Milk Production**: Full colostrum, transitioning to milk
+- **Physical Symptoms**: Strong contractions, difficulty moving
+- **Behavior**: Heavily limited movement, preparing for birth
+
+### Overdue (Days 280+)
+- **Abdominal Status**: Extremely large, baby fully developed
+- **Breast Status**: Full of milk, ready for immediate nursing
+- **Milk Production**: Full milk production active
+- **Physical Symptoms**: Strong labor contractions
+- **Behavior**: Birth imminent, medical attention needed
+
+## Assessment Functions
+
+### getDevelopmentStage(day)
+```
+if (day <= 60) return "early";
+if (day <= 120) return "mid_early";
+if (day <= 180) return "mid";
+if (day <= 240) return "late_mid";
+if (day <= 280) return "late";
+return "overdue";
+```
+
+### setPregnancyProgression(currentDay)
+```
+// Daily pregnancy progression
+if (currentDay < 280) {
+  _.set('角色.罗德莉卡.排卵周期', ['妊娠', currentDay], ['妊娠', currentDay + 1]);
+} else {
+  // Birth event trigger at day 280+
+  _.set('角色.罗德莉卡.妊娠', true, false);
+  _.set('角色.罗德莉卡.排卵周期', ['妊娠', currentDay], ['卵泡', 8]);
+}
+```
+
+### setPregnancyStart()
+```
+// When pregnancy begins
+_.set('角色.罗德莉卡.妊娠', false, true);
+_.set('角色.罗德莉卡.排卵周期', [currentPhase, currentDay], ['妊娠', 1]);
+```
+
+## Behavioral Guidelines
+
+### Physical Limitations by Stage
+- **Early (1-60)**: Normal activities, may tire easier
+- **Mid-Early (61-120)**: Slight restrictions, avoid heavy lifting
+- **Mid (121-180)**: Moderate restrictions, careful movement
+- **Late-Mid (181-240)**: Significant restrictions, frequent rest needed
+- **Late (241-280)**: Heavy restrictions, limited mobility
+- **Overdue (280+)**: Bed rest, medical supervision
+
+### Emotional State by Stage
+- **Early**: Anxiety about pregnancy, adjustment period
+- **Mid-Early**: Growing acceptance, excitement building
+- **Mid**: Bonding with baby, maternal instincts developing
+- **Late-Mid**: Anticipation mixed with discomfort
+- **Late**: Ready for birth, may be impatient
+- **Overdue**: Anxiety about labor, ready to deliver
+
+## Variable Update Guidelines
+
+### Daily Pregnancy Updates
+Use `setPregnancyProgression()` for daily time progression:
+```
+_.set('角色.罗德莉卡.排卵周期', ['妊娠', ${current_day}], ['妊娠', ${current_day + 1}]); // Daily pregnancy progression
+```
+
+### Pregnancy Start
+Use `setPregnancyStart()` when conception occurs:
+```
+_.set('角色.罗德莉卡.妊娠', false, true); // Pregnancy begins
+_.set('角色.罗德莉卡.排卵周期', [${current_phase}, ${current_day}], ['妊娠', 1]); // Reset to pregnancy day 1
+```
+
+### Birth Event (Day 280+)
+```
+_.set('角色.罗德莉卡.妊娠', true, false); // Birth completed
+_.set('角色.罗德莉卡.排卵周期', ['妊娠', ${birth_day}], ['卵泡', 8]); // Recovery phase begins
+```
+
+### Important Notes
+- Always check current day count before updates
+- Modify behavior according to pregnancy stage limitations
+- Consider emotional state changes in responses
+- Plan for birth event when day >= 280

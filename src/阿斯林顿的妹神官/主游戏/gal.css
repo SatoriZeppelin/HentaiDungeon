@@ -1,0 +1,553 @@
+    /* 游戏内容区域（参考天国拯救） */
+    .parchment {
+      width: 100%;
+      min-height: 600px;
+      aspect-ratio: 2 / 3;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      background-color: #f4e8c1;
+      background-image:
+        radial-gradient(1000px 600px at 20% 10%, rgba(160, 120, 60, 0.15), transparent 60%),
+        radial-gradient(800px 500px at 80% 80%, rgba(120, 90, 40, 0.12), transparent 60%),
+        radial-gradient(400px 300px at 50% 50%, rgba(255, 255, 255, 0.3), transparent 60%),
+        repeating-linear-gradient(0deg, rgba(110, 82, 40, 0.04), rgba(110, 82, 40, 0.04) 2px, rgba(255, 255, 255, 0.04) 2px, rgba(255, 255, 255, 0.04) 4px);
+      box-shadow:
+        inset 0 0 60px rgba(0, 0, 0, 0.18),
+        inset 0 0 8px rgba(110, 82, 40, 0.35),
+        0 1px 0 rgba(255, 255, 255, 0.2);
+      opacity: 0;
+      transition: opacity 0.5s ease-in;
+      height: 100%;
+    }
+
+    .parchment.show {
+      opacity: 1;
+    }
+
+    .stage {
+      flex: 0 0 100%;
+      position: relative;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    /* 名字区（下边缘在85%位置，左边与显示器左边界对齐） */
+    .dialogue-name-area {
+      position: absolute;
+      bottom: 15%; /* 名字区下边缘在 85% 位置 */
+      left: 0; /* 左边与显示器左边界对齐 */
+      z-index: 100;
+      pointer-events: none;
+      background-image: url('https://files.catbox.moe/exeh4l.png');
+      background-size: contain;
+      background-position: center center;
+      background-repeat: no-repeat;
+      /* 确保背景图片完整显示且不超出屏幕 */
+      width: min(400px, 90vw);
+      height: min(120px, 90vh);
+      min-width: 200px;
+      min-height: 60px;
+      box-sizing: border-box;
+      /* 使用 flex 布局让名牌居中显示在背景图片上 */
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 名牌（显示在名字区中，与背景图片重叠） */
+    .nameplate {
+      color: #ffffff;
+      font: 700 20px/1.9 "STKaiti", "KaiTi", "Kaiti SC", "Songti SC", "Noto Serif SC", "Source Han Serif SC", "SimSun", Georgia, serif;
+      text-shadow:
+        -1px -1px 0 #000,
+        1px -1px 0 #000,
+        -1px 1px 0 #000,
+        1px 1px 0 #000,
+        0 0 2px #000;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      /* 确保名牌显示在背景图片上方 */
+      position: relative;
+      z-index: 101;
+      /* 居中显示在背景图片上 */
+      align-items: center;
+      justify-content: center;
+    }
+
+    .nameplate .np-top {
+      font-weight: 700;
+      font-size: 22px;
+    }
+
+    .nameplate .np-bottom {
+      font-weight: 700;
+      font-size: 20px;
+      opacity: .98;
+    }
+
+    /* 立绘层 */
+    .sprite {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-repeat: no-repeat;
+      background-position: right bottom;
+      background-size: auto 100%;
+      pointer-events: none;
+      image-rendering: -webkit-optimize-contrast;
+      z-index: 1;
+      /* 支持多层背景图片堆叠 */
+      background-image: none;
+    }
+
+    /* CG层（在立绘层之上，名字区之下） */
+    .cg-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 10;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.8s ease-in-out;
+    }
+
+    .cg-layer.show {
+      opacity: 1;
+    }
+
+    /* CG图片容器 */
+    .cg-image {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      pointer-events: none;
+      image-rendering: -webkit-optimize-contrast;
+    }
+
+    /* 游戏内容区域右上角全屏按钮 */
+    .parchment .game-fullscreen-btn {
+      position: absolute !important;
+      top: 15px !important;
+      right: 15px !important;
+      z-index: 100;
+      pointer-events: auto;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      min-width: 40px;
+      min-height: 40px;
+      width: clamp(40px, 6vw, 60px);
+      height: auto;
+      object-fit: contain;
+      opacity: 0;
+      animation: fadeInFullscreen 0.8s ease-out 0.5s forwards;
+    }
+
+    .parchment .game-fullscreen-btn:hover {
+      transform: scale(1.05);
+      filter: brightness(1.2);
+    }
+
+    /* 游戏内容区域右下角菜单按钮 */
+    .parchment .game-menu-btn {
+      position: absolute !important;
+      bottom: 15px !important;
+      right: 15px !important;
+      z-index: 3; /* 高于文本区的 z-index: 2 */
+      pointer-events: auto;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      min-width: 40px;
+      min-height: 40px;
+      width: clamp(40px, 6vw, 60px);
+      height: auto;
+      object-fit: contain;
+      opacity: 0;
+      animation: fadeInFullscreen 0.8s ease-out 0.5s forwards;
+    }
+
+    .parchment .game-menu-btn:hover {
+      transform: scale(1.05);
+      filter: brightness(1.2);
+    }
+
+    /* 时间+天气系统显示区域 */
+    .time-weather-system {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      z-index: 50;
+      pointer-events: none;
+      width: max(10vw, 60px);
+      height: auto;
+    }
+
+    /* TimeBack背景 */
+    .time-back {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* 时间图片（重叠在TimeBack之上） */
+    .time-image {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 90%;
+      height: auto;
+      display: none;
+      transform-origin: center center;
+    }
+
+    .time-image.show {
+      display: block;
+    }
+
+    .time-image.show {
+      display: block;
+    }
+
+    /* 体力系统：包含 LeftCover 和体力进度条 */
+    /* LeftCover（体力系统的一部分） */
+    .left-cover {
+      position: absolute;
+      z-index: 40; /* 低于天气系统的 z-index: 50 */
+      pointer-events: none;
+      width: max(20vw, 120px);
+      height: auto;
+      /* left 和 top 位置通过 JavaScript 动态计算 */
+    }
+
+    /* 体力进度条容器（体力系统的一部分） */
+    .stamina-bar-container {
+      position: absolute;
+      z-index: 41; /* 高于 LeftCover，低于天气系统 */
+      pointer-events: none;
+      background-color: rgba(0, 0, 0, 0.3);
+      border-radius: 2px;
+      overflow: hidden;
+      /* width、height、left 和 top 位置通过 JavaScript 动态计算 */
+    }
+
+    /* 体力进度条（蓝色，从左边往右边涨） */
+    .stamina-bar {
+      height: 100%;
+      background-color: #4a90e2;
+      width: 0%;
+      transition: width 0.3s ease;
+      border-radius: 4px;
+    }
+
+    /* 体力数值显示（在体力系统左下角） */
+    .stamina-text {
+      position: absolute;
+      z-index: 42; /* 高于体力进度条 */
+      pointer-events: none;
+      color: #fff;
+      font: 700 14px/1.4 "STKaiti", "KaiTi", "Kaiti SC", "Songti SC", "Noto Serif SC", "Source Han Serif SC", "SimSun", Georgia, serif;
+      text-shadow:
+        -1px -1px 0 #000,
+        1px -1px 0 #000,
+        -1px 1px 0 #000,
+        1px 1px 0 #000,
+        0 0 2px #000;
+      white-space: nowrap;
+      /* left 和 top 位置通过 JavaScript 动态计算 */
+    }
+
+    /* 时间信息显示（在体力条左上角） */
+    .stamina-time-text {
+      position: absolute;
+      z-index: 42; /* 高于体力进度条 */
+      pointer-events: none;
+      color: #fff;
+      font: 700 14px/1.4 "STKaiti", "KaiTi", "Kaiti SC", "Songti SC", "Noto Serif SC", "Source Han Serif SC", "SimSun", Georgia, serif;
+      text-shadow:
+        -1px -1px 0 #000,
+        1px -1px 0 #000,
+        -1px 1px 0 #000,
+        1px 1px 0 #000,
+        0 0 2px #000;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 8px; /* 文字之间的间距 */
+      min-width: 0; /* 允许收缩 */
+      /* left 和 top 位置通过 JavaScript 动态计算 */
+    }
+
+    .stamina-time-text span {
+      position: relative; /* 改为相对定位，允许flex布局 */
+      flex-shrink: 0; /* 防止文字被压缩 */
+      white-space: nowrap;
+    }
+
+    #stamina-time-weekday {
+      /* 星期几右侧和leftcover右侧对齐，通过margin-left: auto实现 */
+      margin-left: auto;
+    }
+
+    .dialogue {
+      position: absolute;
+      top: 80%;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 20%;
+      z-index: 2;
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    .dialogue > * {
+      position: relative;
+      z-index: 2;
+    }
+
+    .dialogue-box {
+      position: absolute;
+      inset: 0;
+      padding: 14px 18px 20px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      align-items: flex-start;
+      gap: 8px;
+      color: #2b1e0a;
+      font: 700 20px/1.9 "STKaiti", "KaiTi", "Kaiti SC", "Songti SC", "Noto Serif SC", "Source Han Serif SC", "SimSun", Georgia, serif;
+      user-select: none;
+      background-image: url('https://files.catbox.moe/87622v.png');
+      background-size: 100% 100%;
+      background-position: center center;
+      background-repeat: no-repeat;
+    }
+
+
+    .dialogue-text {
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin-top: 0;
+      padding-top: 0;
+      margin-left: 5%; /* 文本向右偏移5% */
+      position: relative;
+      cursor: pointer;
+      text-align: left;
+      color: #ffffff;
+      text-shadow:
+        -1px -1px 0 #000,
+        1px -1px 0 #000,
+        -1px 1px 0 #000,
+        1px 1px 0 #000,
+        0 0 2px #000;
+    }
+
+    /* 对话文本打印机效果光标 */
+    .dialogue-text.typewriter-active::after {
+      content: '|';
+      animation: blink 1s step-end infinite;
+      color: #fff;
+      text-shadow:
+        -1px -1px 0 #000,
+        1px -1px 0 #000,
+        -1px 1px 0 #000,
+        1px 1px 0 #000,
+        0 0 2px #000;
+    }
+
+    /* 对话点击区域 */
+    .dialogue-click-area {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .dialogue-click-left,
+    .dialogue-click-right {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    .dialogue-click-left {
+      left: 0;
+      width: 30%;
+    }
+
+    .dialogue-click-right {
+      right: 0;
+      width: 70%;
+    }
+
+    /* 对话框右上角快捷按钮容器 */
+    .dialogue-quick-btns {
+      position: absolute;
+      top: 24px;
+      right: 60px;
+      z-index: 20;
+      display: flex;
+      flex-direction: row;
+      gap: 12px;
+      pointer-events: auto;
+    }
+
+    /* 快捷按钮基础样式 */
+    .dialogue-quick-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: rgba(139, 69, 19, 0.85);
+      border: 3px solid rgba(244, 232, 193, 0.8);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+    }
+
+    .dialogue-quick-btn:hover {
+      transform: scale(1.1);
+      background: rgba(139, 69, 19, 1);
+      border-color: rgba(255, 223, 186, 1);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
+    }
+
+    .dialogue-quick-btn svg {
+      width: 28px;
+      height: 28px;
+      fill: #F4E8C1;
+      stroke: #F4E8C1;
+      color: #F4E8C1;
+    }
+
+    .dialogue-quick-btn:hover svg {
+      fill: #fff;
+      stroke: #fff;
+    }
+
+    /* 其他视角切换键（屏幕左侧） */
+    .otherpov-toggle-container {
+      position: fixed;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 25;
+      display: none;
+      pointer-events: auto;
+    }
+    .otherpov-toggle-container.visible {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .otherpov-toggle-btn {
+      padding: 10px 16px;
+      font: 600 14px/1.4 "STKaiti", "KaiTi", "Kaiti SC", "Songti SC", serif;
+      color: #F4E8C1;
+      background: rgba(139, 69, 19, 0.9);
+      border: 2px solid rgba(244, 232, 193, 0.8);
+      border-radius: 8px;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+      transition: all 0.2s ease;
+    }
+    .otherpov-toggle-btn:hover {
+      background: rgba(139, 69, 19, 1);
+      color: #fff;
+      transform: scale(1.05);
+    }
+
+    /* 分支选项区域 */
+    .branches-container {
+      margin-top: 12px;
+      padding-top: 12px;
+      display: none;
+    }
+
+    .branches-container.has-branches {
+      display: block;
+    }
+
+    .branches-choices {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .branch-option {
+      padding: 8px 12px;
+      background: rgba(244, 232, 193, 0.6);
+      border-radius: 4px;
+      color: #2b1e0a;
+      font: 700 16px/1.6 "STKaiti", "KaiTi", "Kaiti SC", "Songti SC", "Noto Serif SC", "Source Han Serif SC", "SimSun", Georgia, serif;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .branch-option:hover {
+      background: rgba(244, 232, 193, 0.8);
+      transform: translateX(4px);
+    }
+
+    /* 快照区域 */
+    .snapshots-container {
+      margin-top: 12px;
+      padding-top: 12px;
+      display: none;
+    }
+
+    .snapshots-container.has-snapshots {
+      display: block;
+    }
+
+    .snapshots-content {
+      color: #2b1e0a;
+      font: 700 14px/1.6 "STKaiti", "KaiTi", "Kaiti SC", "Songti SC", "Noto Serif SC", "Source Han Serif SC", "SimSun", Georgia, serif;
+      white-space: pre-wrap;
+      word-break: break-word;
+      background: rgba(244, 232, 193, 0.4);
+      padding: 8px 12px;
+      border-radius: 4px;
+    }
+
+    /* 变量区域 */
+    .variables-container {
+      margin-top: 12px;
+      padding-top: 12px;
+      display: none;
+    }
+
+    .variables-container.has-variables {
+      display: block;
+    }
+
+    .variables-content {
+      color: #2b1e0a;
+      font: 700 14px/1.6 "STKaiti", "KaiTi", "Kaiti SC", "Songti SC", "Noto Serif SC", "Source Han Serif SC", "SimSun", Georgia, serif;
+      white-space: pre-wrap;
+      word-break: break-word;
+      background: rgba(244, 232, 193, 0.4);
+      padding: 8px 12px;
+      border-radius: 4px;
+    }
+
+    /* 开局画面遮罩 */

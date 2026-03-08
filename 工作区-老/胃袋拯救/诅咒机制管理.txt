@@ -1,0 +1,186 @@
+# Curse Mechanism Management
+
+## Current Curse Variables
+- Current Curse Level: {{get_message_variable::stat_data.世界.诅咒}}
+
+## Curse Mechanics Overview
+
+### Basic Rules
+- **Daily Increase**: +0.5 to +2.0 curse points per day
+- **Pregnancy Block**: When curse > 1.0, no new pregnancies can occur
+- **Existing Pregnancies**: Continue normally regardless of curse level
+- **Reduction Method**: Successful fertilization events reduce curse
+- **No Upper Limit**: Curse can increase indefinitely
+
+## Curse Increase Rate by Time
+
+### Time-Based Daily Curse Increase
+- **Dawn (5:00-7:00)**: +0.5 curse (peaceful morning)
+- **Morning (8:00-11:00)**: +0.7 curse (daily activities begin)
+- **Noon (12:00-13:00)**: +1.0 curse (peak activity)
+- **Afternoon (14:00-17:00)**: +0.8 curse (continued tension)
+- **Evening (18:00-19:00)**: +1.2 curse (day's stress accumulates)
+- **Night (20:00-23:00)**: +1.5 curse (darkness amplifies curse)
+- **Midnight (0:00-4:00)**: +2.0 curse (peak curse power)
+
+### Cumulative Daily Range
+- **Minimum per day**: 0.5 (only dawn progression)
+- **Maximum per day**: 2.0 (midnight progression)
+- **Average per day**: ~1.2 curse points
+
+## Curse Reduction Events
+
+### Fertilization Success
+- **Each successful pregnancy**: -3.0 to -5.0 curse reduction
+- **Multiple pregnancies**: Cumulative reduction
+- **Timing bonus**: During ovulation period gives extra -1.0 reduction
+
+### Calculation Formula
+```
+Base Reduction = -4.0
+Ovulation Bonus = current_phase == "排卵" ? -1.0 : 0
+Total Reduction = Base Reduction + Ovulation Bonus
+New Curse = max(0, Current Curse + Total Reduction)
+```
+
+## Imperial Events by Curse Level
+
+### Low Curse (0.1 - 5.0)
+**Event Probability**: 5-15% per day
+- **Minor Incidents**:
+  - Small merchant disputes
+  - Minor tax collection issues  
+  - Local festival disruptions
+  - Weather delays for caravans
+  - Petty noble quarrels
+
+### Moderate Curse (5.1 - 15.0)
+**Event Probability**: 20-35% per day
+- **Concerning Events**:
+  - Crop yield reductions
+  - Trade route bandit activities
+  - Provincial lord rebellions
+  - Unusual weather patterns
+  - Religious unrest in temples
+  - Military equipment failures
+
+### High Curse (15.1 - 30.0)
+**Event Probability**: 40-60% per day
+- **Serious Disasters**:
+  - Major crop failures
+  - Coordinated bandit raids
+  - Border skirmishes with neighbors
+  - Severe storms damaging cities
+  - Plague outbreaks in provinces
+  - Military unit mutinies
+
+### Severe Curse (30.1 - 50.0)
+**Event Probability**: 65-80% per day
+- **Major Catastrophes**:
+  - Foreign invasion preparations
+  - Massive hurricanes hit coastal cities
+  - Widespread famine and disease
+  - Large-scale noble rebellions
+  - Dragons awakening in mountains
+  - Magical disasters in capital
+
+### Critical Curse (50.1 - 100.0)
+**Event Probability**: 85-95% per day
+- **Empire-Threatening Events**:
+  - Full-scale foreign invasions
+  - Category 5 hurricanes devastate coasts
+  - Undead armies rising from battlefields
+  - Multiple province declarations of independence
+  - Divine punishment manifestations
+  - Capital city under siege
+
+### Apocalyptic Curse (100.0+)
+**Event Probability**: 98-100% per day
+- **World-Ending Scenarios**:
+  - Multiple nation alliance wars
+  - Continental-scale natural disasters
+  - Demon lord manifestations
+  - Complete societal collapse
+  - Divine intervention required
+  - Reality itself begins to unravel
+
+## Event Probability Calculation
+
+### Base Formula
+```
+curse_level = current_curse_value
+probability_base = min(95, (curse_level * 2) + 5)
+daily_event_chance = probability_base + random(-5, +5)
+```
+
+### Event Severity Selection
+```
+if (curse_level <= 5) severity = "low"
+else if (curse_level <= 15) severity = "moderate" 
+else if (curse_level <= 30) severity = "high"
+else if (curse_level <= 50) severity = "severe"
+else if (curse_level <= 100) severity = "critical"
+else severity = "apocalyptic"
+```
+
+## Curse Update Format
+
+When updating curse levels, use this format:
+
+```
+<update>
+<update_analysis>/*max 120 English words*/
+- ${calculate time progression and curse increase: ...}
+- ${check for fertilization events and reductions: ...}
+- ${determine daily curse increase based on time: ...}
+- ${calculate new curse level: ...}
+- ${assess empire event probability: ...}
+</update_analysis>
+_.set('世界.诅咒', ${old_curse}, ${new_curse}); // ${curse change reason}
+</update>
+```
+
+## Pregnancy Blocking Logic
+
+### Check Before New Pregnancy
+```
+current_curse = {{get_message_variable::stat_data.世界.诅咒}}
+if (current_curse > 1.0) {
+    block_new_pregnancy = true
+    console.log("New pregnancy blocked due to curse level: " + current_curse)
+} else {
+    allow_new_pregnancy = true
+}
+```
+
+### Existing Pregnancy Protection
+- Pregnancies that started when curse ≤ 1.0 continue normally
+- No curse-based pregnancy termination
+- Curse reduction still possible through existing pregnancies
+
+## Event Description Templates
+
+### Event Severity Indicators
+- **Low**: "Minor disturbances reported..."
+- **Moderate**: "Concerning developments across the empire..."
+- **High**: "Serious threats emerging..."
+- **Severe**: "Major catastrophes striking multiple regions..."
+- **Critical**: "Empire-wide crisis developing..."
+- **Apocalyptic**: "The very fabric of reality trembles..."
+
+### Time Integration
+- Link curse increases to daily time progression
+- Calculate cumulative curse based on time spent
+- Trigger events during time advancement
+- Display event results in narrative
+
+## Monitoring and Alerts
+
+### Curse Level Warnings
+- **Curse > 1.0**: "⚠️ New pregnancies blocked"
+- **Curse > 10.0**: "⚠️ Imperial stability declining"
+- **Curse > 25.0**: "🚨 Major threats emerging"  
+- **Curse > 50.0**: "🚨 Empire in grave danger"
+- **Curse > 100.0**: "💀 Apocalyptic events imminent"
+
+This system provides a comprehensive curse mechanic that integrates with time progression, pregnancy systems, and creates escalating imperial events based on curse levels.

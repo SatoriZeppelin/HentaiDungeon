@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>简单示例 - 与SillyTavern交互</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #1a1a1a;
+            color: #e0e0e0;
+        }
+        .container {
+            background: #2a2a2a;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        h1, h2 {
+            color: #ffd700;
+        }
+        input, textarea, button {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #555;
+            border-radius: 5px;
+            background: #333;
+            color: #e0e0e0;
+            font-size: 14px;
+        }
+        button {
+            background: #4CAF50;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        button:hover {
+            background: #45a049;
+        }
+        button:disabled {
+            background: #666;
+            cursor: not-allowed;
+        }
+        #output {
+            background: #1a1a1a;
+            padding: 15px;
+            border-radius: 5px;
+            min-height: 200px;
+            max-height: 400px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        .message {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        .user-message {
+            background: #2d4a2d;
+            border-left: 3px solid #4CAF50;
+        }
+        .ai-message {
+            background: #2d2d4a;
+            border-left: 3px solid #2196F3;
+        }
+        .system-message {
+            background: #4a4a2d;
+            border-left: 3px solid #ffd700;
+            font-style: italic;
+        }
+        .error {
+            background: #4a2d2d;
+            border-left: 3px solid #f44336;
+            color: #ff6b6b;
+        }
+        .step {
+            background: #3a3a3a;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+            border-left: 4px solid #ffd700;
+        }
+        .step-number {
+            color: #ffd700;
+            font-weight: bold;
+            font-size: 18px;
+        }
+    </style>
+</head>
+<body>
+    <h1>📚 简单示例：与SillyTavern交互</h1>
+    
+    <!-- 步骤说明 -->
+    <div class="container">
+        <h2>📖 使用步骤说明</h2>
+        
+        <div class="step">
+            <div class="step-number">步骤 1：检查环境</div>
+            <p>这个页面必须在SillyTavern的iframe中运行，才能访问父窗口的API。</p>
+        </div>
+        
+        <div class="step">
+            <div class="step-number">步骤 2：输入消息</div>
+            <p>在下面的输入框中输入你想说的话，然后点击"发送消息"按钮。</p>
+        </div>
+        
+        <div class="step">
+            <div class="step-number">步骤 3：查看结果</div>
+            <p>AI的回复会显示在输出区域，流式消息会实时更新。</p>
+        </div>
+    </div>
+
+    <!-- 输入区域 -->
+    <div class="container">
+        <h2>💬 发送消息</h2>
+        <textarea id="messageInput" placeholder="在这里输入你的消息..." rows="3">你好，请介绍一下你自己</textarea>
+        <button id="sendButton" onclick="sendMessage()">发送消息</button>
+        <button onclick="checkEnvironment()">检查环境</button>
+    </div>
+
+    <!-- 输出区域 -->
+    <div class="container">
+        <h2>📤 输出结果</h2>
+        <div id="output"></div>
+    </div>
+
+    <script>
+        // ============================================
+        // 第一步：添加消息到输出区域的函数
+        // ============================================
+        function addMessage(text, type = 'system') {
+            const output = document.getElementById('output');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}-message`;
+            
+            const timestamp = new Date().toLocaleTimeString();
+            messageDiv.innerHTML = `<strong>[${timestamp}]</strong> ${text}`;
+            output.appendChild(messageDiv);
+            
+            // 自动滚动到底部
+            output.scrollTop = output.scrollHeight;
+        }
+
+        // ============================================
+        // 第二步：检查环境的函数
+        // ============================================
+        function checkEnvironment() {
+            addMessage('开始检查环境...', 'system');
+            
+            // 检查是否在iframe中
+            if (window.self === window.top) {
+                addMessage('❌ 错误：这个页面必须在iframe中运行！', 'error');
+                return false;
+            }
+            addMessage('✅ 检测到在iframe中运行', 'system');
+            
+            // 检查父窗口是否有TavernHelper
+            if (window.parent && window.parent.TavernHelper) {
+                addMessage('✅ 找到 TavernHelper 对象', 'system');
+                
+                // 检查是否有generate函数
+                if (typeof window.parent.TavernHelper.generate === 'function') {
+                    addMessage('✅ 找到 generate 函数，可以调用AI生成', 'system');
+                    return true;
+                } else {
+                    addMessage('❌ 错误：TavernHelper.generate 函数不存在', 'error');
+                    return false;
+                }
+            } else {
+                addMessage('❌ 错误：找不到 TavernHelper 对象', 'error');
+                addMessage('提示：确保JS-Slash-Runner扩展已正确安装', 'error');
+                return false;
+            }
+        }
+
+        // ============================================
+        // 第三步：设置流式消息监听器
+        // ============================================
+        function setupStreamListener() {
+            // 检查是否有eventOn函数（用于监听事件）
+            if (window.eventOn && typeof window.eventOn === 'function') {
+                // 监听流式消息事件
+                window.eventOn('js_stream_token_received_incrementally', (chunk) => {
+                    // chunk 是AI返回的文本片段
+                    const streamingDiv = document.getElementById('streaming-message');
+                    if (streamingDiv) {
+                        // 将新的文本片段添加到流式消息中
+                        streamingDiv.textContent += chunk;
+                        // 自动滚动
+                        const output = document.getElementById('output');
+                        output.scrollTop = output.scrollHeight;
+                    }
+                });
+                addMessage('✅ 流式消息监听器已设置', 'system');
+            } else {
+                addMessage('⚠️ 警告：无法设置流式消息监听器（eventOn不存在）', 'system');
+            }
+        }
+
+        // ============================================
+        // 第四步：调用AI生成函数
+        // ============================================
+        async function sendMessage() {
+            // 获取输入框的内容
+            const input = document.getElementById('messageInput');
+            const messageText = input.value.trim();
+            
+            if (!messageText) {
+                addMessage('❌ 请输入消息', 'error');
+                return;
+            }
+            
+            // 检查环境
+            if (!checkEnvironment()) {
+                return;
+            }
+            
+            // 禁用发送按钮，防止重复发送
+            const sendButton = document.getElementById('sendButton');
+            sendButton.disabled = true;
+            sendButton.textContent = '发送中...';
+            
+            // 显示用户消息
+            addMessage(`用户：${messageText}`, 'user');
+            
+            try {
+                // 创建流式消息容器（用于显示实时返回的文本）
+                const output = document.getElementById('output');
+                const streamingDiv = document.createElement('div');
+                streamingDiv.id = 'streaming-message';
+                streamingDiv.className = 'message ai-message';
+                streamingDiv.innerHTML = '<strong>[AI回复]</strong> ';
+                output.appendChild(streamingDiv);
+                
+                // 准备调用参数
+                const params = {
+                    user_input: messageText,        // 用户输入的消息
+                    should_stream: true,            // 启用流式传输（实时显示）
+                    disable_extras: true            // 禁用额外功能
+                };
+                
+                // 调用父窗口的AI生成函数
+                const tavernGenerateFunc = window.parent.TavernHelper.generate;
+                const aiResponse = await tavernGenerateFunc(params);
+                
+                // 如果流式传输没有完全填充，用最终结果填充
+                if (streamingDiv.textContent.trim() === '[AI回复]') {
+                    streamingDiv.textContent = `[AI回复] ${aiResponse}`;
+                } else {
+                    // 流式传输已完成，移除id以便后续处理
+                    streamingDiv.removeAttribute('id');
+                }
+                
+                addMessage('✅ 消息发送成功', 'system');
+                
+            } catch (error) {
+                // 如果出错，显示错误信息
+                addMessage(`❌ 错误：${error.message}`, 'error');
+                console.error('发送消息时出错：', error);
+            } finally {
+                // 恢复发送按钮
+                sendButton.disabled = false;
+                sendButton.textContent = '发送消息';
+                // 清空输入框
+                input.value = '';
+            }
+        }
+
+        // ============================================
+        // 第五步：页面加载时初始化
+        // ============================================
+        window.addEventListener('DOMContentLoaded', () => {
+            addMessage('页面已加载，准备就绪', 'system');
+            setupStreamListener();
+            
+            // 自动检查环境
+            setTimeout(() => {
+                checkEnvironment();
+            }, 500);
+        });
+
+        // ============================================
+        // 额外功能：按Enter键发送（Shift+Enter换行）
+        // ============================================
+        document.getElementById('messageInput').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+    </script>
+</body>
+</html>
