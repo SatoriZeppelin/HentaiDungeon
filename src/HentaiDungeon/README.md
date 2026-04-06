@@ -11,6 +11,7 @@
 ```
 色色地牢/
 ├── index.html              # 主 HTML，按顺序引用 character/、resource/、interface/ 下脚本
+├── HentaiDungeon.html      # 可选：由仓库根目录 node scripts/inline-hentai-dungeon-html.js 将上述脚本内联成的单文件 HTML，便于整包分发
 ├── character/
 │   └── character.js        # 角色数据：属性、被动/基础/可升级技能、特殊技能列表、已解锁特殊技能（见下方职责表）
 ├── resource/
@@ -23,6 +24,9 @@
 │   ├── app.js              # 入口：内联样式、侧边栏、调用 battle 的 initBattle；角色/地图/背包抽屉、技能解析等
 │   ├── skill.js            # 技能公式与描述解析：getBaseDamageForSkill、resolveSkillEffect、getBaseDamageFromResolvedEffect 等，由 app 加载并传入 battle
 │   ├── battle.js           # 战斗初始化与 UI：initBattle/initBattleUI、网格、技能弹窗、攻击结算、回合推进（详见 README-battle.md）
+│   ├── enemyStats.js       # 敌方 HP/攻/防：档位倍率 × 区域基准随机值；区域由大层推导（与左侧 HUD 每 15 层一大层一致）
+│   ├── enemyDesign.js      # 解析 AI 可能返回的 <enemy_design>（精英/杂兵等 + 意图管道符），供 encounter 在 generate 回调后打日志
+│   ├── encounter.js        # 地图遭遇：进入「普通战斗」格时按层数抽敌方组合（fodder/normal/strong 等），拼区域文案并调用 generate 发给 AI（不经输入框）
 │   ├── story.js            # 文字区：字号/字体、正文内容与 setStoryText / getStoryContent
 │   ├── settings.js         # 设置面板：打开/关闭、关闭按钮与退出动画
 │   └── README-battle.md    # 战斗逻辑说明
@@ -31,6 +35,8 @@
 ├── .gitignore
 └── README.md
 ```
+
+**脚本加载顺序（`index.html` 底部）**：`character` → `resource/*` → `story` → `settings` → **`battle` → `enemyStats` → `enemyDesign` → `encounter` → `app`**。`enemyStats.js` 须在 `enemyDesign.js` 之前；`encounter.js` 须在 `app.js` 之前。
 
 ## 各 JS 职责规范
 
@@ -41,14 +47,48 @@
 | **resource/illustration.js** | **立绘资源**。`window.CHARACTER_PORTRAITS`：角色名 → 图片 URL 或相对路径。 |
 | **resource/svg.js** | **界面 SVG 图标**。`window.色色地牢_SVG`：攻击/防御/AP/换位/关闭等图标字符串，供技能卡、弹窗、按钮使用。 |
 | **resource/animations.js** | **战斗动画资源**。`window.ANIMATIONS`：斩击、恢复、状态等 APNG 的 URL，按 Slash / Recovery / State 等分组。 |
-| **interface/app.js** | **界面入口与全局逻辑**。内联注入全部 CSS；侧边栏点击与视图切换（initSidebar）；**调用** battle 的 `initBattle(options)` 完成战斗初始化；**特殊技能点**（getSpecialSkillPointsTotal、getUnspentSpecialSkillPoints）计算与解锁、特殊技能弹窗；角色细则抽屉、地图/背包抽屉；从 `window.色色地牢_character` 取得特殊技能列表/白牙工厂并封装 SUMMON_BAIYA、getBaiyaStatsFromOwner；特殊技能弹窗；getDisplayStat；**加载** skill.js 取得技能公式与描述解析 API 并传入 battle。 |
+| **interface/app.js** | **界面入口与全局逻辑**。内联注入全部 CSS；侧边栏点击与视图切换（initSidebar）；**调用** battle 的 `initBattle(options)` 完成战斗初始化；**特殊技能点**（getSpecialSkillPointsTotal、getUnspentSpecialSkillPoints）计算与解锁、特殊技能弹窗；角色细则抽屉、地图/背包抽屉（`fillPath` 等在「普通战斗」时调用 **`window.色色地牢_requestNormalBattleAiPrompt`**，逻辑在 encounter.js）；从 `window.色色地牢_character` 取得特殊技能列表/白牙工厂并封装 SUMMON_BAIYA、getBaiyaStatsFromOwner；特殊技能弹窗；getDisplayStat；**加载** skill.js 取得技能公式与描述解析 API 并传入 battle。 |
 | **interface/skill.js** | **技能公式与描述解析（独立模块）**。由 app 在 getDisplayStat 就绪后通过 `window.色色地牢_skill.create(getDisplayStat)` 取得 API，再传给 battle。提供 getBaseDamageForSkill（各技能伤害公式）、resolveSkillEffect / resolveSkillEffectWithStats（占位符解析）、getBaseDamageFromResolvedEffect、getSkillEffectForLevel、getShieldForSkill 等；与 **技能编写说明.md** 中的占位符、BUFF_DEFINITIONS 对应。 |
 | **interface/battle.js** | **战斗初始化与战斗 UI/回合逻辑**。提供 `initBattle(options)` 与 `initBattleUI(options)`，完成己方/敌方槽位渲染、技能选择弹窗、换位、攻击结算与受击表现；依赖 app 传入的 getParty、getEnemyParty、saveBattleData、getSpecialSkillsForChar、**getBaseDamageForSkill**、**resolveSkillEffect** 等。详见 **interface/README-battle.md**。 |
+| **interface/enemyStats.js** | **敌方数值表**。档位（fodder/normal/strong/elite/boss）含分值与 HP/攻/防倍率；Boss 的 HP 倍率在 **800%～1000%** 间随机。三个 **区域基准**（HP/攻/防各为整数区间）由 **大层** 映射：大层 1→区域1，大层 2→区域2，大层 ≥3→区域3。单只怪：`baseHp` 等在区间内随机取整，再乘倍率得 **`units[].stats`**（`hp`/`maxHp`/`atk`/`def`）。对外 **`window.色色地牢_enemyStats`**：`computeStatsForRank`、`applySpawnPlanStats`、`majorFromNodeId` 等。 |
+| **interface/enemyDesign.js** | **AI 敌方设计片段解析**。解析 `<enemy_design>` 下 `<elite>` / `<fodder>` / `<normal>` / `<strong>` / `<boss>` 等块：怪物名片 `<名称|种族>`，以及 `<intent>` 内 `<target|scope|action|effect|param1|param2>` 意图行（管道字段可为空）。**`buildSpawnPlanFromDesign`** 将各方 **随机填入敌方 1～6 槽（互不重复）**，并调用 **enemyStats** 填入 **`stats`**（需传入当前地图 `nodeId` 以计算区域）。对外 **`window.色色地牢_enemyDesign`**：`parseEnemyDesign`、`tryParseAiReply`、`buildSpawnPlanFromDesign`、`pickRandomEnemySlots` 等。由 **encounter.js** 在 `generate` 成功后若正文含 `<enemy_design` 则解析；**`buildEnemyPartyFromSpawnPlan`** 将计划转为 6 槽阵容，由 **`window.色色地牢_commitSpawnPlanToBattle`**（app.js）写入 **`enemyParty`** 并 **`BattleGrid.refreshBattleView`**。 |
+| **interface/encounter.js** | **普通战斗遭遇与 AI 提示**。在玩家点击地图上的「普通战斗」可前往格时，按节点列号（层数）分档、等概率抽取敌方分值组合，拼上与开局区域一致的四行区域文案 + `生成…`（英文档位名：fodder / normal / strong 等），经 **`generate({ user_input, should_silence: true })`** 发给酒馆 AI；控制台输出完整提示词；若有 **`enemyDesign.js`** 则尝试解析 AI 回复中的 `<enemy_design>`，**`buildSpawnPlanFromDesign`** 传入 **`nodeId`** 以计算数值。对外 **`window.色色地牢_encounter`**（含组合表与工具函数）及 **`window.色色地牢_requestNormalBattleAiPrompt`**。依赖酒馆助手全局 **`generate`**；须在 **battle.js 之后、app.js 之前** 加载。 |
 | **interface/save.js** | **存档模块**。所有存档存于浏览器 localStorage（key：`色色地牢_saves`）。单槽位含：party、enemyParty、buffDefinitions、map、meta、history.recentBattleLog、nodeStates（每地图节点「刚进入时」快照）。对外 `window.色色地牢_save`：getSaveSlots、loadSlot、saveSlot、getLastSlotIndex、setLastSlotIndex。需在 app.js 之前加载。 |
 | **interface/story.js** | **文字区**。正文 DOM（#story-content）的字号/字体切换；对外 setStoryText / getStoryContent / initStoryPanel。 |
 | **interface/settings.js** | **设置界面**。设置面板的显示/隐藏、关闭按钮、退出动画；对外 openSettings / closeSettings / initSettings。 |
 
-约定：**角色相关数据与逻辑（含特殊技能列表、白牙召唤）一律放在 character/character.js**；**特殊技能点计算与解锁在 interface/app.js**；**技能伤害公式与描述占位符解析在 interface/skill.js**；**战斗初始化与战斗 UI 放在 interface/battle.js**；**存档读写与槽位管理在 interface/save.js**；**资源 URL 放在 resource/**；**界面入口与技能解析调用放在 interface/app.js**。
+约定：**角色相关数据与逻辑（含特殊技能列表、白牙召唤）一律放在 character/character.js**；**特殊技能点计算与解锁在 interface/app.js**；**技能伤害公式与描述占位符解析在 interface/skill.js**；**战斗初始化与战斗 UI 放在 interface/battle.js**；**地图「普通战斗」遭遇组合与 AI 提示词在 interface/encounter.js**；**AI 返回的 `<enemy_design>` 管道意图解析在 interface/enemyDesign.js**；**存档读写与槽位管理在 interface/save.js**；**资源 URL 放在 resource/**；**界面入口与技能解析调用放在 interface/app.js**。
+
+### AI 敌方设计格式（`<enemy_design>`，可选）
+
+若模型在 `generate` 回复中输出如下结构，**enemyDesign.js** 会解析并在控制台打印：
+
+- 根标签 `<enemy_design>…</enemy_design>`。
+- 子块：`elite` / `fodder` / `normal` / `strong` / `boss`（可多个同档块）。
+- 每块内：`<名称|种族>`（如 `<黑暗骑士|humanoid>`），以及 `<intent>…</intent>`。
+- 意图行：`<target|scope|action|effect|param1|param2>`，用 `|` 分隔，空位保留。示例：`<player|single|attack||14|>`、`<player|aoe|multi_attack||4|3>`、`<self||taunt|||>`。
+- **嘲讽**：解析时 **`action` 或 `effect` 为 `taunt`** 一律视为 **固定 2 层**，`param1` 规范为 `'2'`，并带字段 **`tauntLayers: 2`**（不采用 AI 可能填写的其它层数）。
+- 同档可多个块（如三个 `<fodder>…</fodder>`），按出现顺序与单位一一对应；**`buildSpawnPlanFromDesign`** 在敌方 **1～6 号槽内随机不重复分配**（`slotsUsed`），不按 1→2→3 顺序填。
+
+当前实现：**解析** → **`stats`**（enemyStats）→ **`commitSpawnPlanToBattle`** 写入聊天变量 **`enemyParty`** 并刷新战斗格子；敌方普攻/防御仍走 **battle.js** 既有逻辑（`atk`/`def`/`hp`）。
+
+### 敌方数值（档位 × 区域基准）
+
+| 档位 | 分值 | HP 倍率 | 攻击倍率 | 防御倍率 |
+|------|------|---------|----------|----------|
+| 杂兵 Fodder | 1 | 50% | 60% | 30% |
+| 普通 Normal | 2 | 100% | 100% | 100% |
+| 强力 Strong | 3 | 160% | 120% | 120% |
+| 精英 Elite | 5 | 250% | 135% | 135% |
+| 首领 Boss | — | **800%～1000%**（随机） | 150% | 150% |
+
+| 区域 | HP 基准 | 攻击基准 | 防御基准 |
+|------|---------|----------|----------|
+| 区域1（大层 1） | 40～50 | 10～18 | 5～10 |
+| 区域2（大层 2） | 100～175 | 15～25 | 10～20 |
+| 区域3（大层 ≥3） | 200～300 | 20～35 | 20～30 |
+
+例：大层 1、某格为第 1 层（`nodeId` 如 `1-1`），生成 1 只杂兵：在 **40～50** 内随机取 `baseHp`，再乘 **50%** 得到 `hp`/`maxHp`；攻击、防御同理各自在基准区间内随机取整后乘杂兵倍率。
 
 ## 存档系统（interface/save.js）
 
@@ -132,6 +172,9 @@
 - 改侧边栏/视图切换/角色面板/特殊技能弹窗：改 **interface/app.js**。
 - 改技能伤害公式或描述占位符解析（如 [Str×0.2]、【buff名】）：改 **interface/skill.js**。
 - 改战斗初始化或战斗 UI/回合逻辑：改 **interface/battle.js**（详见 interface/README-battle.md）。
+- 改普通战斗遭遇组合、区域四行文案或发给 AI 的 `generate` 提示：改 **interface/encounter.js**。
+- 改 `<enemy_design>` 解析规则或意图字段：改 **interface/enemyDesign.js**。
+- 改档位倍率、区域基准表或大层→区域映射：改 **interface/enemyStats.js**。
 - 改存档逻辑、槽位数或持久化内容：改 **interface/save.js**。
 - 改文字区：改 **interface/story.js**。
 - 改设置界面（打开/关闭、关闭按钮）：改 **interface/settings.js**。

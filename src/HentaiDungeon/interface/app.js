@@ -171,8 +171,10 @@
       '.map-grid-scroll::-webkit-scrollbar{width:10px;height:10px}.map-grid-scroll::-webkit-scrollbar-track{background:rgba(0,0,0,.06);border-radius:4px}.map-grid-scroll::-webkit-scrollbar-thumb{background:var(--gold-border);border-radius:4px}.map-grid-scroll::-webkit-scrollbar-thumb:hover{background:#a68b2a}',
       '.map-grid-16{display:grid;grid-template-columns:repeat(16,58px);grid-template-rows:repeat(3,120px);gap:12px;align-items:center;justify-items:center;width:max-content}',
       '.map-grid-16--anim .node-circle.map-gen-pending{opacity:0;transform:scale(0.5);filter:blur(2px);pointer-events:none;transition:opacity .38s cubic-bezier(0.22,1,0.36,1),transform .38s cubic-bezier(0.22,1,0.36,1),filter .25s ease}',
-      '.map-grid-16--anim .node-circle.map-gen-pending.map-gen-revealed{opacity:1;transform:scale(1);filter:none}',
-      '.map-grid-16--anim .node-circle.map-gen-pending.map-gen-revealed.passed{opacity:.35;filter:grayscale(.8)}',
+      '.map-grid-16--anim .node-circle.map-gen-pending.map-gen-revealed{opacity:1;transform:scale(1);filter:none;pointer-events:auto}',
+      '.map-grid-16--anim .node-circle.map-gen-pending.map-gen-revealed.passed{opacity:.35;filter:grayscale(.8);pointer-events:none}',
+      '.map-grid-16--anim .node-circle.map-gen-pending.map-gen-revealed.future{pointer-events:none}',
+      '.map-grid-16--anim .node-circle.map-gen-pending.map-gen-revealed.map-node--muted{pointer-events:none}',
       '.map-grid-16--anim .node-circle.map-gen-pending.map-gen-revealed.current{transform:scale(1.2);filter:none;opacity:1}',
       '.node-circle{width:100%;max-width:58px;aspect-ratio:1;margin:0 auto;border:3px solid #1a150e;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.4);cursor:pointer;transition:transform .2s,background .2s;position:relative;font-size:20px}',
       '.node-circle:hover{transform:scale(1.12);background:#fff;z-index:5}.node-circle.current{background:#1a150e!important;color:#fff!important;transform:scale(1.2);box-shadow:0 0 20px var(--ap-glow)}.node-circle.reachable{border-color:var(--ap-glow);border-width:4px;animation:nodePulse 2s infinite}.node-circle.passed{opacity:.35;filter:grayscale(.8);cursor:not-allowed;pointer-events:none}.node-circle.future{cursor:not-allowed;pointer-events:none}',
@@ -342,8 +344,7 @@
     }
 
     function mapGenTypeAllowedForPhase(col, type, phase) {
-      if (phase === '14')
-        return type === '随机事件' || type === '休息点' || type === '商店' || type === '宝箱';
+      if (phase === '14') return type === '随机事件' || type === '休息点' || type === '商店' || type === '宝箱';
       if (phase === 'early') return type !== '商店' && MAP_GEN_TYPE_ORDER.indexOf(type) >= 0;
       return MAP_GEN_TYPE_ORDER.indexOf(type) >= 0;
     }
@@ -990,7 +991,7 @@
             if (nodeStatus === 'reachable' && extraUiCls.indexOf('map-node--muted') !== -1) iconColor = '#888';
             var clickHandler = '';
             if (nodeStatus === 'reachable' && extraUiCls.indexOf('map-node--muted') === -1) {
-              clickHandler = ' onclick="window.fillPath && window.fillPath(\'' + finalId + '\')"' ;
+              clickHandler = ' onclick="window.fillPath && window.fillPath(\'' + finalId + '\')"';
             }
             var genPending = doGenAnim ? ' map-gen-pending' : '';
             nodesHtml +=
@@ -1093,6 +1094,10 @@
             } catch (e) {
               console.warn('[色色地牢] 色色地牢_onMapNodeIntent', e);
             }
+          }
+          if (realNode && realNode.type === '普通战斗') {
+            if (typeof window.色色地牢_requestNormalBattleAiPrompt === 'function')
+              window.色色地牢_requestNormalBattleAiPrompt(m.area, id);
           }
           var area =
             typeof window.parent !== 'undefined' && window.parent.document
@@ -2489,7 +2494,8 @@
         saveBtn.id = 'begining-save-btn';
         saveBtn.className = 'misc-sub-btn';
         saveBtn.setAttribute('data-misc', 'save');
-        saveBtn.innerHTML = '<div class="misc-sub-btn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg></div><div class="misc-sub-btn-label">保存</div>';
+        saveBtn.innerHTML =
+          '<div class="misc-sub-btn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg></div><div class="misc-sub-btn-label">保存</div>';
         miscInner.appendChild(saveBtn);
       }
       $('#map-drawer-backdrop').on('click', function () {
@@ -2683,6 +2689,32 @@
       mergePreserveChatGold(v);
       if (typeof replaceVariables === 'function') replaceVariables(v, { type: 'chat' });
     }
+    /**
+     * 将 AI 遭遇生成的 spawn plan 写入聊天变量 enemyParty，并刷新战斗格子渲染。
+     * 由 encounter.js 在 generate 回调中调用（需在 app 加载后）。
+     */
+    function commitSpawnPlanToBattle(plan) {
+      if (
+        !plan ||
+        typeof window.色色地牢_enemyDesign === 'undefined' ||
+        !window.色色地牢_enemyDesign ||
+        typeof window.色色地牢_enemyDesign.buildEnemyPartyFromSpawnPlan !== 'function'
+      )
+        return;
+      var enemies = window.色色地牢_enemyDesign.buildEnemyPartyFromSpawnPlan(plan);
+      if (!enemies) return;
+      if (typeof window !== 'undefined' && window.BattleGrid && typeof window.BattleGrid.capUnitBuffs === 'function') {
+        enemies.forEach(function (en) {
+          if (en) window.BattleGrid.capUnitBuffs(en);
+        });
+      }
+      saveBattleData(getParty(), enemies);
+      if (typeof window.BattleGrid !== 'undefined' && typeof window.BattleGrid.refreshBattleView === 'function')
+        window.BattleGrid.refreshBattleView();
+      console.info('[色色地牢][enemy_design] 已写入 enemyParty（聊天变量）并刷新战斗视图');
+      if (typeof toastr !== 'undefined') toastr.info('敌方阵容已同步到战斗界面');
+    }
+    if (typeof window !== 'undefined') window.色色地牢_commitSpawnPlanToBattle = commitSpawnPlanToBattle;
     /** 存档：获取当前游戏状态（供 save.js 写入 localStorage）。不调用 getMapData（其在 initSidebar 内），直接从 chat 变量组装 map。 */
     function getCurrentGameState() {
       var party = getParty();
@@ -2712,10 +2744,13 @@
       } else {
         m = { area: '地牢', pos: '0-0', nodes: [], inv: [] };
       }
-      var buffDefinitions = (v && v.buffDefinitions && Array.isArray(v.buffDefinitions)) ? v.buffDefinitions : BUFF_DEFINITIONS;
-      var nodeStates = (v && v.nodeStates && typeof v.nodeStates === 'object') ? v.nodeStates : {};
-      var recentLog = (typeof window.BattleGrid !== 'undefined' && typeof window.BattleGrid.getRecentBattleLog === 'function')
-        ? window.BattleGrid.getRecentBattleLog(100) : [];
+      var buffDefinitions =
+        v && v.buffDefinitions && Array.isArray(v.buffDefinitions) ? v.buffDefinitions : BUFF_DEFINITIONS;
+      var nodeStates = v && v.nodeStates && typeof v.nodeStates === 'object' ? v.nodeStates : {};
+      var recentLog =
+        typeof window.BattleGrid !== 'undefined' && typeof window.BattleGrid.getRecentBattleLog === 'function'
+          ? window.BattleGrid.getRecentBattleLog(100)
+          : [];
       var meta = { areaName: m.area };
       if (v && v.difficulty != null) meta.difficulty = v.difficulty;
       if (v && v.diffUid != null) meta.diffUid = v.diffUid;
@@ -2733,7 +2768,7 @@
         },
         meta: meta,
         history: { recentBattleLog: recentLog },
-        nodeStates: nodeStates
+        nodeStates: nodeStates,
       };
     }
     /** 地图节点 id（如 0-0、12-2）→ 累计层数 N：起点为 0，列号 1–15 为当前区域内第 N 层（与 README 列号=层号一致） */
@@ -2801,11 +2836,7 @@
       hud.setAttribute(
         'title',
         pending
-          ? '预览选中格：' +
-              (getNodeTypeForMapId(pending) || '未知') +
-              ' · 第 ' +
-              d.globalN +
-              ' 层（尚未移动）'
+          ? '预览选中格：' + (getNodeTypeForMapId(pending) || '未知') + ' · 第 ' + d.globalN + ' 层（尚未移动）'
           : d.globalN === 0
             ? '当前位于起点（第 0 层）'
             : '大层 ' + d.major + ' · 累计第 ' + d.globalN + ' 层（本段 ' + d.bandLo + '–' + d.bandHi + '）',
@@ -2893,10 +2924,16 @@
       }
       mergePreserveChatGold(v);
       if (typeof replaceVariables === 'function') replaceVariables(v, { type: 'chat' });
-      if (payload.history && Array.isArray(payload.history.recentBattleLog) && typeof window.BattleGrid !== 'undefined' && typeof window.BattleGrid.setBattleLog === 'function') {
+      if (
+        payload.history &&
+        Array.isArray(payload.history.recentBattleLog) &&
+        typeof window.BattleGrid !== 'undefined' &&
+        typeof window.BattleGrid.setBattleLog === 'function'
+      ) {
         window.BattleGrid.setBattleLog(payload.history.recentBattleLog);
       }
-      if (typeof window.BattleGrid !== 'undefined' && typeof window.BattleGrid.refreshBattleView === 'function') window.BattleGrid.refreshBattleView();
+      if (typeof window.BattleGrid !== 'undefined' && typeof window.BattleGrid.refreshBattleView === 'function')
+        window.BattleGrid.refreshBattleView();
       if (typeof window.色色地牢_refreshMap === 'function') window.色色地牢_refreshMap();
       updateDungeonFloorHUD();
     }
@@ -2911,7 +2948,12 @@
       } catch (e) {}
       if (!v) v = {};
       if (!v.nodeStates || typeof v.nodeStates !== 'object') v.nodeStates = {};
-      v.nodeStates[nodeId] = { party: snap.party, enemyParty: snap.enemyParty, map: snap.map, buffDefinitions: snap.buffDefinitions };
+      v.nodeStates[nodeId] = {
+        party: snap.party,
+        enemyParty: snap.enemyParty,
+        map: snap.map,
+        buffDefinitions: snap.buffDefinitions,
+      };
       mergePreserveChatGold(v);
       if (typeof replaceVariables === 'function') replaceVariables(v, { type: 'chat' });
     }
@@ -3509,7 +3551,7 @@
         }
         var blessing = selections.blessing;
         if (blessing === '随机一名角色提升2级' && (party[0] || party[1])) {
-          var idx = party[0] && party[1] ? Math.floor(Math.random() * 2) : (party[0] ? 0 : 1);
+          var idx = party[0] && party[1] ? Math.floor(Math.random() * 2) : party[0] ? 0 : 1;
           var lv = Math.max(1, (parseInt(party[idx].level, 10) || 1) + 2);
           party[idx].level = lv;
         }
@@ -3525,7 +3567,8 @@
             party[2] = third;
           }
         }
-        var areaName = (selections.customArea && selections.customArea.id) ? selections.customArea.id : (selections.area || '地牢');
+        var areaName =
+          selections.customArea && selections.customArea.id ? selections.customArea.id : selections.area || '地牢';
         if (areaName === '随机') {
           var areas = ['艾尔瑟斯森林', '格里莫瓦王国旧都', '拉文斯庄园', '地狱边缘'];
           areaName = areas[Math.floor(Math.random() * areas.length)];
@@ -3581,7 +3624,11 @@
         if (typeof updateSidebarGoldHUD === 'function') updateSidebarGoldHUD(gold);
         /* 必须与 saveBattleData 类似地立即写入内存缓存：若此处清空缓存，getParty() 会马上 getVariables；
          * 酒馆侧有时在 replaceVariables 后尚未返回新 party，会回退 defaultParty（岚/暗/夜露/艾丽卡）。 */
-        if (typeof window !== 'undefined' && window.BattleGrid && typeof window.BattleGrid.capUnitBuffs === 'function') {
+        if (
+          typeof window !== 'undefined' &&
+          window.BattleGrid &&
+          typeof window.BattleGrid.capUnitBuffs === 'function'
+        ) {
           party.forEach(function (ch) {
             if (ch) window.BattleGrid.capUnitBuffs(ch);
           });
@@ -3591,7 +3638,9 @@
         if (typeof window.BattleGrid !== 'undefined' && typeof window.BattleGrid.setBattleLog === 'function')
           window.BattleGrid.setBattleLog([]);
         if (window.色色地牢_save) {
-          var characterNames = party.filter(Boolean).map(function (c) { return c.name; });
+          var characterNames = party.filter(Boolean).map(function (c) {
+            return c.name;
+          });
           var meta = {
             areaName: areaName,
             characterNames: characterNames,
@@ -3610,9 +3659,9 @@
           });
           window.色色地牢_save.setLastSlotIndex(0);
         }
-        if (typeof window.BattleGrid !== 'undefined' && typeof window.BattleGrid.refreshBattleView === 'function') window.BattleGrid.refreshBattleView();
-        if (typeof window.色色地牢_showMapDrawer === 'function')
-          window.色色地牢_showMapDrawer({ animateGen: true });
+        if (typeof window.BattleGrid !== 'undefined' && typeof window.BattleGrid.refreshBattleView === 'function')
+          window.BattleGrid.refreshBattleView();
+        if (typeof window.色色地牢_showMapDrawer === 'function') window.色色地牢_showMapDrawer({ animateGen: true });
       };
     }
     if (typeof $ !== 'undefined')
