@@ -71,6 +71,14 @@ function glob_script_files() {
       results.push(file);
     });
 
+  // 仅编译指定入口（相对仓库根的路径，如 src/HentaiDungeon/index.ts），用于全量构建被其它条目阻塞时单独打包
+  const only = process.env.WEBPACK_ONLY?.trim();
+  if (only) {
+    const norm = (p: string) => path.normalize(p).replace(/\\/g, '/');
+    const target = norm(only);
+    return results.filter(f => norm(f) === target);
+  }
+
   return results;
 }
 

@@ -1,0 +1,435 @@
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>希尔瓦 · 状态栏</title>
+  <style>
+    :root {
+      --bg: #14121a;
+      --panel: #1e1a26;
+      --border: #5c4a6e;
+      --accent: #c9a227;
+      --text: #e8e4f0;
+      --muted: #9a8fb0;
+      --line: #3d3550;
+      --nav-w: 132px;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      padding: 12px;
+      font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--text);
+      background: var(--bg);
+    }
+    .hilva-statusbar {
+      max-width: 880px;
+      margin: 0 auto;
+    }
+    .hilva-header {
+      text-align: center;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: linear-gradient(180deg, #252030 0%, var(--panel) 100%);
+      color: var(--accent);
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+    /* 纯 CSS 标签：隐藏单选框 */
+    .hilva-tabs-root > input.hilva-tab-input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    .hilva-tab-layout {
+      display: flex;
+      align-items: stretch;
+      min-height: 280px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--panel);
+      overflow: hidden;
+    }
+    .hilva-tab-nav {
+      flex: 0 0 var(--nav-w);
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      padding: 8px 0;
+      background: rgba(0, 0, 0, 0.35);
+      border-right: 1px solid var(--line);
+    }
+    .hilva-tab-nav label {
+      display: block;
+      padding: 10px 12px;
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      border-left: 3px solid transparent;
+      transition:
+        background 0.15s,
+        color 0.15s;
+    }
+    .hilva-tab-nav label:hover {
+      color: var(--text);
+      background: rgba(201, 162, 39, 0.08);
+    }
+    .hilva-tab-panels {
+      flex: 1;
+      min-width: 0;
+      position: relative;
+    }
+    .hilva-panel {
+      display: none;
+      padding: 0;
+      height: 100%;
+      overflow: auto;
+      max-height: min(70vh, 640px);
+    }
+    /* 选中对应面板 */
+    #hilva-tab-1:checked ~ .hilva-tab-layout .hilva-panel-1,
+    #hilva-tab-2:checked ~ .hilva-tab-layout .hilva-panel-2,
+    #hilva-tab-3:checked ~ .hilva-tab-layout .hilva-panel-3,
+    #hilva-tab-4:checked ~ .hilva-tab-layout .hilva-panel-4,
+    #hilva-tab-5:checked ~ .hilva-tab-layout .hilva-panel-5,
+    #hilva-tab-6:checked ~ .hilva-tab-layout .hilva-panel-6,
+    #hilva-tab-7:checked ~ .hilva-tab-layout .hilva-panel-7 {
+      display: block;
+    }
+    /* 激活标签样式 */
+    #hilva-tab-1:checked ~ .hilva-tab-layout .hilva-tab-nav label[for='hilva-tab-1'],
+    #hilva-tab-2:checked ~ .hilva-tab-layout .hilva-tab-nav label[for='hilva-tab-2'],
+    #hilva-tab-3:checked ~ .hilva-tab-layout .hilva-tab-nav label[for='hilva-tab-3'],
+    #hilva-tab-4:checked ~ .hilva-tab-layout .hilva-tab-nav label[for='hilva-tab-4'],
+    #hilva-tab-5:checked ~ .hilva-tab-layout .hilva-tab-nav label[for='hilva-tab-5'],
+    #hilva-tab-6:checked ~ .hilva-tab-layout .hilva-tab-nav label[for='hilva-tab-6'],
+    #hilva-tab-7:checked ~ .hilva-tab-layout .hilva-tab-nav label[for='hilva-tab-7'] {
+      color: var(--accent);
+      background: rgba(201, 162, 39, 0.12);
+      border-left-color: var(--accent);
+    }
+    .hilva-box {
+      border: none;
+      border-radius: 0;
+      background: transparent;
+      margin: 0;
+      overflow: visible;
+    }
+    .hilva-row {
+      display: grid;
+      grid-template-columns: minmax(100px, 140px) 1fr;
+      gap: 8px 12px;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--line);
+      align-items: start;
+    }
+    .hilva-row:last-child {
+      border-bottom: none;
+    }
+    .hilva-label {
+      color: var(--muted);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .hilva-value {
+      color: var(--text);
+      word-break: break-word;
+    }
+    .hilva-block {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+    }
+    .hilva-block:last-child {
+      border-bottom: none;
+    }
+    .hilva-block .hilva-label {
+      display: block;
+      margin-bottom: 6px;
+    }
+    .hilva-formula {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 6px;
+      padding: 8px;
+      background: rgba(0, 0, 0, 0.35);
+      border-radius: 4px;
+      font-family: Consolas, monospace;
+    }
+    .hilva-uterus-panel {
+      padding: 12px;
+    }
+    .hilva-uterus-panel h4 {
+      margin: 0 0 10px;
+      font-size: 12px;
+      color: var(--accent);
+    }
+    .virgin-only {
+      /* 非处女时由脚本或生成内容移除此行或添加 hidden */
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div class="hilva-statusbar" lang="zh-Hans">
+      <div class="hilva-header">
+        神龙历${n}年${n}月${n}日 · ${星期几} · ${24小时制时间} · ${具体地点} · ${天气emoji}
+      </div>
+
+      <div class="hilva-tabs-root">
+        <input class="hilva-tab-input" type="radio" name="hilva-tab" id="hilva-tab-1" checked />
+        <input class="hilva-tab-input" type="radio" name="hilva-tab" id="hilva-tab-2" />
+        <input class="hilva-tab-input" type="radio" name="hilva-tab" id="hilva-tab-3" />
+        <input class="hilva-tab-input" type="radio" name="hilva-tab" id="hilva-tab-4" />
+        <input class="hilva-tab-input" type="radio" name="hilva-tab" id="hilva-tab-5" />
+        <input class="hilva-tab-input" type="radio" name="hilva-tab" id="hilva-tab-6" />
+        <input class="hilva-tab-input" type="radio" name="hilva-tab" id="hilva-tab-7" />
+
+        <div class="hilva-tab-layout">
+          <aside class="hilva-tab-nav" aria-label="状态栏分区">
+            <label for="hilva-tab-1">基础信息</label>
+            <label for="hilva-tab-2">体内与成长</label>
+            <label for="hilva-tab-3">部位描述</label>
+            <label for="hilva-tab-4">行为统计</label>
+            <label for="hilva-tab-5">胃部</label>
+            <label for="hilva-tab-6">下身与肠内</label>
+            <label for="hilva-tab-7">子宫面板</label>
+          </aside>
+          <div class="hilva-tab-panels">
+            <div class="hilva-panel hilva-panel-1">
+              <div class="hilva-box">
+                <div class="hilva-row">
+                  <span class="hilva-label">等级</span>
+                  <span class="hilva-value">Lv${数字}</span>
+                </div>
+                <div class="hilva-row">
+                  <span class="hilva-label">姓名</span>
+                  <span class="hilva-value">${character name}</span>
+                </div>
+                <div class="hilva-row">
+                  <span class="hilva-label">服饰</span>
+                  <span class="hilva-value">${描述衣着、内衣裤、配饰，写的是单件的名字}</span>
+                </div>
+                <div class="hilva-row">
+                  <span class="hilva-label">鞋袜</span>
+                  <span class="hilva-value">${描述鞋子、袜子，细化到单件}</span>
+                </div>
+                <div class="hilva-row">
+                  <span class="hilva-label">情趣道具</span>
+                  <span class="hilva-value">${如有，描述佩戴的情趣道具}</span>
+                </div>
+                <div class="hilva-row">
+                  <span class="hilva-label">体位/动作</span>
+                  <span class="hilva-value">${Current Posture/Movement}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="hilva-panel hilva-panel-2">
+              <div class="hilva-box">
+                <div class="hilva-row">
+                  <span class="hilva-label">体内总精液量</span>
+                  <span class="hilva-value">${列出身体内的全部精液数，以ml计，相加后得到}</span>
+                </div>
+                <div class="hilva-row">
+                  <span class="hilva-label">体内精液归属</span>
+                  <span class="hilva-value">${列出身体内的全部精液来源人数，相加后得到}</span>
+                </div>
+                <div class="hilva-row">
+                  <span class="hilva-label">魔力</span>
+                  <span class="hilva-value">${当前魔力} / ${当前魔力上限}</span>
+                </div>
+                <div class="hilva-row">
+                  <span class="hilva-label">经验</span>
+                  <span class="hilva-value">${当前经验值}xp / ${升级到下一级所需经验值}xp</span>
+                </div>
+                <div class="hilva-row">
+                  <span class="hilva-label">总经验人数</span>
+                  <span class="hilva-value">${历史总性经验人数(+n)}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="hilva-panel hilva-panel-3">
+              <div class="hilva-box">
+                <div class="hilva-block">
+                  <span class="hilva-label">🤔 希尔瓦的想法</span>
+                  <div class="hilva-value">
+                    ${{{char}}内心想法，注意需要根据{{char}}的状态实时更新，不得与上次状态栏中的的想法重复（如果在高潮的时候则参考人物在性行为时的语言生成规则）}
+                  </div>
+                </div>
+                <div class="hilva-block">
+                  <span class="hilva-label">😍 全身</span>
+                  <div class="hilva-value">
+                    ${200字内，通过动态视角，以充满诱惑、性暗示的语言风格对希尔瓦全身进行描述，性行为过程中切换为极度淫荡、下流的语言风格。特别突出裸露的躯干和大腿根部分（如果有）。如果腹部精液过多会有明显隆起}
+                  </div>
+                </div>
+                <div class="hilva-block">
+                  <span class="hilva-label">🍮 胸部</span>
+                  <div class="hilva-value">
+                    ${通过动态视角，以充满性暗示、色情诱惑的语言，描写稚嫩胸部，突出希尔瓦身材稚嫩与她性经验丰富带来的反差诱惑，性行为时使用直接、淫荡露骨且下流的词汇详细描述}
+                  </div>
+                </div>
+                <div class="hilva-block">
+                  <span class="hilva-label">🍦 足部</span>
+                  <div class="hilva-value">
+                    ${通过动态视角详细描述足部，体现出足部的粉嫩与色情意味的诱惑，常态时要稍显淫荡诱惑，性行为时要更加淫荡露骨，要想象并描述凛的小脚在柔软触感、甜美的以及特殊的香气}
+                  </div>
+                </div>
+                <div class="hilva-block">
+                  <span class="hilva-label">👄 口腔</span>
+                  <div class="hilva-value">
+                    ${以动态视角描述口腔状态，应该要充满性暗示与诱惑，体现希尔瓦的稚嫩与她性经验的反差，性行为时使用极度露骨、淫秽且下流的词汇对口腔、舌头、喉咙进行细腻的描述}
+                  </div>
+                </div>
+                <div class="hilva-block">
+                  <span class="hilva-label">💘 小穴</span>
+                  <div class="hilva-value">
+                    ${运用动态触觉，从极度色情与下流的角度，详细细腻的描述阴道的感觉、着重表现内容物，媚肉和褶皱与精液肉棒的交互，常态时要体现性暗示，性行为时要更加淫荡露骨。}
+                  </div>
+                </div>
+                <div class="hilva-block">
+                  <span class="hilva-label">💕 子宫</span>
+                  <div class="hilva-value">
+                    ${运用动态视角，从极度色情与下流的角度，详细细腻的描述子宫和卵巢，常态时要体现性暗示，性行为时要更加淫荡露骨，写出有无排卵或子宫里的精液情况或有无胎儿。要突出子宫壁和子宫颈。子宫口如同小嘴一样会吮吸马眼}
+                  </div>
+                </div>
+                <div class="hilva-block">
+                  <span class="hilva-label">🍽️ 胃部</span>
+                  <div class="hilva-value">${运用动态视角，从极度色情与下流的角度，详细细腻的描述胃部。}</div>
+                </div>
+                <div class="hilva-block">
+                  <span class="hilva-label">🔞 菊穴</span>
+                  <div class="hilva-value">
+                    ${运用动态视角，从极度色情与下流的角度，详细细腻的描述菊穴和直肠，常态时要体现性暗示，性行为时要更加淫荡露骨。}
+                  </div>
+                </div>
+                <div class="hilva-block">
+                  <span class="hilva-label">👥 NPC及反应</span>
+                  <div class="hilva-value">${简略描述周围的npc}</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="hilva-panel hilva-panel-4">
+              <div class="hilva-box">
+                <div class="hilva-row">
+                  <span class="hilva-label">口部盛精</span>
+                  <span class="hilva-value">${口部精液量，以ml(+n)}</span>
+                </div>
+                <div class="hilva-row">
+                  <span class="hilva-label">手交次数</span>
+                  <span class="hilva-value">${历史总手交次数(+n)}</span>
+                </div>
+                <div class="hilva-row">
+                  <span class="hilva-label">足交次数</span>
+                  <span class="hilva-value">${历史总足交次数(+n)}</span>
+                </div>
+                <div class="hilva-row">
+                  <span class="hilva-label">中出次数</span>
+                  <span class="hilva-value">${历史总被中出次数(+n)}</span>
+                </div>
+                <div class="hilva-row">
+                  <span class="hilva-label">高潮次数</span>
+                  <span class="hilva-value">${历史总高潮次数(+n)}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="hilva-panel hilva-panel-5">
+              <div class="hilva-box">
+                <div class="hilva-row">
+                  <span class="hilva-label">胃部盛精</span>
+                  <span class="hilva-value">${胃部精液量，以ml计(+n)}</span>
+                </div>
+                <div class="hilva-row">
+                  <span class="hilva-label">精液归属人数</span>
+                  <span class="hilva-value">${胃部精液提供人数(+n)}</span>
+                </div>
+                <div class="hilva-row">
+                  <span class="hilva-label">主要精液归属及含量</span>
+                  <span class="hilva-value">${主要精液提供者的名称：提供的精液数量，以ml计}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="hilva-panel hilva-panel-6">
+              <div class="hilva-box">
+                <div class="hilva-row virgin-only">
+                  <span class="hilva-label">小穴状态</span>
+                  <span class="hilva-value">${如为处女则显示处女，如果不是则隐藏本行}</span>
+                </div>
+                <div class="hilva-row">
+                  <span class="hilva-label">性交次数</span>
+                  <span class="hilva-value">${历史总阴道性交次数(+n)}</span>
+                </div>
+                <div class="hilva-row">
+                  <span class="hilva-label">子宫盛精</span>
+                  <span class="hilva-value">${子宫精液量，以ml计(+n)}</span>
+                </div>
+                <div class="hilva-row">
+                  <span class="hilva-label">精液归属人数</span>
+                  <span class="hilva-value">${子宫精液提供人数(+n)}</span>
+                </div>
+                <div class="hilva-row">
+                  <span class="hilva-label">主要精液归属及含量</span>
+                  <span class="hilva-value">${主要精液提供者的名称：提供的精液数量，以ml计}</span>
+                </div>
+                <div class="hilva-row">
+                  <span class="hilva-label">肠内盛精</span>
+                  <span class="hilva-value">${肠内精液量，以ml计(+n)}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="hilva-panel hilva-panel-7">
+              <div class="hilva-box hilva-uterus-panel">
+                <h4>${子宫面板}</h4>
+                <div class="hilva-row">
+                  <span class="hilva-label">排卵状态</span>
+                  <span class="hilva-value"
+                    >是否排卵（怀孕概率 f(x)%：x 为子宫内精液 ml，保留两位小数；f(x)=100/(1+exp(-0.2*(x-250)))）</span
+                  >
+                </div>
+                <div class="hilva-row">
+                  <span class="hilva-label">怀孕状态</span>
+                  <span class="hilva-value">卵子①是否受精(姓名)｜分娩倒计时：${如有其他卵子则依次书写}</span>
+                </div>
+                <div class="hilva-row">
+                  <span class="hilva-label">胎儿数量</span>
+                  <span class="hilva-value">n（目前怀孕的胎儿数）</span>
+                </div>
+                <div class="hilva-block">
+                  <span class="hilva-label">已生育记录</span>
+                  <div class="hilva-value">（依次书写，显示最近15条）</div>
+                </div>
+                <div class="hilva-row">
+                  <span class="hilva-label">胎儿父亲</span>
+                  <span class="hilva-value">n（胎儿数量）</span>
+                </div>
+                <div class="hilva-row">
+                  <span class="hilva-label">总计</span>
+                  <span class="hilva-value">n</span>
+                </div>
+                <div class="hilva-formula">
+                  参考：f(x) = 100 / (1 + exp(-0.2 × (x − 250)))，x = 子宫内精液(ml)
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>

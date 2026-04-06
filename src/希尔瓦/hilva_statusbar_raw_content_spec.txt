@@ -1,0 +1,132 @@
+================================================================================
+希尔瓦状态栏 · 原始数据 XML 格式说明（供 AI 读写，界面捕获前）
+================================================================================
+用途：模型在每次回复末尾输出唯一一个 <content> 块；脚本或后处理可解析该 XML，
+      再填入前端状态栏 HTML 或酒馆变量。所有字段禁止为空；若无信息写「未知」。
+
+根元素：<content> … </content>（整段置于模型输出的最后）
+
+标签出现规则：
+- 下列子标签每个在 <content> 内必须出现有且仅一次。
+- 必须严格按照下面列出的顺序生成，不得打乱。
+
+--------------------------------------------------------------------------------
+顺序与字段说明
+--------------------------------------------------------------------------------
+
+1. <hilva_header> … </hilva_header>
+   管道符「|」分隔 7 段，顺序固定：
+   ${神龙历年}|${月}|${日}|${星期几}|${24小时制时间}|${具体地点}|${天气emoji}
+   示例：671|6|1|星期六|14:30|魔王城·侧殿|☀️
+
+2. <hilva_basic> … </hilva_basic>
+   管道符分隔 6 段：
+   Lv${数字}|${character name}|${服饰单件名}|${鞋袜单件}|${情趣道具或无}|${体位/动作}
+   若无情趣道具可写：无
+
+3. <hilva_vitals> … </hilva_vitals>
+   管道符分隔 7 段：
+   ${体内总精液ml}|${体内精液来源人数合计}|${当前魔力}|${当前魔力上限}|${当前经验值}|${升级所需经验值}|${历史总性经验人数}
+   数值段用阿拉伯数字；未知写 未知 但保留分段位置。
+
+4. <hilva_think_body> … </hilva_think_body>
+   内层子标签每个有且仅一次，顺序固定（与界面「部位描述」页一致）：
+   <thought> … </thought>
+     {{char}} 内心想法；须随当前状态更新；不得与上一段状态栏重复；高潮时按性行为语言规则。
+   <full_body> … </full_body>
+     200 字内；动态视角；常态诱惑/性暗示，性行为时更露骨；突出躯干与大腿根；腹部精液过多则写隆起。
+   <chest> … </chest>
+   <feet> … </feet>
+   <mouth> … </mouth>
+   <vagina> … </vagina>
+   <womb_desc> … </womb_desc>
+     此处为「文学化子宫/卵巢描写」，与第 8 条「子宫面板」数值统计区分。
+   <stomach_desc> … </stomach_desc>
+   <anus> … </anus>
+   <npc> … </npc>
+   子标签内禁止再使用未转义的「<」「>」；必要时用 CDATA：
+   <![CDATA[ ... ]]>
+
+5. <hilva_act_stats> … </hilva_act_stats>
+   管道符分隔 5 段：
+   ${口部精液ml}|${历史总手交次数}|${历史总足交次数}|${历史总被中出次数}|${历史总高潮次数}
+
+6. <hilva_stomach_cum> … </hilva_stomach_cum>
+   管道符分隔 3 段：
+   ${胃部精液ml}|${胃部精液提供人数}|${主要归属:名称1=Xml量;名称2=Xml量}
+   第三段为简略汇总；无则写 无:0
+
+7. <hilva_lower> … </hilva_lower>
+   管道符分隔 6 段：
+   ${小穴状态}|${历史总阴道性交次数}|${子宫精液ml}|${子宫精液提供人数}|${子宫主要归属:格式同6}|${肠内精液ml}
+   小穴状态：处女则写「处女」；非处女写「非处女」（前端可隐藏该行）；未知写「未知」。
+
+8. <hilva_womb_panel> … </hilva_womb_panel>
+   内层子标签顺序固定，每个有且仅一次：
+   <panel_title> … </panel_title>          对应界面「${子宫面板}」标题行摘要
+   <ovulation> … </ovulation>              是否排卵；怀孕概率 f(x)%（x=子宫内精液 ml，保留两位小数）
+   <pregnancy> … </pregnancy>              卵子受精与分娩倒计时等
+   <fetus_count> … </fetus_count>          当前胎儿数量 n
+   <birth_log> … </birth_log>              已生育记录，最近 15 条，可用「;」分隔多条
+   <fetus_fathers> … </fetus_fathers>      胎儿父亲统计说明
+   <grand_total> … </grand_total>          总计 n
+   公式（供计算或展示，可写在 <ovulation> 文本中）：f(x)=100/(1+exp(-0.2*(x-250)))
+
+--------------------------------------------------------------------------------
+格式约束（与参考示例一致）
+--------------------------------------------------------------------------------
+- 整个 <content> 仅出现一次，且放在模型该轮输出的最后。
+- 顶层子标签（hilva_header … hilva_womb_panel）不得缺失、不得重复。
+- 所有「变量」位置禁止留空；可写 未知、无、0 等占位。
+- 使用管道符的字段中，若正文必须出现「|」，请改为「／」或全角竖线「｜」避免解析冲突。
+
+--------------------------------------------------------------------------------
+最小示例（占位，仅作结构参考）
+--------------------------------------------------------------------------------
+<content>
+<hilva_header>671|6|1|星期六|14:30|魔王城·艾莉丝的房间|☀️</hilva_header>
+<hilva_basic>Lv12|希尔瓦|白色连衣裙|白丝短靴|无|站立</hilva_basic>
+<hilva_vitals>0|0|100|100|350|500|0</hilva_vitals>
+<hilva_think_body>
+<thought><![CDATA[未知]]></thought>
+<full_body><![CDATA[未知]]></full_body>
+<chest><![CDATA[未知]]></chest>
+<feet><![CDATA[未知]]></feet>
+<mouth><![CDATA[未知]]></mouth>
+<vagina><![CDATA[未知]]></vagina>
+<womb_desc><![CDATA[未知]]></womb_desc>
+<stomach_desc><![CDATA[未知]]></stomach_desc>
+<anus><![CDATA[未知]]></anus>
+<npc><![CDATA[未知]]></npc>
+</hilva_think_body>
+<hilva_act_stats>0|0|0|0|0</hilva_act_stats>
+<hilva_stomach_cum>0|0|无:0</hilva_stomach_cum>
+<hilva_lower>未知|0|0|0|无:0|0</hilva_lower>
+<hilva_womb_panel>
+<panel_title>子宫面板</panel_title>
+<ovulation>未排卵；f(x)=0.00%（x=0.00ml）</ovulation>
+<pregnancy>无</pregnancy>
+<fetus_count>0</fetus_count>
+<birth_log>无</birth_log>
+<fetus_fathers>0</fetus_fathers>
+<grand_total>0</grand_total>
+</hilva_womb_panel>
+</content>
+
+================================================================================
+可复制进角色卡的 <response_format_guidance> 精简版
+================================================================================
+<response_format_guidance>
+让我教导你如何构建一个 <content> 标签，用于希尔瓦状态栏原始数据（界面捕获前）：
+1. 根元素必须为 <content>，且放在你输出的最后面。
+2. 内含且仅含 8 个子标签，顺序固定：hilva_header → hilva_basic → hilva_vitals →
+   hilva_think_body → hilva_act_stats → hilva_stomach_cum → hilva_lower → hilva_womb_panel。
+3. hilva_header、hilva_basic、hilva_vitals、hilva_act_stats、hilva_stomach_cum、hilva_lower
+   使用管道符「|」分段，段数与顺序见项目文件 hilva_statusbar_raw_content_spec.txt。
+4. hilva_think_body 内含 10 个子标签（thought, full_body, chest, feet, mouth, vagina,
+   womb_desc, stomach_desc, anus, npc），顺序固定，各写一段描写或占位。
+5. hilva_womb_panel 内含 7 个子标签（panel_title, ovulation, pregnancy, fetus_count,
+   birth_log, fetus_fathers, grand_total），顺序固定。
+6. 每个标签在整份 <content> 中有且只有一次；所有字段禁止为空，可写 未知/无/0。
+7. 不要忘记输出 <content> 标签本身。
+</response_format_guidance>
