@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>HentaiDungeon</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #0b0a08;
+      }
+
+      #game-frame {
+        width: 100%;
+        height: 100%;
+        border: none;
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <!--
+      在 SillyTavern 中加载本页作为前端界面外壳时：
+      - allow="fullscreen" 向子 iframe 授予 Fullscreen API 权限（Permissions Policy）
+      - allowfullscreen 兼容旧版 Safari / 部分 WebView
+      勿再 patch 掉 requestFullscreen，否则游戏内全屏按钮无效。
+    -->
+    <iframe
+      id="game-frame"
+      title="HentaiDungeon"
+      src="https://satorizeppelin.github.io/HentaiDungeon/"
+      allow="fullscreen"
+      allowfullscreen
+    ></iframe>
+  </body>
+</html>
